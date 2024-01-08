@@ -1,0 +1,24 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
+    "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
+    "getEnv:dev": "doppler setup -p ko-api -c dev && doppler configure && npm run getEnv",
+    "log:edge": "docker logs -f supabase_edge_runtime_supabase",
+    "log:database": "docker logs -f supabase_db_supabase",
+    "log:bucket": "docker logs -f supabase_inbucket_supabase",
+    "log:storage": "docker logs -f supabase_storage_supabase",
+    "restart": "npm run stop && npm run start",
+    "start": "supabase start",
+    "stop": "supabase stop"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "supabase": "^1.127.4"
+  }
+}
