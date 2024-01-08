@@ -1,0 +1,7 @@
+# Editor configuration, see http://editorconfig.org
+# Indicates that it is the top layer EditorConfig The configuration file
+root = true
+[*] # Indicates that all documents are applicable
+charset = utf-8 # Set the file character set to utf-8
+indent_style = tab # Indent style （tab | space）
+indent_size = 2 # Indent size
