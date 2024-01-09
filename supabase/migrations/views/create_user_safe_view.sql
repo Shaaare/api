@@ -1,3 +1,3 @@
-CREATE VIEW user_safe_view AS
+CREATE VIEW UserSafeView AS
 SELECT displayName, profilePic, presentation, mobilePhone, accountStatus
 FROM public.User;
