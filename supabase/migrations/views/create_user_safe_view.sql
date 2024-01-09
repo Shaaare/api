@@ -1,3 +1,3 @@
 CREATE VIEW UserSafeView AS
-SELECT displayName, profilePic, presentation, mobilePhone, accountStatus
+SELECT _id, displayName, profilePic, presentation, mobilePhone, accountStatus
 FROM public.User;
