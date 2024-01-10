@@ -1,29 +1,34 @@
 -- Create trigger fonction
 CREATE OR REPLACE FUNCTION check_obstep_update() RETURNS trigger AS $$
 DECLARE
-    username varchar := 'username';
-    dateOfBirth varchar := 'date of birth (dob)';
-    selfie varchar := 'selfie';
-    done varchar := 'done';
+    username public.obstep := 'username';
+    dateOfBirth public.obstep := 'date of birth (dob)';
+    selfie public.obstep := 'selfie';
+    done public.obstep := 'done';
 BEGIN
+    -- Check cannot set null
+    IF NEW."obStep" IS NULL THEN
+        RAISE EXCEPTION '(0)You cannot update obStep. Step not respected.';
+    END IF;
+
     -- Check null > username
-    IF NEW.obStep = username AND OLD.obStep IS NOT NULL THEN
-        RAISE EXCEPTION 'You cannot update obStep. Step not respected.';
+    IF NEW."obStep" = username AND OLD."obStep" IS NOT NULL THEN
+        RAISE EXCEPTION '(1)You cannot update obStep. Step not respected.';
     END IF;
 
     -- Check username > dateOfBirth
-    IF NEW.obStep = dateOfBirth AND OLD.obStep != username THEN
-        RAISE EXCEPTION 'You cannot update obStep. Step not respected.';
+    IF NEW."obStep" = dateOfBirth AND (OLD."obStep" != username OR OLD."obStep" IS NULL) THEN
+        RAISE EXCEPTION '(2)You cannot update obStep. Step not respected.';
     END IF;
 
     -- Check dateOfBirth > selfie
-    IF NEW.obStep = selfie AND OLD.obStep != dateOfBirth THEN
-        RAISE EXCEPTION 'You cannot update obStep. Step not respected.';
+    IF NEW."obStep" = selfie AND (OLD."obStep" != dateOfBirth OR OLD."obStep" IS NULL) THEN
+        RAISE EXCEPTION '(3)You cannot update obStep. Step not respected.';
     END IF;
 
     -- Check selfie > done
-    IF OLD.obStep = done AND OLD.obStep != selfie THEN
-        RAISE EXCEPTION 'You cannot update obStep. Step not respected.';
+    IF NEW."obStep" = done AND (OLD."obStep" != selfie OR OLD."obStep" IS NULL) THEN
+        RAISE EXCEPTION '(4)You cannot update obStep. Step not respected.';
     END IF;
 
     RETURN NEW;
