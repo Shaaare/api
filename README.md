@@ -1,5 +1,27 @@
 # Shaaare API
 
+## Command
+```sh
+# Environment variables
+npm run getEnv
+npm run getEnv:dev # doppler auto inititalize
+
+# Run local environment with docker
+npm run start
+npm run stop
+npm run restart
+
+# Watch local logs
+npm run log:edge
+npm run log:database
+npm run log:bucket
+npm run log:storage
+
+# Gen Database typing
+npm run genTypes
+```
+
+
 ## Edge Functions
 - [Doc](https://app.nuclino.com/Smartness/01-Ko-and-Shaaare-Tech/Edge-Functions-bb6770a0-371d-4f33-9b50-821a6ff03752)
 
