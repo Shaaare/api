@@ -1,4 +1,4 @@
-CREATE POLICY "Enable select for owner only" ON "public"."User"
+CREATE POLICY "Enable select of user for owner only" ON "public"."user"
 AS PERMISSIVE FOR SELECT
 TO authenticated
-USING (auth.uid() = _id)
+USING (auth.uid() = auth_id)

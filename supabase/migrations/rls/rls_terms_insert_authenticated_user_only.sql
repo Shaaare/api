@@ -1,5 +1,5 @@
-CREATE POLICY "Enable insert of Terms for authenticated users only" 
-ON "public"."Terms"
+CREATE POLICY "Enable insert of terms for authenticated users only" 
+ON "public"."terms"
 AS PERMISSIVE FOR INSERT
 TO authenticated
 WITH CHECK (true)

@@ -1,5 +1,5 @@
-CREATE POLICY "Enable select of Terms for owner only" 
-ON "public"."Terms"
+CREATE POLICY "Enable select of terms for owner only" 
+ON "public"."terms"
 AS PERMISSIVE FOR SELECT
 TO authenticated
-USING (auth.uid() = userId) 
+USING (auth.uid() = user_id) 

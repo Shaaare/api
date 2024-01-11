@@ -1,6 +1,6 @@
-CREATE POLICY "Enable update of Terms for owner only" 
-ON "public"."Terms"
+CREATE POLICY "Enable update of terms for owner only" 
+ON "public"."terms"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
-USING (auth.uid() = userId)  
-WITH CHECK (auth.uid() = userId)
+USING (auth.uid() = user_id)  
+WITH CHECK (auth.uid() = user_id)

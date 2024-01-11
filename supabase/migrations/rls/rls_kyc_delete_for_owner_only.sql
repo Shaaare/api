@@ -1,4 +1,4 @@
-CREATE POLICY "Enable delete for owner only" ON "public"."KYC"
+CREATE POLICY "Enable delete for owner only" ON "public"."kyc"
 AS PERMISSIVE FOR DELETE
 TO authenticated
-USING (auth.uid() = userId)
+USING (auth.uid() = user_id)
