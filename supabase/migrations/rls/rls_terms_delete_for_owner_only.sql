@@ -1,4 +1,4 @@
-CREATE POLICY "Enable delete of terms for owner only" 
+CREATE OR REPLACE POLICY "Enable delete of terms for owner only" 
 ON "public"."terms"
 AS PERMISSIVE FOR DELETE
 TO authenticated

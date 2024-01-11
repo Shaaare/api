@@ -36,7 +36,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Create trigger
-CREATE TRIGGER check_obstep_update_trigger
+CREATE OR REPLACE TRIGGER check_obstep_update_trigger
 BEFORE UPDATE OF obStep ON "public"."user"
 FOR EACH ROW
 EXECUTE FUNCTION check_obstep_update();

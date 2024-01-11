@@ -1,4 +1,4 @@
-CREATE POLICY "Enable select of terms for owner only" 
+CREATE OR REPLACE POLICY "Enable select of terms for owner only" 
 ON "public"."terms"
 AS PERMISSIVE FOR SELECT
 TO authenticated

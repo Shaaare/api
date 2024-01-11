@@ -1,4 +1,4 @@
-CREATE POLICY "Enable update for owner only" ON "public"."kyc"
+CREATE OR REPLACE POLICY "Enable update for owner only" ON "public"."kyc"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
 USING (auth.uid() = user_id)

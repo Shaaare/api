@@ -1,4 +1,4 @@
-CREATE POLICY "Enable update of user for owner only" ON "public"."user"
+CREATE OR REPLACE POLICY "Enable update of user for owner only" ON "public"."user"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
 USING (auth.uid() = auth_id)
