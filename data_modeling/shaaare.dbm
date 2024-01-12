@@ -179,11 +179,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="250"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="now()">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="now()">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -374,11 +374,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="now()">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="now()">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
