@@ -51,23 +51,28 @@ Deno.serve(async (req) => {
 	console.log('ip', ip)
 	console.log('signature', alchemySignature)
 
-	/** Check autorization */
-	const isValidSignature = isValidSignatureForStringBody(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
-	if (!isValidSignature) {
-		console.error(`Signature not authorized: ${alchemySignature}`)
-		isAccepted = false
-	}
-
+	/** Check hook ip address */
 	if (!isValidIp(ip)) {
 		console.error(`IP not authorized: ${ip}`)
 		isAccepted = false
 	}
+
+	/** Check hook id */
 	if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
 		console.error(`WebhookId not authorized: ${request.webhookId}`)
 		isAccepted = false
 	}
+
+	/** Check hook type */
 	if (request.type !== 'MINED_TRANSACTION') {
 		console.error(`Type not authorized: ${request.type}`)
+		isAccepted = false
+	}
+
+	/** Check alchemy signature */
+	const isValidSignature = isValidSignatureForStringBody(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
+	if (!isValidSignature) {
+		console.error(`Signature not authorized: ${alchemySignature}`)
 		isAccepted = false
 	}
 
