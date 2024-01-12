@@ -1,5 +1,6 @@
 export enum ErrorCodes {
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
+	blockchain_hook_unauthorized = 'blockchain/hook-unauthorized', /** Blockchain hook: unauthorized */
 	db_insert_failed = 'database/insert-failed', /** Database insert: execution as faild */
 	db_update_failed = 'database/update-failed', /** Database update: execution as faild */
 	db_delete_failed = 'database/delete-failed', /** Database delete: execution as faild */

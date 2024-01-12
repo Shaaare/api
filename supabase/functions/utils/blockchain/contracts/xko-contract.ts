@@ -8,13 +8,14 @@ const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') 
 
 export class XKOContract {
 	private contract: XKOPolygon
-
+	private provider: JsonRpcProvider
+	public readonly address: string = BLOCKCHAIN_CONTRACT_ADDRESS
 	constructor(){
-		const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+		this.provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
 		this.contract = new Contract(
 			BLOCKCHAIN_CONTRACT_ADDRESS,
 			ERC20Artifact.abi,
-			provider,
+			this.provider,
 		) as unknown as XKOPolygon
 	}
 
@@ -24,6 +25,10 @@ export class XKOContract {
 
 	symbol(): Promise<string> {
 		return this.contract.symbol()
+	}
+
+	chainId(): Promise<bigint> {
+		return this.provider.getNetwork().then(network => network.chainId)
 	}
 
 	balanceOf(address: string): Promise<bigint> {

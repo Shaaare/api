@@ -1,4 +1,4 @@
-export const ErrorResponse = (code: string, message: string) => {
+export const ErrorResponse = (code: string, message: string): Response => {
 	console.error(`${code}: ${message}`)
 	return new Response(
 		JSON.stringify({
