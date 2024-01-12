@@ -20,9 +20,8 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<enumeration label="username"/>
+	<enumeration label="dob" />
 	<enumeration label="profile_pic"/>
-	<enumeration label="email_input"/>
-	<enumeration label="email_verify"/>
 	<enumeration label="kyc"/>
 	<enumeration label="all_done"/>
 </usertype>
@@ -125,7 +124,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="public.user_ob_step" length="0"/>
 		<comment> <![CDATA[check(enum)✅ | onboarding progression.]]> </comment>
 	</column>
-	<column name="username" not-null="true">
+	<column name="username" not-null="true" default-value="">
 		<type name="varchar" length="30"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
@@ -133,7 +132,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="77"/>
 		<comment> <![CDATA[👍 | 3 x 25 char. + 2 spaces]]> </comment>
 	</column>
-	<column name="display_name" not-null="true">
+	<column name="display_name" not-null="true" default-value="">
 		<type name="varchar" length="77"/>
 		<comment> <![CDATA[👍 | max length of full_name.]]> </comment>
 	</column>
