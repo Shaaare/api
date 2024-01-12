@@ -1,4 +1,6 @@
 import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooksUtil.ts'
+import { supabase } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
@@ -77,14 +79,31 @@ Deno.serve(async (req) => {
 		)
 	}
 	
-
 	console.log(request)
-	console.log('gas', request.event.transaction.gas)
 
 	// TODO: save transaction to database
+	const date = new Date().toISOString()
+	const fees = parseFloat((request.event.transaction.gas * request.event.transaction.gasPrice).toString())
+	const updateResponse = await supabase.from('transaction').update({
+		status: 'success',
+		fees,
+		updated_at: date,
+		completed_at: date,
+	}).match({
+		hash: request.event.transaction.hash,
+	}).select()
+	const { data, error } = updateResponse
+	if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
+	if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
+	if (error || !data || data.length === 0) return new Response(
+		JSON.stringify(null),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
+
+	// TODO: push notification
 
 	return new Response(
-		JSON.stringify({}),
+		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
 	)
 })
