@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="12,9" last-zoom="0.9" max-obj-count="10"
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="11,0" last-zoom="0.9" max-obj-count="10"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -20,9 +20,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<enumeration label="username"/>
+	<enumeration label="dob"/>
 	<enumeration label="profile_pic"/>
-	<enumeration label="email_input"/>
-	<enumeration label="email_verify"/>
+	<enumeration label="share"/>
 	<enumeration label="kyc"/>
 	<enumeration label="all_done"/>
 </usertype>
@@ -46,7 +46,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<enumeration label="bad_user_input"/>
 </usertype>
 
-<table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="10" z-value="0">
+<table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="1080" y="700"/>
@@ -79,11 +79,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="text" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="stripe_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -104,7 +108,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 </table>
 
-<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="22" z-value="0">
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="24" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="720" y="20"/>
@@ -125,15 +129,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="public.user_ob_step" length="0"/>
 		<comment> <![CDATA[check(enum)✅ | onboarding progression.]]> </comment>
 	</column>
-	<column name="username" not-null="true">
+	<column name="username" not-null="true" default-value="LEFT(REPLACE(uuid_generate_v4()::text, '-', '_'), 30)">
 		<type name="varchar" length="30"/>
-		<comment> <![CDATA[check(uniq)✅]]> </comment>
+		<comment> <![CDATA[check(uniq,format)✅]]> </comment>
 	</column>
 	<column name="full_name">
 		<type name="varchar" length="77"/>
 		<comment> <![CDATA[👍 | 3 x 25 char. + 2 spaces]]> </comment>
 	</column>
-	<column name="display_name" not-null="true">
+	<column name="display_name">
 		<type name="varchar" length="77"/>
 		<comment> <![CDATA[👍 | max length of full_name.]]> </comment>
 	</column>
@@ -144,6 +148,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="profile_pic">
 		<type name="varchar" length="2048"/>
 		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="profile_pic_score">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
 	</column>
 	<column name="presentation">
 		<type name="varchar" length="500"/>
@@ -180,11 +188,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="250"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -203,12 +211,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="email_uniq" type="uq-constr" table="public.&quot;user&quot;">
 		<columns names="email" ref-type="src-columns"/>
 	</constraint>
+	<constraint name="profile_pic_score_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[profile_pic_score >= 0 AND profile_pic_score <= 100]]> </expression>
+	</constraint>
 </table>
 
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1360" y="660"/>
+	<position x="1380" y="660"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -234,11 +245,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -275,11 +286,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -326,11 +337,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -375,11 +386,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -416,11 +427,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -557,11 +568,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="250"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -594,7 +605,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
+<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="10" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="340" y="620"/>
@@ -619,16 +630,27 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="jsonb" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="created_at" not-null="true">
+	<column name="openai_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="score">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="updated_at" not-null="true">
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="post_pk" type="pk-constr" table="public.post">
 		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="score_check" type="ck-constr" table="public.post">
+			<expression> <![CDATA[score >= 0 AND score <= 100]]> </expression>
 	</constraint>
 </table>
 
