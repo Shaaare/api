@@ -19,17 +19,34 @@ npm run log:storage
 
 # Gen Database typing
 npm run genTypes
+
+# Deployment
+npm run deploy:sql # but Recommend: ./supabase/migrations/deployment-sql.sh
 ```
 
 ## Supabase local
 ```
-  API URL: http://127.0.0.1:54321
-  GraphQL URL: http://127.0.0.1:54321/graphql/v1
-  DB URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-  Studio URL: http://127.0.0.1:54323
-  Inbucket URL: http://127.0.0.1:54324
+  API URL       : http://127.0.0.1:54321
+  GraphQL URL   : http://127.0.0.1:54321/graphql/v1
+  DB URL        : postgresql://postgres:postgres@127.0.0.1:54322/postgres
+  Studio URL    : http://127.0.0.1:54323
+  Inbucket URL  : http://127.0.0.1:54324
 ```
 
+## Database
+To deploy <b>Views</b>, <b>RLS</b>, <b>Triggers</b> and <b>SQL Functions</b>: 
+1) prepare your database url :
+    `protocol://username:password@host:port/dbname` or `username:password@host:port/dbname`
+2) use command : 
+    ```bash
+      # Recommended: use this command
+      ./supabase/migrations/deployment-sql.sh
+    ```
+    or
+    ```bash
+      # Alternative: but not full compatible with shell command
+      npm run deploy:sql
+    ```
 
 ## Edge Functions
 - [Doc](https://app.nuclino.com/Smartness/01-Ko-and-Shaaare-Tech/Edge-Functions-bb6770a0-371d-4f33-9b50-821a6ff03752)
