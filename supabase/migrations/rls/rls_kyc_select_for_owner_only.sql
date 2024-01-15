@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select for authenticated users only" ON "public"."kyc";
-CREATE POLICY "Enable select for authenticated users only"
+DROP POLICY IF EXISTS "Enable select of kyc for authenticated users only" ON "public"."kyc";
+CREATE POLICY "Enable select of kyc for authenticated users only"
 ON "public"."kyc"
 AS PERMISSIVE FOR SELECT
 TO authenticated
