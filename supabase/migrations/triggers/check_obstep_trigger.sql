@@ -1,10 +1,10 @@
 -- Create trigger fonction
-CREATE OR REPLACE FUNCTION check_obstep_update() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION check_ob_step_update() RETURNS trigger AS $$
 DECLARE
-    username public.obstep := 'username';
-    dob public.obstep := 'dob';
-    selfie public.obstep := 'selfie';
-    done public.obstep := 'done';
+    username public.user_ob_step := 'username';
+    dob public.user_ob_step := 'dob';
+    selfie public.user_ob_step := 'selfie';
+    done public.user_ob_step := 'done';
 BEGIN
     -- Check cannot set null
     IF NEW."ob_step" IS NULL THEN
@@ -36,7 +36,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Create trigger
-CREATE OR REPLACE TRIGGER check_obstep_update_trigger
-BEFORE UPDATE OF obStep ON "public"."user"
+CREATE OR REPLACE TRIGGER check_ob_step_update_trigger
+BEFORE UPDATE OF ob_step ON "public"."user"
 FOR EACH ROW
-EXECUTE FUNCTION check_obstep_update();
+EXECUTE FUNCTION check_ob_step_update();
