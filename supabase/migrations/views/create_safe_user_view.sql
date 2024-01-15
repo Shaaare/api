@@ -1,3 +1,3 @@
-CREATE VIEW SafeUserView AS
-SELECT _id, displayName, profilePic, presentation, settings
-FROM public.User;
+CREATE OR REPLACE VIEW safe_user_view AS
+SELECT id, display_name, profile_pic, presentation, settings
+FROM "public"."user";

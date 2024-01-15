@@ -1,4 +1,8 @@
-CREATE POLICY "Enable select for authenticated users only" ON "public"."KYC"
+DROP POLICY IF EXISTS "Enable select for authenticated users only" ON "public"."kyc";
+CREATE POLICY "Enable select for authenticated users only"
+ON "public"."kyc"
 AS PERMISSIVE FOR SELECT
 TO authenticated
-USING (auth.uid() = userId)
+USING (
+  user_id = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+)
