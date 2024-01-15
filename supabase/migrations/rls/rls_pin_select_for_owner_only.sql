@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select for authenticated users only" ON "public"."pin";
-CREATE POLICY "Enable select for authenticated users only"
+DROP POLICY IF EXISTS "Enable select of pin for authenticated users only" ON "public"."pin";
+CREATE POLICY "Enable select of pin for authenticated users only"
 ON "public"."pin"
 AS PERMISSIVE FOR SELECT
 TO authenticated

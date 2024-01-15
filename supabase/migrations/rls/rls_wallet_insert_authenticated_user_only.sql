@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable insert for authenticated users only" ON "public"."wallet";
-CREATE POLICY "Enable insert for authenticated users only"
+DROP POLICY IF EXISTS "Enable insert of wallet for authenticated users only" ON "public"."wallet";
+CREATE POLICY "Enable insert of wallet for authenticated users only"
 ON "public"."wallet"
 AS PERMISSIVE FOR INSERT
 TO authenticated

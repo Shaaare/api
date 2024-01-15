@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select of terms for owner only" ON "public"."wallet";
-CREATE POLICY "Enable select of terms for owner only"
+DROP POLICY IF EXISTS "Enable select of wallet for owner only" ON "public"."wallet";
+CREATE POLICY "Enable select of wallet for owner only"
 ON "public"."wallet"
 AS PERMISSIVE FOR SELECT
 TO authenticated

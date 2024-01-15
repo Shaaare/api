@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete for owner only" ON "public"."post";
-CREATE POLICY "Enable delete for owner only"
+DROP POLICY IF EXISTS "Enable delete of post for owner only" ON "public"."post";
+CREATE POLICY "Enable delete of post for owner only"
 ON "public"."post"
 AS PERMISSIVE FOR DELETE
 TO authenticated

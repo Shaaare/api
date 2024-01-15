@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select for authenticated users only" ON "public"."post";
-CREATE POLICY "Enable select for authenticated users only"
+DROP POLICY IF EXISTS "Enable select of post for authenticated users only" ON "public"."post";
+CREATE POLICY "Enable select of post for authenticated users only"
 ON "public"."post"
 AS PERMISSIVE FOR SELECT
 TO authenticated
