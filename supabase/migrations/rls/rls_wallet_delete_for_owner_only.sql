@@ -1,5 +1,8 @@
-CREATE OR REPLACE POLICY "Enable delete of user for owner only"
+DROP POLICY IF EXISTS "Enable delete of user for owner only" ON "public"."wallet";
+CREATE POLICY "Enable delete of user for owner only"
 ON "public"."wallet"
 AS PERMISSIVE FOR DELETE
 TO authenticated
-USING (user_id = SELECT id FROM user WHERE auth_id = auth.uid())
+USING (
+  user_id = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+)

@@ -5,6 +5,7 @@
   "main": "index.js",
   "license": "ISC",
   "scripts": {
+    "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p ko-api -c dev && doppler configure && npm run getEnv",

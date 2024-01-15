@@ -1,4 +1,3 @@
--- Create trigger fonction
 CREATE OR REPLACE FUNCTION check_ob_step_update() RETURNS trigger AS $$
 DECLARE
     username public.user_ob_step := 'username';
@@ -34,9 +33,3 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
--- Create trigger
-CREATE OR REPLACE TRIGGER check_ob_step_update_trigger
-BEFORE UPDATE OF ob_step ON "public"."user"
-FOR EACH ROW
-EXECUTE FUNCTION check_ob_step_update();
