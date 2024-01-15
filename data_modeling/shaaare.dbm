@@ -378,7 +378,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
-	<column name="is_backuped_seed">
+	<column name="is_backuped_seed" default-value="false">
 		<type name="boolean" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
