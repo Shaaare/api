@@ -6,4 +6,5 @@ export enum ErrorCodes {
 	db_update_failed = 'database/update-failed', /** Database update: execution as faild */
 	db_delete_failed = 'database/delete-failed', /** Database delete: execution as faild */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
+	internal_error = 'internal/error', /** Internal error */
 }

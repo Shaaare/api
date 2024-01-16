@@ -1,7 +1,8 @@
 import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooksUtil.ts'
-import { supabase } from '../utils/database/supabase-client.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
+import { getTreansactionInfo } from '../utils/blockchain/functions/getTreansactionInfo.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -48,9 +49,6 @@ Deno.serve(async (req) => {
 	const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 	const request = await parseRequest<IRewardWebhookRequest>(req)
 	
-	console.log('ip', ip)
-	console.log('signature', alchemySignature)
-
 	/** Check hook ip address */
 	if (!isValidIp(ip)) {
 		console.error(`IP not authorized: ${ip}`)
@@ -83,14 +81,30 @@ Deno.serve(async (req) => {
 			{ headers: { 'Content-Type': 'application/json' } },
 		)
 	}
-	
-	console.log(request)
 
-	// TODO: save transaction to database
+	/** Status */
+	let status: 'pending' |'success' | 'failed' = 'pending'
+	if(request.event?.transaction?.hash) {
+		try {
+			const tx = await getTreansactionInfo(request.event.transaction.hash)
+			if (tx?.status === 1) status ='success'
+			else if (tx?.status === 0) status = 'failed'
+		} catch (e) {
+			console.error(ErrorCodes.internal_error, e.message)
+		}
+	}
+
+	/** Fees */
+	let fees = 0.0
+	const transaction = request.event?.transaction || undefined
+	const gas = transaction?.gas ? parseFloat((request.event.transaction.gas).toString()) : undefined
+	const gasPrice = transaction?.gasPrice? parseFloat((request.event.transaction.gasPrice).toString()) : undefined
+	if (gas && gasPrice) fees =  parseFloat((gas * gasPrice).toString())
+
+	/** Save new status of transaction in database */
 	const date = new Date().toISOString()
-	const fees = parseFloat((request.event.transaction.gas * request.event.transaction.gasPrice).toString())
-	const updateResponse = await supabase.from('transaction').update({
-		status: 'success',
+	const updateResponse = await supabaseService.from('transaction').update({
+		status,
 		fees,
 		updated_at: date,
 		completed_at: date,
