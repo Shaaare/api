@@ -4,7 +4,7 @@ import {
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition'
 // } from 'npm:@aws-sdk/client-rekognition@^3.490.0'
-import { supabase } from '../utils/database/supabase-client.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 
@@ -104,23 +104,23 @@ Deno.serve(async (req) => {
 		// if ok send to db
 		if (moderation.length === 0) {
 			// Update value post
-			await supabase
-				.from('posts')
+			await supabaseService
+				.from('post')
 				.update({ rekognition_response: JSON.stringify(moderationLabels) })
-				.eq('id', currentPost.id)
-			console.log(`Post ${currentPost.id} from user ${currentPost.user_id} passed the moderation`)
+				.eq('id', currentPost.id).select()
+			console.log(`Post ${currentPost.id} from user ${currentPost.user_id} passed the moderation.`)
 			// trigger Note EF
-			// await supabase.functions.invoke('note', { body: { post: currentPost, bytes: imageBytes } })
+			// await supabaseService.functions.invoke('note', { body: { post: currentPost, bytes: imageBytes } })
 		} else {
 		// Delete post
-			await supabase.from('posts').delete().eq('id', currentPost.id)
+			await supabaseService.from('post').delete().eq('id', currentPost.id)
 			// Delete image of storage			
 			const pathRegex = /global\/(.*?)\.\w+(\?|$)/
 			const match = currentPost.media_url.match(pathRegex)
 			if (match && match[1]) {
-				const path = match[1]
-				// await supabase.storage.from('global').list(path)
-				await supabase.storage.from('global').remove([path])
+				// const path = match[1]
+				// await supabaseService.storage.from('global').remove([path])
+				await supabaseService.storage.from('global').remove(['post/2/photos'])
 			}
 			// throw error
 			const errorMessage = `Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}, it will be deleted.`
