@@ -1,0 +1,63 @@
+import { TransactionResponse, JsonRpcProvider, Contract, Wallet } from 'npm:ethers@6.9.1'
+import { XKOPolygon } from '../types/smart-contracts/index.ts'
+import ERC20Artifact from '../artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
+import { isAddress } from 'npm:ethers@6.9.1'
+
+const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+
+export class XKOContract {
+	private contract: XKOPolygon
+	private provider: JsonRpcProvider
+	public readonly address: string = BLOCKCHAIN_CONTRACT_ADDRESS
+	constructor(){
+		this.provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+		this.contract = new Contract(
+			BLOCKCHAIN_CONTRACT_ADDRESS,
+			ERC20Artifact.abi,
+			this.provider,
+		) as unknown as XKOPolygon
+	}
+
+	name(): Promise<string> {
+		return this.contract.name()
+	}
+
+	symbol(): Promise<string> {
+		return this.contract.symbol()
+	}
+
+	chainId(): Promise<bigint> {
+		return this.provider.getNetwork().then(network => network.chainId)
+	}
+
+	balanceOf(address: string): Promise<bigint> {
+		if (!address) throw new Error('Missing address.')
+		if (!isAddress(address)) throw new Error('Invalid address.')
+
+		return this.contract.balanceOf(address)
+	}
+
+	transfer(from: Wallet, to: string, amount: number): Promise<TransactionResponse> {
+		if (!from) throw new Error('Missing from address.')
+		if (!isAddress(from.address)) throw new Error('Invalid from address.')
+		if (!to) throw new Error('Missing to address.')
+		if (!isAddress(to)) throw new Error('Invalid to address.')
+		if (!amount) throw new Error('Missing amount.')
+
+		return this.contract.connect(from).transfer(to, amount)
+	}
+
+	executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<TransactionResponse> {
+		if (!from) throw new Error('Missing from address.')
+		if (!isAddress(from.address)) throw new Error('Invalid from address.')
+		if (!signerAddress) throw new Error('Missing signer address.')
+		if (!isAddress(signerAddress)) throw new Error('Invalid signer address.')
+		if (!functionSignature) throw new Error('Missing function signature.')
+		if (!sigR) throw new Error('Missing sigR.')
+		if (!sigS) throw new Error('Missing sigS.')
+		if (!sigV) throw new Error('Missing sigV.')
+
+		return this.contract.connect(from).executeMetaTransaction(signerAddress, functionSignature, sigR, sigS, sigV)
+	}
+}

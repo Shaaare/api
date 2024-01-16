@@ -5,3 +5,4 @@ root = true
 charset = utf-8 # Set the file character set to utf-8
 indent_style = tab # Indent style （tab | space）
 indent_size = 2 # Indent size
+end_of_line = lf # Line ending style （lf | cr | crlf）

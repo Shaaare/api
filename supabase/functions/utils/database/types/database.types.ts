@@ -9,135 +9,365 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
-      KYC: {
+      disposable_email_domain: {
         Row: {
-          _id: number
-          fingerprint: string | null
-          lastError: string | null
-          retries: number
-          sessionId: string
-          status: Database["public"]["Enums"]["KYC_status"]
-          userId: number | null
+          created_at: string
+          domain: string
+          id: number
+          updated_at: string
         }
         Insert: {
-          _id?: never
-          fingerprint?: string | null
-          lastError?: string | null
-          retries: number
-          sessionId: string
-          status: Database["public"]["Enums"]["KYC_status"]
-          userId?: number | null
+          created_at: string
+          domain: string
+          id?: never
+          updated_at: string
         }
         Update: {
-          _id?: never
+          created_at?: string
+          domain?: string
+          id?: never
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kyc: {
+        Row: {
+          created_at: string
+          fingerprint: string | null
+          id: number
+          last_error: string | null
+          retries: number
+          session_id: string
+          status: Database["public"]["Enums"]["kyc_status"]
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at: string
           fingerprint?: string | null
-          lastError?: string | null
+          id?: never
+          last_error?: string | null
+          retries: number
+          session_id: string
+          status: Database["public"]["Enums"]["kyc_status"]
+          updated_at: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string | null
+          id?: never
+          last_error?: string | null
           retries?: number
-          sessionId?: string
-          status?: Database["public"]["Enums"]["KYC_status"]
-          userId?: number | null
+          session_id?: string
+          status?: Database["public"]["Enums"]["kyc_status"]
+          updated_at?: string
+          user_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "KYC_fk"
-            columns: ["userId"]
-            isOneToOne: false
-            referencedRelation: "User"
-            referencedColumns: ["_id"]
+            foreignKeyName: "kyc_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
           }
         ]
       }
-      Terms: {
+      pin: {
         Row: {
-          _id: number
+          ask_level: Database["public"]["Enums"]["pin_level"]
+          code: string
+          created_at: string
+          id: number
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          ask_level: Database["public"]["Enums"]["pin_level"]
+          code: string
+          created_at: string
+          id?: never
+          updated_at: string
+          user_id: number
+        }
+        Update: {
+          ask_level?: Database["public"]["Enums"]["pin_level"]
+          code?: string
+          created_at?: string
+          id?: never
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pin_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      terms: {
+        Row: {
+          created_at: string
           doc: string
-          isAccepted: boolean
+          id: number
+          is_accepted: boolean
           timestamp: string
-          userId: number | null
+          updated_at: string
+          user_id: number
           version: string
         }
         Insert: {
-          _id?: never
+          created_at: string
           doc: string
-          isAccepted: boolean
+          id?: never
+          is_accepted: boolean
           timestamp: string
-          userId?: number | null
+          updated_at: string
+          user_id: number
           version: string
         }
         Update: {
-          _id?: never
+          created_at?: string
           doc?: string
-          isAccepted?: boolean
+          id?: never
+          is_accepted?: boolean
           timestamp?: string
-          userId?: number | null
+          updated_at?: string
+          user_id?: number
           version?: string
         }
         Relationships: [
           {
-            foreignKeyName: "Terms_fk"
-            columns: ["userId"]
+            foreignKeyName: "terms_fk"
+            columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "User"
-            referencedColumns: ["_id"]
+            referencedRelation: "user"
+            referencedColumns: ["id"]
           }
         ]
       }
-      User: {
+      transaction: {
         Row: {
-          _id: number
-          accountStatus: Database["public"]["Enums"]["User_accountStatus"]
-          birthdate: string | null
-          createdAt: string
-          displayName: string
-          email: string | null
-          fullName: string | null
-          isEmailVerified: boolean | null
-          locale: string | null
-          mobilePhone: string
-          obStep: Database["public"]["Enums"]["User_obStep"]
-          presentation: string | null
-          profilePic: string | null
-          settings: Json
-          updatedAt: string
-          username: string
+          amount: number
+          chain_id: number
+          completed_at: string | null
+          contract_address: string
+          created_at: string
+          fees: number | null
+          from: string
+          hash: string | null
+          id: number
+          network_name: Database["public"]["Enums"]["tx_network"]
+          post_id: number | null
+          private_note_receiver: string | null
+          private_note_sender: string | null
+          reaction_id: number | null
+          sent_at: string
+          status: Database["public"]["Enums"]["tx_status"]
+          to: string
+          token_symbol: string
+          transfer_message: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at: string
+          user_id: number
         }
         Insert: {
-          _id?: never
-          accountStatus?: Database["public"]["Enums"]["User_accountStatus"]
-          birthdate?: string | null
-          createdAt: string
-          displayName: string
-          email?: string | null
-          fullName?: string | null
-          isEmailVerified?: boolean | null
-          locale?: string | null
-          mobilePhone: string
-          obStep: Database["public"]["Enums"]["User_obStep"]
-          presentation?: string | null
-          profilePic?: string | null
-          settings?: Json
-          updatedAt: string
-          username: string
+          amount: number
+          chain_id: number
+          completed_at?: string | null
+          contract_address: string
+          created_at: string
+          fees?: number | null
+          from: string
+          hash?: string | null
+          id?: never
+          network_name: Database["public"]["Enums"]["tx_network"]
+          post_id?: number | null
+          private_note_receiver?: string | null
+          private_note_sender?: string | null
+          reaction_id?: number | null
+          sent_at: string
+          status: Database["public"]["Enums"]["tx_status"]
+          to: string
+          token_symbol: string
+          transfer_message?: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at: string
+          user_id: number
         }
         Update: {
-          _id?: never
-          accountStatus?: Database["public"]["Enums"]["User_accountStatus"]
+          amount?: number
+          chain_id?: number
+          completed_at?: string | null
+          contract_address?: string
+          created_at?: string
+          fees?: number | null
+          from?: string
+          hash?: string | null
+          id?: never
+          network_name?: Database["public"]["Enums"]["tx_network"]
+          post_id?: number | null
+          private_note_receiver?: string | null
+          private_note_sender?: string | null
+          reaction_id?: number | null
+          sent_at?: string
+          status?: Database["public"]["Enums"]["tx_status"]
+          to?: string
+          token_symbol?: string
+          transfer_message?: string | null
+          type?: Database["public"]["Enums"]["tx_type"]
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tx_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      user: {
+        Row: {
+          account_status: Database["public"]["Enums"]["user_account_status"]
+          auth_id: string
+          birthdate: string | null
+          created_at: string
+          deletion_reason: string | null
+          deletion_time: string | null
+          display_name: string | null
+          email: string | null
+          full_name: string | null
+          id: number
+          is_email_verified: boolean | null
+          locale: string | null
+          mobile_phone: string
+          ob_step: Database["public"]["Enums"]["user_ob_step"]
+          presentation: string | null
+          profile_pic: string | null
+          settings: Json
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          account_status?: Database["public"]["Enums"]["user_account_status"]
+          auth_id: string
           birthdate?: string | null
-          createdAt?: string
-          displayName?: string
+          created_at?: string
+          deletion_reason?: string | null
+          deletion_time?: string | null
+          display_name?: string | null
           email?: string | null
-          fullName?: string | null
-          isEmailVerified?: boolean | null
+          full_name?: string | null
+          id?: never
+          is_email_verified?: boolean | null
           locale?: string | null
-          mobilePhone?: string
-          obStep?: Database["public"]["Enums"]["User_obStep"]
+          mobile_phone: string
+          ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
-          profilePic?: string | null
+          profile_pic?: string | null
           settings?: Json
-          updatedAt?: string
-          username?: string
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          account_status?: Database["public"]["Enums"]["user_account_status"]
+          auth_id?: string
+          birthdate?: string | null
+          created_at?: string
+          deletion_reason?: string | null
+          deletion_time?: string | null
+          display_name?: string | null
+          email?: string | null
+          full_name?: string | null
+          id?: never
+          is_email_verified?: boolean | null
+          locale?: string | null
+          mobile_phone?: string
+          ob_step?: Database["public"]["Enums"]["user_ob_step"]
+          presentation?: string | null
+          profile_pic?: string | null
+          settings?: Json
+          updated_at?: string
+          username?: string | null
         }
         Relationships: []
+      }
+      user_push_token: {
+        Row: {
+          created_at: string
+          id: number
+          push_token: string
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at: string
+          id?: never
+          push_token: string
+          updated_at: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          push_token?: string
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upt_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      wallet: {
+        Row: {
+          address: string
+          created_at: string
+          id: number
+          is_backuped_seed: boolean | null
+          is_backuped_seed_time: string | null
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          address: string
+          created_at: string
+          id?: never
+          is_backuped_seed?: boolean | null
+          is_backuped_seed_time?: string | null
+          updated_at: string
+          user_id: number
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: never
+          is_backuped_seed?: boolean | null
+          is_backuped_seed_time?: string | null
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
       }
     }
     Views: {
@@ -147,6 +377,13 @@ export interface Database {
       [_ in never]: never
     }
     Enums: {
+      kyc_status:
+        | "requires_input"
+        | "processing"
+        | "verified"
+        | "redacted"
+        | "duplicate"
+        | "bad_user_input"
       KYC_status:
         | "requires_input"
         | "processing"
@@ -154,14 +391,28 @@ export interface Database {
         | "redacted"
         | "duplicate"
         | "bad_user_input"
+      pin_level: "app" | "transaction"
+      tx_network: "polygon" | "ethereum"
+      tx_status: "pending" | "success" | "failed"
+      tx_type: "transfer" | "donation" | "reward_post" | "reward_kyc"
+      user_account_status: "active" | "paused" | "deleted"
       User_accountStatus: "active" | "paused" | "deleted"
+      user_ob_step:
+        | "username"
+        | "profile_pic"
+        | "email_input"
+        | "email_verify"
+        | "kyc"
+        | "all_done"
+        | "dob"
+        | "selfie"
       User_obStep:
         | "username"
-        | "profilePic"
-        | "emailInput"
-        | "emailVerify"
-        | "kyc"
-        | "allDone"
+        | "dob"
+        | "selfie"
+        | "done"
+        | "kyc(not-used)"
+        | "allDone(deprecated)"
     }
     CompositeTypes: {
       [_ in never]: never

@@ -1,4 +1,8 @@
-CREATE POLICY "Enable delete for owner only" ON "public"."KYC"
+DROP POLICY IF EXISTS "Enable delete of kyc for owner only" ON "public"."kyc";
+CREATE POLICY "Enable delete of kyc for owner only"
+ON "public"."kyc"
 AS PERMISSIVE FOR DELETE
 TO authenticated
-USING (auth.uid() = userId)
+USING (
+  user_id = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+)
