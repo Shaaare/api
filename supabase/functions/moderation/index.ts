@@ -2,7 +2,8 @@ import {
 	DetectModerationLabelsCommand,
 	ModerationLabel,
 	RekognitionClient,
-} from 'npm:@aws-sdk/client-rekognition@^3.490.0'
+} from 'https://esm.sh/@aws-sdk/client-rekognition'
+// } from 'npm:@aws-sdk/client-rekognition@^3.490.0'
 import { supabase } from '../utils/database/supabase-client.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
@@ -57,28 +58,28 @@ const secondLevelValidation: Record<string, boolean> = {
 	Extremist: false,
 }
 Deno.serve(async (req) => {
-	// Get value from webhook
-	const payload: WebhookPayload = await req.json()
-	// get record
-	const currentPost = payload.record
-	// Verify if the post has an updated media
-	if (payload.type === 'UPDATE' && currentPost.media_url === null)
-		return new Response(JSON.stringify('ok'), {
-			status: 200,
-			headers: { 'Content-Type': 'application/json' },
-		})
-
+	
 	try {
+		// Get value from webhook
+		const payload: WebhookPayload = await req.json()
+		// get record
+		const currentPost = payload.record
+		// Verify if the post has an updated media
+		if (payload.type === 'UPDATE' && currentPost.media_url === null)
+			return new Response(JSON.stringify('ok'), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			})
 		// fetch the image
 		const currentMedia = await fetch(currentPost.media_url)
 		const arrayBuffer = await currentMedia.arrayBuffer()
 		const imageBytes = new Uint8Array(arrayBuffer)
 		// Init Rekognition Client
 		const client = new RekognitionClient({
-			region: 'us-east-1',
+			region: Deno.env.get('REKO_REGION') || 'us-east-1',
 			credentials: {
-				accessKeyId: Deno.env.get('REKO_ACCESS_KEY_ID') as string,
-				secretAccessKey: Deno.env.get('REKO_SECRET_ACCESS_KEY') as string,
+				accessKeyId: Deno.env.get('REKO_ACCESS_KEY_ID') || '',
+				secretAccessKey: Deno.env.get('REKO_SECRET_ACCESS_KEY') || '',
 			},
 		})
 		// Create parameters for image moderation detection
@@ -90,12 +91,15 @@ Deno.serve(async (req) => {
 		// Call Rekognition
 		const response = await client.send(labelsCommand)
 		const moderationLabels = response.ModerationLabels as ModerationLabel[]
-		console.log(`Post ${currentPost.id} from ${currentPost.user_id} get: %o`, moderationLabels)
+		console.log(`Post ${currentPost.id} from user ${currentPost.user_id} gets: %o`, moderationLabels)
 		// moderation check
 		const moderation = moderationLabels.filter((label) => {
-			const secondLevel = label.Name as string
-			const validation: boolean = secondLevelValidation[secondLevel]
-			return !validation
+			const parentName = label.ParentName as string
+			if(parentName.length > 0){
+				const secondLevel = label.Name as string
+				const validation: boolean = secondLevelValidation[secondLevel]
+				return !validation
+			}
 		})
 		// if ok send to db
 		if (moderation.length === 0) {
@@ -104,16 +108,23 @@ Deno.serve(async (req) => {
 				.from('posts')
 				.update({ rekognition_response: JSON.stringify(moderationLabels) })
 				.eq('id', currentPost.id)
+			console.log(`Post ${currentPost.id} from user ${currentPost.user_id} passed the moderation`)
 			// trigger Note EF
 			// await supabase.functions.invoke('note', { body: { post: currentPost, bytes: imageBytes } })
 		} else {
-			// Delete post
+		// Delete post
 			await supabase.from('posts').delete().eq('id', currentPost.id)
-			// Delete image of storage
-			// await supabase.storage.from('media').remove(['folder/avatar1.png']) // Look for the path
+			// Delete image of storage			
+			const pathRegex = /global\/(.*?)\.\w+(\?|$)/
+			const match = currentPost.media_url.match(pathRegex)
+			if (match && match[1]) {
+				const path = match[1]
+				// await supabase.storage.from('global').list(path)
+				await supabase.storage.from('global').remove([path])
+			}
 			// throw error
-			const errorMessage = `Post ${currentPost.id} of ${currentPost.user_id} do not pass moderation with ${moderation}`
-			console.error(errorMessage)
+			const errorMessage = `Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}, it will be deleted.`
+			console.info(errorMessage)
 			return ErrorResponse('403', errorMessage)
 		}
 		return new Response(JSON.stringify({ moderation: true }), {
