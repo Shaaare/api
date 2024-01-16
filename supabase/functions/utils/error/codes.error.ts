@@ -1,4 +1,5 @@
 export enum ErrorCodes {
+	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
 	blockchain_hook_unauthorized = 'blockchain/hook-unauthorized', /** Blockchain hook: unauthorized */
 	db_insert_failed = 'database/insert-failed', /** Database insert: execution as faild */

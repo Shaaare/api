@@ -4,27 +4,41 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { supabase } from '../utils/database/supabase-client.ts'
-import { Database } from '../utils/database/types/database.types.ts'
+import { createUserClient } from '../utils/database/supabase-client.ts'
+import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
+import { getBlockchainName } from '../utils/blockchain/functions/getBlockchainName.ts'
 
 export interface IRewardRequest {
-	user_id: number;
-	to: string;
-	amount: number;
+	user_id: number
+	type: RewardType
+	to: string
+	amount: number
 }
 
 export interface IRewardResponse {
-	hash: string;
+	hash: string
+}
+
+const isValidType = (type: string): boolean => {
+	return type === RewardType.reward_kyc || type === RewardType.reward_post
 }
 
 Deno.serve(async (req) => {
-	const { user_id, to, amount } = await parseRequest<IRewardRequest>(req)
+	const { user_id, type, to, amount } = await parseRequest<IRewardRequest>(req)
+	/** Check if request is valid */
 	if (!user_id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing user_id.')
+	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.')
+	if (!isValidType(type)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.')
 	if (!to) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing to address.')
 	if (!isAddress(to)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid to address.')
 	if (!amount) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing amount.')
 	if (typeof amount !== 'number') return ErrorResponse(ErrorCodes.parameter_invalid, 'Amount must be a float.')
 
+	/** Instenciate authenticated user */
+	const userClient = createUserClient(req)
+	if (!userClient) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'User not authenticated.')
+
+	/** XKO Transfert */
 	const xko = new XKOContract()
 	const sent_at = new Date().toISOString()
 	const tx = await xko.transfer(xkoRelayer, to, amount)
@@ -32,38 +46,38 @@ Deno.serve(async (req) => {
 
 	console.info({ tx })
 
-	// TODO: reward type from request
-	// TODO: Save transaction to database
-	// const chain_id = parseInt((await xko.chainId()).toString())
+	/** Save transaction to database */
+	const chain_id = parseInt((await xko.chainId()).toString())
+	const network_name = getBlockchainName(chain_id)
 	const token_symbol = await xko.symbol()
-	// const fees = parseInt((tx.gasLimit * tx.gasPrice).toString())
-	const insertResponse = await supabase.from('transaction').insert({
-		user_id: 17,
-		network_name: 'polygon',
-		type: 'reward_post',
-		chain_id: 80001,
+	const insertResponse = await userClient.from('transaction').insert({
+		user_id,
+		network_name,
+		type,
+		chain_id,
 		hash: tx.hash,
 		status: 'pending',
 		contract_address: xko.address,
 		token_symbol,
 		from: xkoRelayer.address,
 		to,
-		amount: 1.0,
-		fees: 0.0,
+		amount,
 		created_at: sent_at,
 		updated_at: sent_at,
 		sent_at,
 	}).select()
-	console.info({ insertResponse })
+	
 	const { data, error } = insertResponse
 	const transaction = data? data[0] : undefined
+	
+	/** Error response */
 	if (error) return ErrorResponse(ErrorCodes.db_insert_failed, insertResponse.error.message)
 	if (!transaction) return ErrorResponse(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
 	
+	/** Success response */
 	const response: IRewardResponse = {
 		hash: tx.hash,
 	}
-
 	return new Response(
 		JSON.stringify(response),
 		{ headers: { 'Content-Type': 'application/json' } },
