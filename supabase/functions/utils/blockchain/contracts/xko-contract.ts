@@ -1,5 +1,5 @@
 import { TransactionResponse, JsonRpcProvider, Contract, Wallet } from 'npm:ethers@6.9.1'
-import { XKOPolygon } from '../types/index.ts'
+import { XKOPolygon } from '../types/smart-contracts/index.ts'
 import ERC20Artifact from '../artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { isAddress } from 'npm:ethers@6.9.1'
 
