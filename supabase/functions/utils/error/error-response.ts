@@ -1,4 +1,4 @@
-export const ErrorResponse = (code: string, message: string): Response => {
+export const ErrorResponse = (code: string, message: string, status?: number): Response => {
 	console.error(`${code}: ${message}`)
 	return new Response(
 		JSON.stringify({
@@ -7,6 +7,6 @@ export const ErrorResponse = (code: string, message: string): Response => {
 				message,
 			},
 		}),
-		{ headers: { 'Content-Type': 'application/json' } },
+		{ headers: { 'Content-Type': 'application/json' }, status },
 	)
 }

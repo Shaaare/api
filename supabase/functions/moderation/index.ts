@@ -2,11 +2,11 @@ import {
 	DetectModerationLabelsCommand,
 	ModerationLabel,
 	RekognitionClient,
-} from 'https://esm.sh/@aws-sdk/client-rekognition'
-// } from 'npm:@aws-sdk/client-rekognition@^3.490.0'
+} from 'https://esm.sh/@aws-sdk/client-rekognition@^3.490.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 console.log('Hello from `moderation` Function!')
 
@@ -124,15 +124,13 @@ Deno.serve(async (req) => {
 			}
 			// throw error
 			const errorMessage = `Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}, it will be deleted.`
-			console.info(errorMessage)
-			return ErrorResponse('403', errorMessage)
+			return ErrorResponse(ErrorCodes.moderation_failed, errorMessage, 403)
 		}
 		return new Response(JSON.stringify({ moderation: true }), {
 			status: 200,
 			headers: { 'Content-Type': 'application/json' },
 		})
 	} catch (error) {
-		console.error(error)
-		return ErrorResponse('500', error)
+		return ErrorResponse(ErrorCodes.internal_server_error, error, 500)
 	}
 })
