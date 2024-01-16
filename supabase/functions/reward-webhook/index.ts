@@ -1,0 +1,114 @@
+import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooksUtil.ts'
+import { supabase } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { parseRequest } from '../utils/functions/parse-request.ts'
+
+const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
+const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
+
+export interface IRewardWebhookRequest {
+	webhookId: string;
+	id: string;
+	createdAt: string;
+	type: string;
+	event: {
+		appId: string;
+		network: string;
+		transaction: {
+			blockHash: string;
+			blockNumber: bigint;
+			from: string;
+			gas: bigint;
+			gasPrice: bigint;
+			hash: string;
+			input: string;
+			nonce: bigint;
+			to: string;
+			transactionIndex: bigint;
+			value: string;
+			type: string;
+			v: bigint;
+			r: string;
+			s: string;
+		}
+	}
+}
+
+/** 
+ * @dev Alchemy Hook : IP authorized
+ * @doc https://docs.alchemy.com/reference/notify-api-quickstart#how-to-set-up-webhooks
+ */
+const isValidIp = (ip: string): boolean => {
+	return ip === '54.236.136.17' || ip === '34.237.24.169'
+}
+
+Deno.serve(async (req) => {
+	let isAccepted = true
+	const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
+	const alchemySignature = req.headers.get('x-alchemy-signature') || ''
+	const request = await parseRequest<IRewardWebhookRequest>(req)
+	
+	console.log('ip', ip)
+	console.log('signature', alchemySignature)
+
+	/** Check hook ip address */
+	if (!isValidIp(ip)) {
+		console.error(`IP not authorized: ${ip}`)
+		isAccepted = false
+	}
+
+	/** Check hook id */
+	if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
+		console.error(`WebhookId not authorized: ${request.webhookId}`)
+		isAccepted = false
+	}
+
+	/** Check hook type */
+	if (request.type !== 'MINED_TRANSACTION') {
+		console.error(`Type not authorized: ${request.type}`)
+		isAccepted = false
+	}
+
+	/** Check alchemy signature */
+	const isValidSignature = isValidSignatureForStringBody(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
+	if (!isValidSignature) {
+		console.error(`Signature not authorized: ${alchemySignature}`)
+		isAccepted = false
+	}
+
+	/** Return empty response with status 200 */
+	if (!isAccepted) {
+		return new Response(
+			JSON.stringify(null),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	}
+	
+	console.log(request)
+
+	// TODO: save transaction to database
+	const date = new Date().toISOString()
+	const fees = parseFloat((request.event.transaction.gas * request.event.transaction.gasPrice).toString())
+	const updateResponse = await supabase.from('transaction').update({
+		status: 'success',
+		fees,
+		updated_at: date,
+		completed_at: date,
+	}).match({
+		hash: request.event.transaction.hash,
+	}).select()
+	const { data, error } = updateResponse
+	if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
+	if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
+	if (error || !data || data.length === 0) return new Response(
+		JSON.stringify(null),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
+
+	// TODO: push notification
+
+	return new Response(
+		JSON.stringify('ok'),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
+})
