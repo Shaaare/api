@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="11,0" last-zoom="0.9" max-obj-count="10"
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="9,0" last-zoom="0.9" max-obj-count="10"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -94,11 +94,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="kyc_pk" type="pk-constr" table="public.kyc">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
+	<constraint name="kyc_user_id_uniq" type="uq-constr" table="public.kyc">
+		<columns names="user_id" ref-type="src-columns"/>
+	</constraint>
 	<constraint name="retries_check" type="ck-constr" table="public.kyc">
 			<expression> <![CDATA[retries >= 0 AND retries <= 3]]> </expression>
-	</constraint>
-	<constraint name="user_id_uniq" type="uq-constr" table="public.kyc">
-		<columns names="user_id" ref-type="src-columns"/>
 	</constraint>
 	<constraint name="session_id_uniq" type="uq-constr" table="public.kyc">
 		<columns names="session_id" ref-type="src-columns"/>
@@ -119,7 +119,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="auth_id" not-null="true">
 		<type name="uuid" length="0"/>
-		<comment> <![CDATA[👍]]> </comment>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="locale">
 		<type name="varchar" length="5"/>
@@ -214,6 +214,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="profile_pic_score_check" type="ck-constr" table="public.&quot;user&quot;">
 			<expression> <![CDATA[profile_pic_score >= 0 AND profile_pic_score <= 100]]> </expression>
 	</constraint>
+	<constraint name="auth_id_uniq" type="uq-constr" table="public.&quot;user&quot;">
+		<columns names="auth_id" ref-type="src-columns"/>
+	</constraint>
 </table>
 
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
@@ -276,7 +279,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="user_id" not-null="true">
 		<type name="bigint" length="0"/>
-		<comment> <![CDATA[check(fk)✅]]> </comment>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
 	</column>
 	<column name="ask_level" not-null="true">
 		<type name="public.pin_level" length="0"/>
@@ -296,6 +299,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<constraint name="pin_pk" type="pk-constr" table="public.pin">
 		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="pin_user_id_uniq" type="uq-constr" table="public.pin">
+		<columns names="user_id" ref-type="src-columns"/>
 	</constraint>
 </table>
 
