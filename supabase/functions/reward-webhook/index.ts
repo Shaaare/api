@@ -3,6 +3,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
+import { sendNotification } from '../utils/functions/send-notification.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -119,8 +120,16 @@ Deno.serve(async (req) => {
 		{ headers: { 'Content-Type': 'application/json' } },
 	)
 
-	// TODO: push notification
+	/** Notify user */
+	if (status === 'success') {
+		const { user_id, amount, token_symbol } = data[0]
+		const body = `${amount} ${token_symbol} received`
+		sendNotification({ record: { user_id, body } }, supabaseService)
+			.then((res) => console.log({notification: res}))
+			.catch((err) => console.error(ErrorCodes.notification_failed, err))
+	}
 
+	/** Response */
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
