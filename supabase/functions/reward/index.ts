@@ -6,7 +6,7 @@ import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 import { createUserClient, supabaseService } from '../utils/database/supabase-client.ts'
 import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
-import { getBlockchainName } from '../utils/blockchain/functions/getBlockchainName.ts'
+import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 
 export interface IRewardRequest {
 	user_id: number

@@ -2,7 +2,7 @@ import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webho
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
-import { getTreansactionInfo } from '../utils/blockchain/functions/getTreansactionInfo.ts'
+import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
