@@ -49,6 +49,13 @@ To deploy <b>Views</b>, <b>RLS</b>, <b>Triggers</b> and <b>SQL Functions</b>:
     ```
 
 ## Edge Functions
+
+```bash
+# Deployment
+npx supabase login # if not already
+npx supabase functions deploy <my-function-name> --project-ref <project-id>
+```
+
 - [Doc](https://app.nuclino.com/Smartness/01-Ko-and-Shaaare-Tech/Edge-Functions-bb6770a0-371d-4f33-9b50-821a6ff03752)
 
 - [Scripts](https://github.com/Shaaare/api/tree/main/supabase/functions)
