@@ -7,6 +7,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
 console.log('Hello from `moderation` Function!')
 
@@ -58,6 +59,7 @@ const secondLevelValidation: Record<string, boolean> = {
 	Extremist: false,
 }
 Deno.serve(async (req) => {
+	if(!verifyServiceRole(req)) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 	try {
 		// Get value from webhook
 		const payload: WebhookPayload = await req.json()
