@@ -1,10 +1,10 @@
-import { isAddress } from 'npm:ethers@6.9.1'
+import { isAddress, parseEther } from 'npm:ethers@6.9.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { createUserClient } from '../utils/database/supabase-client.ts'
+import { createUserClient, supabaseService } from '../utils/database/supabase-client.ts'
 import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/getBlockchainName.ts'
 
@@ -41,7 +41,8 @@ Deno.serve(async (req) => {
 	/** XKO Transfert */
 	const xko = new XKOContract()
 	const sent_at = new Date().toISOString()
-	const tx = await xko.transfer(xkoRelayer, to, amount)
+	const amountBigint = parseEther(amount.toString())
+	const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 	if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
 	console.info({ tx })
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
 	const chain_id = parseInt((await xko.chainId()).toString())
 	const network_name = getBlockchainName(chain_id)
 	const token_symbol = await xko.symbol()
-	const insertResponse = await userClient.from('transaction').insert({
+	const insertResponse = await supabaseService.from('transaction').insert({
 		user_id,
 		network_name,
 		type,
