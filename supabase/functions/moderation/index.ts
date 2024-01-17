@@ -59,7 +59,8 @@ const secondLevelValidation: Record<string, boolean> = {
 	Extremist: false,
 }
 Deno.serve(async (req) => {
-	if(!verifyServiceRole(req)) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+	const isServiceRole = await verifyServiceRole(req)
+	if(!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 	try {
 		// Get value from webhook
 		const payload: WebhookPayload = await req.json()
@@ -117,7 +118,7 @@ Deno.serve(async (req) => {
 			// Delete post
 			await supabaseService.from('post').delete().eq('id', currentPost.id)
 			// Get filename and path
-			const filenameRegex = /\/([^\/]+\.\w+)(\?|$)/
+			const filenameRegex = /\/([^/]+\.\w+)(\?|$)/
 			const path = `post/${currentPost.id}/photos/`
 			const match = currentPost.media_url.match(filenameRegex)
 			if (match && match[1]) {

@@ -5,6 +5,7 @@ export const ErrorResponse = (code: string, message: string, status?: number): R
 			error: {
 				code,
 				message,
+				status,
 			},
 		}),
 		{ headers: { 'Content-Type': 'application/json' }, status },
