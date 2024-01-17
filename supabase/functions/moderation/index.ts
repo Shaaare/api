@@ -11,14 +11,14 @@ import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
 console.log('Hello from `moderation` Function!')
 
-type PostInsertRecord = Database['public']['Tables']['post']['Row']
+type PostRecord = Database['public']['Tables']['post']['Row']
 
 interface WebhookPayload {
 	type: 'INSERT' | 'UPDATE'
 	table: string
-	record: PostInsertRecord
+	record: PostRecord
 	schema: 'public'
-	old_record: null | PostInsertRecord
+	old_record: null | PostRecord
 }
 
 const secondLevelValidation: Record<string, boolean> = {
@@ -59,6 +59,7 @@ const secondLevelValidation: Record<string, boolean> = {
 	Extremist: false,
 }
 Deno.serve(async (req) => {
+	console.log({PAYLOAD: await req.json()})
 	const isServiceRole = await verifyServiceRole(req)
 	if(!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 	try {
