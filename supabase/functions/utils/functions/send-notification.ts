@@ -1,5 +1,5 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.2'
-import { Database } from '../../database/types/database.types.ts'
+import { Database } from '../database/types/database.types.ts'
 
 const EXPO_ACCESS_TOKEN = Deno.env.get('EXPO_ACCESS_TOKEN')
 
@@ -13,6 +13,7 @@ interface ISendNotificationRequest {
 export const sendNotification = async ({ record }: ISendNotificationRequest, supabase: SupabaseClient<Database>): Promise<string> => {
 	const { user_id, body } = record
 	if (!user_id) throw new Error('Missing user_id.')
+	if (!EXPO_ACCESS_TOKEN || EXPO_ACCESS_TOKEN === '') throw new Error('Missing EXPO_ACCESS_TOKEN.')
 
 	/** Get user push token */
 	const { data, error } = await supabase

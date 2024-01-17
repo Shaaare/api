@@ -1,4 +1,4 @@
-import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooksUtil.ts'
+import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooks-util.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
