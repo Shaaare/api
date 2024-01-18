@@ -23,8 +23,7 @@ Deno.serve(async (req) => {
 	try {
 		// Get value from webhook
 		const payload: WebhookPayload = await req.json()
-		console.log({ payload })
-
+		
 		/** Handle Post */
 		if (payload.table === 'post') {
 			const currentPost = payload.record as PostRecord
