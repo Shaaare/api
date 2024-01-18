@@ -21,7 +21,7 @@ export interface IRewardResponse {
 }
 
 const isValidType = (type: string): boolean => {
-	return type === RewardType.reward_kyc || type === RewardType.reward_post
+	return type === RewardType.reward_kyc || type === RewardType.reward_post || type === RewardType.reward_profile_pic
 }
 
 Deno.serve(async (req) => {
@@ -39,6 +39,17 @@ Deno.serve(async (req) => {
 	if (typeof amount !== 'number') return ErrorResponse(ErrorCodes.parameter_invalid, 'Amount must be a float.')
 
 	try {
+		/** Check IF profile pic already rewarded  */
+		if (type === RewardType.reward_profile_pic) {
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_profile_pic).single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: profile pic reward already sent.`)
+		}
+		/** IF kyc alredy rewarded */
+		if (type === RewardType.reward_kyc) {
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_kyc).single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)
+		}
+
 		/** XKO Transfert */
 		const xko = new XKOContract()
 		const sent_at = new Date().toISOString()
