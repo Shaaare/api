@@ -25,7 +25,6 @@ const assignRandomScoreAsync = (): Promise<number> => {
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
-	let response = ''
 	// Get payload from request
 	const { table, url, id }: scorePayload = await req.json()
 	// Check payload
@@ -38,12 +37,10 @@ Deno.serve(async (req) => {
 	if (table === 'post') {
 		// Post score
 		const score = await assignRandomScoreAsync() // Fake calculation
-		console.log({ table, id, url, score })
 		// Post Update
-		const postUpdateResponse = await supabaseService.from(table).update({ score }).eq('id', id).select()
-		console.log(postUpdateResponse.error)
-		if (postUpdateResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, postUpdateResponse.error.message, 500)
-		response = `Post ${id} updated with score ${score}`
+		const updatedPost = await supabaseService.from(table).update({ score }).eq('id', id).select()
+		if (updatedPost.error) console.error('Upadate of post %s failed with %o', id, updatedPost.error)
+		console.info(`Post ${id} updated with score ${score}`) 
 	}
 	/** User */
 	if (table === 'user') {
@@ -51,25 +48,16 @@ Deno.serve(async (req) => {
 		const profile_pic_score = await assignRandomScoreAsync() // Fake calculation
 		console.log({  table, id, url, profile_pic_score })
 		// User Update
-		const userUpdateResponse = await supabaseService
+		const updatedUser = await supabaseService
 			.from('user')
 			.update({ profile_pic_score })
 			.eq('id', id)
 			.select()
-		if (userUpdateResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, userUpdateResponse.error.message, 500)
-		response = `User ${id} updated with score ${profile_pic_score}`
+		if (updatedUser.error) console.error('Upadate of user %s failed with %o', id, updatedUser.error)
+		console.info(`User ${id} updated with score ${profile_pic_score}`)
 	}
-	return new Response(JSON.stringify(response), { headers: { 'Content-Type': 'application/json' } })
+	return new Response(JSON.stringify('ok'), {
+		status: 200,
+		headers: { 'Content-Type': 'application/json' },
+	})
 })
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/note' \
-    --header 'Authorization: Bearer token' \
-    --header 'Content-Type: application/json' \
-    --data '{"name":"Functions"}'
-
-*/
