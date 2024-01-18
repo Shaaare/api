@@ -4,9 +4,10 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { createUserClient, supabaseService } from '../utils/database/supabase-client.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
+import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
 export interface IRewardRequest {
 	user_id: number
@@ -24,6 +25,9 @@ const isValidType = (type: string): boolean => {
 }
 
 Deno.serve(async (req) => {
+	const isServiceRole = await verifyServiceRole(req)
+	if (!isServiceRole) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
+
 	const { user_id, type, to, amount } = await parseRequest<IRewardRequest>(req)
 	/** Check if request is valid */
 	if (!user_id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing user_id.')
@@ -35,11 +39,6 @@ Deno.serve(async (req) => {
 	if (typeof amount !== 'number') return ErrorResponse(ErrorCodes.parameter_invalid, 'Amount must be a float.')
 
 	try {
-
-		/** Instenciate authenticated user */
-		const userClient = createUserClient(req)
-		if (!userClient) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'User not authenticated.')
-
 		/** XKO Transfert */
 		const xko = new XKOContract()
 		const sent_at = new Date().toISOString()
