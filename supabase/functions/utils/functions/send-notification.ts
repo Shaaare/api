@@ -4,14 +4,11 @@ import { Database } from '../database/types/database.types.ts'
 const EXPO_ACCESS_TOKEN = Deno.env.get('EXPO_ACCESS_TOKEN')
 
 interface ISendNotificationRequest {
-  record: {
 		user_id: number;
 		body: string;
-	};
 }
 
-export const sendNotification = async ({ record }: ISendNotificationRequest, supabase: SupabaseClient<Database>): Promise<string> => {
-	const { user_id, body } = record
+export const sendNotification = async ({ user_id, body }: ISendNotificationRequest, supabase: SupabaseClient<Database>): Promise<string> => {
 	if (!user_id) throw new Error('Missing user_id.')
 	if (!EXPO_ACCESS_TOKEN || EXPO_ACCESS_TOKEN === '') throw new Error('Missing EXPO_ACCESS_TOKEN.')
 

@@ -8,6 +8,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
+import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-type.ts'
 
 export interface IRewardRequest {
 	user_id: number
@@ -20,10 +21,6 @@ export interface IRewardResponse {
 	hash: string
 }
 
-const isValidType = (type: string): boolean => {
-	return type === RewardType.reward_kyc || type === RewardType.reward_post || type === RewardType.reward_profile_pic
-}
-
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
@@ -32,7 +29,7 @@ Deno.serve(async (req) => {
 	/** Check if request is valid */
 	if (!user_id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing user_id.')
 	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.')
-	if (!isValidType(type)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.')
+	if (!verifyRewardType(type)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.')
 	if (!to) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing to address.')
 	if (!isAddress(to)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid to address.')
 	if (!amount) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing amount.')

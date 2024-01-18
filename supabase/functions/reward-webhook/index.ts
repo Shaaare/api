@@ -4,6 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
+import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts';
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -36,14 +37,6 @@ export interface IRewardWebhookRequest {
 	}
 }
 
-/** 
- * @dev Alchemy Hook : IP authorized
- * @doc https://docs.alchemy.com/reference/notify-api-quickstart#how-to-set-up-webhooks
- */
-const isValidIp = (ip: string): boolean => {
-	return ip === '54.236.136.17' || ip === '34.237.24.169'
-}
-
 Deno.serve(async (req) => {
 	let isAccepted = true
 	const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
@@ -51,7 +44,7 @@ Deno.serve(async (req) => {
 	const request = await parseRequest<IRewardWebhookRequest>(req)
 	
 	/** Check hook ip address */
-	if (!isValidIp(ip)) {
+	if (!verifyHookWhitelisted(ip)) {
 		console.error(`IP not authorized: ${ip}`)
 		isAccepted = false
 	}
@@ -126,7 +119,7 @@ Deno.serve(async (req) => {
 		if (status === 'success') {
 			const { user_id, amount, token_symbol } = data[0]
 			const body = `${amount} ${token_symbol} received`
-			sendNotification({ record: { user_id, body } }, supabaseService)
+			sendNotification({ user_id, body }, supabaseService)
 				.then((res) => console.log({notification: res}))
 				.catch((err) => console.error(ErrorCodes.notification_failed, err))
 		}
