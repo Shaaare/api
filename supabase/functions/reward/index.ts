@@ -34,53 +34,55 @@ Deno.serve(async (req) => {
 	if (!amount) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing amount.')
 	if (typeof amount !== 'number') return ErrorResponse(ErrorCodes.parameter_invalid, 'Amount must be a float.')
 
-	/** Instenciate authenticated user */
-	const userClient = createUserClient(req)
-	if (!userClient) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'User not authenticated.')
+	try {
 
-	/** XKO Transfert */
-	const xko = new XKOContract()
-	const sent_at = new Date().toISOString()
-	const amountBigint = parseEther(amount.toString())
-	const tx = await xko.transfer(xkoRelayer, to, amountBigint)
-	if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
+		/** Instenciate authenticated user */
+		const userClient = createUserClient(req)
+		if (!userClient) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'User not authenticated.')
 
-	console.info({ tx })
+		/** XKO Transfert */
+		const xko = new XKOContract()
+		const sent_at = new Date().toISOString()
+		const amountBigint = parseEther(amount.toString())
+		const tx = await xko.transfer(xkoRelayer, to, amountBigint)
+		if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-	/** Save transaction to database */
-	const chain_id = parseInt((await xko.chainId()).toString())
-	const network_name = getBlockchainName(chain_id)
-	const token_symbol = await xko.symbol()
-	const insertResponse = await supabaseService.from('transaction').insert({
-		user_id,
-		network_name,
-		type,
-		chain_id,
-		hash: tx.hash,
-		status: 'pending',
-		contract_address: xko.address,
-		token_symbol,
-		from: xkoRelayer.address,
-		to,
-		amount,
-		created_at: sent_at,
-		updated_at: sent_at,
-		sent_at,
-	}).select()
+		console.info({ tx })
+
+		/** Save transaction to database */
+		const chain_id = parseInt((await xko.chainId()).toString())
+		const network_name = getBlockchainName(chain_id)
+		const token_symbol = await xko.symbol()
+		const insertResponse = await supabaseService.from('transaction').insert({
+			user_id,
+			network_name,
+			type,
+			chain_id,
+			hash: tx.hash,
+			status: 'pending',
+			contract_address: xko.address,
+			token_symbol,
+			from: xkoRelayer.address,
+			to,
+			amount,
+			created_at: sent_at,
+			updated_at: sent_at,
+			sent_at,
+		}).select()
 	
-	const { data, error } = insertResponse
-	const transaction = data? data[0] : undefined
+		const { data, error } = insertResponse
+		const transaction = data? data[0] : undefined
 	
-	/** Error response */
-	if (error) return ErrorResponse(ErrorCodes.db_insert_failed, insertResponse.error.message)
-	if (!transaction) return ErrorResponse(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
+		/** Error response */
+		if (error) console.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
+		if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
 	
-	/** Success response */
-	const response: IRewardResponse = {
-		hash: tx.hash,
+	} catch (e) {
+		console.error(ErrorCodes.internal_error, e)
 	}
+
 	return new Response(
-		JSON.stringify(response),
+		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
 	)
 })
