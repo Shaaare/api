@@ -83,50 +83,56 @@ Deno.serve(async (req) => {
 		)
 	}
 
-	/** Status */
-	let status: 'pending' |'success' | 'failed' = 'pending'
-	if(request.event?.transaction?.hash) {
-		try {
-			const tx = await getTreansactionInfo(request.event.transaction.hash)
-			if (tx?.status === 1) status ='success'
-			else if (tx?.status === 0) status = 'failed'
-		} catch (e) {
-			console.error(ErrorCodes.internal_error, e.message)
+	try {
+
+		/** Status */
+		let status: 'pending' |'success' | 'failed' = 'pending'
+		if(request.event?.transaction?.hash) {
+			try {
+				const tx = await getTreansactionInfo(request.event.transaction.hash)
+				if (tx?.status === 1) status ='success'
+				else if (tx?.status === 0) status = 'failed'
+			} catch (e) {
+				console.error(ErrorCodes.internal_error, e.message)
+			}
 		}
-	}
 
-	/** Fees */
-	let fees = 0.0
-	const transaction = request.event?.transaction || undefined
-	const gas = transaction?.gas ? parseFloat((request.event.transaction.gas).toString()) : undefined
-	const gasPrice = transaction?.gasPrice? parseFloat((request.event.transaction.gasPrice).toString()) : undefined
-	if (gas && gasPrice) fees =  parseFloat((gas * gasPrice).toString())
+		/** Fees */
+		let fees = 0.0
+		const transaction = request.event?.transaction || undefined
+		const gas = transaction?.gas ? parseFloat((request.event.transaction.gas).toString()) : undefined
+		const gasPrice = transaction?.gasPrice? parseFloat((request.event.transaction.gasPrice).toString()) : undefined
+		if (gas && gasPrice) fees =  parseFloat((gas * gasPrice).toString())
 
-	/** Save new status of transaction in database */
-	const date = new Date().toISOString()
-	const updateResponse = await supabaseService.from('transaction').update({
-		status,
-		fees,
-		updated_at: date,
-		completed_at: date,
-	}).match({
-		hash: request.event.transaction.hash,
-	}).select()
-	const { data, error } = updateResponse
-	if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
-	if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
-	if (error || !data || data.length === 0) return new Response(
-		JSON.stringify(null),
-		{ headers: { 'Content-Type': 'application/json' } },
-	)
+		/** Save new status of transaction in database */
+		const date = new Date().toISOString()
+		const updateResponse = await supabaseService.from('transaction').update({
+			status,
+			fees,
+			updated_at: date,
+			completed_at: date,
+		}).match({
+			hash: request.event.transaction.hash,
+		}).select()
+		const { data, error } = updateResponse
+		if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
+		if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
+		if (error || !data || data.length === 0) return new Response(
+			JSON.stringify(null),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
 
-	/** Notify user */
-	if (status === 'success') {
-		const { user_id, amount, token_symbol } = data[0]
-		const body = `${amount} ${token_symbol} received`
-		sendNotification({ record: { user_id, body } }, supabaseService)
-			.then((res) => console.log({notification: res}))
-			.catch((err) => console.error(ErrorCodes.notification_failed, err))
+		/** Notify user */
+		if (status === 'success') {
+			const { user_id, amount, token_symbol } = data[0]
+			const body = `${amount} ${token_symbol} received`
+			sendNotification({ record: { user_id, body } }, supabaseService)
+				.then((res) => console.log({notification: res}))
+				.catch((err) => console.error(ErrorCodes.notification_failed, err))
+		}
+
+	} catch (e) {
+		console.error(ErrorCodes.internal_error, e)
 	}
 
 	/** Response */
