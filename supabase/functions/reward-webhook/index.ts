@@ -1,4 +1,4 @@
-import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooks-util.ts'
+import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
 	}
 
 	/** Check alchemy signature */
-	const isValidSignature = isValidSignatureForStringBody(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
+	const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
 	if (!isValidSignature) {
 		console.error(`Signature not authorized: ${alchemySignature}`)
 		isAccepted = false
