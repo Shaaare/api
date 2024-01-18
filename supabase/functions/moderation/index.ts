@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 			// Verify if the post has an updated media
 			if (currentPost.media_url === null) throw new Error('No media to check')
 			const { isValid, labels } = await checkModeration(currentPost.media_url)
-			return postHandler(currentPost, { isValid, labels })
+			await postHandler(currentPost, { isValid, labels })
 		}
 		/** Handle User */
 		if (payload.table === 'user') {
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 			// Verify if the user has an updated picture
 			if (currentUser.profile_pic === null) throw new Error('No profile picture to check')
 			const { isValid, labels } = await checkModeration(currentUser.profile_pic)
-			return userPictureHandler(currentUser, { isValid, labels })
+			await userPictureHandler(currentUser, { isValid, labels })
 		}
 	} catch (error) {
 		return ErrorResponse(ErrorCodes.internal_server_error, error, 500)
