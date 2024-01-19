@@ -4,7 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { parseRequest } from '../utils/functions/parse-request.ts'
 import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
-import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts';
+import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {
-				console.error(ErrorCodes.internal_error, e.message)
+				console.error(ErrorCodes.internal_server_error, e.message)
 			}
 		}
 
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
 		}
 
 	} catch (e) {
-		console.error(ErrorCodes.internal_error, e)
+		console.error(ErrorCodes.internal_server_error, e)
 	}
 
 	/** Response */
