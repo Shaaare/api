@@ -12,7 +12,7 @@ export const userPictureHandler = async (
 		const profile_pic = userRecord.profile_pic as string
 		/** Get filename and path */
 		const filenameRegex = /\/([^/]+\.\w+)(\?|$)/
-		const path = `user_profile/${userRecord.id}/photo/`
+		const path = `user/${userRecord.id}/photo/`
 		const match = profile_pic.match(filenameRegex)
 		if (match && match[1]) {
 			const filename = match[1]
