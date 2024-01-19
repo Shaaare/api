@@ -5,7 +5,7 @@ import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
 console.log('Start `score` EF')
 
-interface scorePayload {
+interface ScorePayload {
 	table: 'post' | 'user'
 	url: string
 	id: number
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 	
 	// Get payload from request
-	const { table, url, id }: scorePayload = await req.json()
+	const { table, url, id }: ScorePayload = await req.json()
 	
 	// Check payload
 	if (table !== 'post' && table !== 'user') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid element', 400)
