@@ -3,7 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
-console.log('Hello from `score` Function!')
+console.log('Start `score` EF')
 
 interface scorePayload {
 	table: 'post' | 'user'
@@ -25,8 +25,10 @@ const assignRandomScoreAsync = (): Promise<number> => {
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+	
 	// Get payload from request
 	const { table, url, id }: scorePayload = await req.json()
+	
 	// Check payload
 	if (table !== 'post' && table !== 'user') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid element', 400)
 
@@ -38,10 +40,16 @@ Deno.serve(async (req) => {
 		// Post score
 		const score = await assignRandomScoreAsync() // Fake calculation
 		// Post Update
-		const updatedPost = await supabaseService.from(table).update({ score }).eq('id', id).select()
+		const updatedPost = await supabaseService
+			.from('post')
+			.update({ score })
+			.eq('id', id)
+			.eq('media_url', url)
+			.select()
 		if (updatedPost.error) console.error('Upadate of post %s failed with %o', id, updatedPost.error)
 		console.info(`Post ${id} updated with score ${score}`) 
 	}
+
 	/** User */
 	if (table === 'user') {
 		// User score
@@ -52,10 +60,12 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({ profile_pic_score })
 			.eq('id', id)
+			.eq('profile_pic', url)
 			.select()
 		if (updatedUser.error) console.error('Upadate of user %s failed with %o', id, updatedUser.error)
 		console.info(`User ${id} updated with score ${profile_pic_score}`)
 	}
+
 	return new Response(JSON.stringify('ok'), {
 		status: 200,
 		headers: { 'Content-Type': 'application/json' },
