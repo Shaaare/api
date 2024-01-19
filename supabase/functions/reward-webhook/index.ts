@@ -1,7 +1,6 @@
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { parseRequest } from '../utils/functions/parse-request.ts'
 import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
@@ -39,45 +38,45 @@ export interface IRewardWebhookRequest {
 }
 
 Deno.serve(async (req) => {
-	let isAccepted = true
-	const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
-	const alchemySignature = req.headers.get('x-alchemy-signature') || ''
-	const request = await parseRequest<IRewardWebhookRequest>(req)
-	
-	/** Check hook ip address */
-	if (!verifyHookWhitelisted(ip)) {
-		console.error(`IP not authorized: ${ip}`)
-		isAccepted = false
-	}
-
-	/** Check hook id */
-	if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
-		console.error(`WebhookId not authorized: ${request.webhookId}`)
-		isAccepted = false
-	}
-
-	/** Check hook type */
-	if (request.type !== 'MINED_TRANSACTION') {
-		console.error(`Type not authorized: ${request.type}`)
-		isAccepted = false
-	}
-
-	/** Check alchemy signature */
-	const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
-	if (!isValidSignature) {
-		console.error(`Signature not authorized: ${alchemySignature}`)
-		isAccepted = false
-	}
-
-	/** Return empty response with status 200 */
-	if (!isAccepted) {
-		return new Response(
-			JSON.stringify(null),
-			{ headers: { 'Content-Type': 'application/json' } },
-		)
-	}
-
 	try {
+		let isAccepted = true
+		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
+		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
+		const request = await req.json() as IRewardWebhookRequest
+	
+		/** Check hook ip address */
+		if (!verifyHookWhitelisted(ip)) {
+			console.error(`IP not authorized: ${ip}`)
+			isAccepted = false
+		}
+
+		/** Check hook id */
+		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
+			console.error(`WebhookId not authorized: ${request.webhookId}`)
+			isAccepted = false
+		}
+
+		/** Check hook type */
+		if (request.type !== 'MINED_TRANSACTION') {
+			console.error(`Type not authorized: ${request.type}`)
+			isAccepted = false
+		}
+
+		/** Check alchemy signature */
+		const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
+		if (!isValidSignature) {
+			console.error(`Signature not authorized: ${alchemySignature}`)
+			isAccepted = false
+		}
+
+		/** Return empty response with status 200 */
+		if (!isAccepted) {
+			return new Response(
+				JSON.stringify(null),
+				{ headers: { 'Content-Type': 'application/json' } },
+			)
+		}
+
 
 		/** Status */
 		let status: Database['public']['Enums']['tx_status'] = 'pending'
