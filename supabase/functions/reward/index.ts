@@ -41,11 +41,25 @@ Deno.serve(async (req) => {
 			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_profile_pic).single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: profile pic reward already sent.`)
 		}
-		/** IF kyc alredy rewarded */
+		/** Check IF kyc alredy rewarded */
 		if (type === RewardType.reward_kyc) {
 			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_kyc).single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)
 		}
+		
+		/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+		const postsToday = await supabaseService
+			.from('post')
+			.select('id, transaction.hash')
+			.eq('user_id', user_id)
+			.eq('transaction.user_id', user_id)
+			.eq('transaction.type', RewardType.reward_post)
+			.in('transaction.status', ['success', 'pending'])
+			.gte('created_at', new Date().toISOString().split('T')[0])
+			.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+		if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
+		if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id} have already 3 rewards today.`)
+		
 
 		/** XKO Transfert */
 		const xko = new XKOContract()
