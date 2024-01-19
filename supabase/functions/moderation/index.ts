@@ -7,7 +7,7 @@ import { UserRecord } from './types.ts'
 import { postHandler } from './post-handler.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
 
-console.log('Hello from `moderation` Function!')
+console.log('Start `moderation` EF')
 
 interface WebhookPayload {
 	type: 'INSERT' | 'UPDATE'
