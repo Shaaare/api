@@ -73,7 +73,7 @@ export const checkModeration = async (url: string): Promise<ModerationResponse> 
 	})
 	// Call Rekognition
 	const response = await client.send(labelsCommand)
-	const moderationLabels = response.ModerationLabels as ModerationLabel[]
+	const moderationLabels = response.ModerationLabels ? response.ModerationLabels : []
 	
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
