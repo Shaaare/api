@@ -11,6 +11,8 @@ export enum ErrorCodes {
 	db_update_failed = 'database/update-failed', /** Database update: execution as faild */
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
 	notification_failed = 'notification/failed', /** Notification: failed */
+	internal_server_error = 'internal/server-error', /** Api fail to execute */
+	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
-	internal_error = 'internal/error', /** Internal error */
+	unauthorized = 'unauthorized', /** Api request unauthorized */
 }

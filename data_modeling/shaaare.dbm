@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="9,0" last-zoom="0.9" max-obj-count="10"
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="0.9" max-obj-count="10"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -108,7 +108,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 </table>
 
-<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="24" z-value="0">
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="25" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="720" y="20"/>
@@ -152,6 +152,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="profile_pic_score">
 		<type name="integer" length="0"/>
 		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="has_user_approval" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="presentation">
 		<type name="varchar" length="500"/>
@@ -480,7 +484,8 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<role name="postgres"/>
 	<comment> <![CDATA[- 'transfer' = between 2 people
 - 'donation' = Shaaare Power on Posts or...
-- 'reward_post' = Automatic Rewarding by the AI for the Post
+- 'reward_profile_pic' = Automatic Rewarding for the Profile Picture on the Onboarding
+- 'reward_post' = Automatic Rewarding for the Post
 - 'reward_kyc' = Automatic Rewarding for the KYC]]> </comment>
 	<enumeration label="transfer"/>
 	<enumeration label="donation"/>
@@ -611,10 +616,25 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="10" z-value="0">
+<usertype name="post_moderation" configuration="enumeration">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="340" y="620"/>
+	<enumeration label="approved"/>
+	<enumeration label="rejected"/>
+	<enumeration label="duplicate"/>
+</usertype>
+
+<usertype name="post_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="unpublished"/>
+	<enumeration label="published"/>
+</usertype>
+
+<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="14" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="360" y="660"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -624,13 +644,25 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="bigint" length="0"/>
 		<comment> <![CDATA[check(fk)✅]]> </comment>
 	</column>
-	<column name="media_url" not-null="true">
+	<column name="media_url">
 		<type name="varchar" length="2048"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="video_poster_url">
 		<type name="varchar" length="2048"/>
 		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="has_user_approval" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="moderation">
+		<type name="public.post_moderation" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="status" not-null="true" default-value="'unpublished'">
+		<type name="public.post_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
 	<column name="rekognition_response">
 		<type name="jsonb" length="0"/>
