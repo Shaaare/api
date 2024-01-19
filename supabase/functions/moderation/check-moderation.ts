@@ -1,0 +1,88 @@
+import {
+	DetectModerationLabelsCommand,
+	ModerationLabel,
+	RekognitionClient,
+} from 'https://esm.sh/@aws-sdk/client-rekognition@3.490.0'
+
+const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
+const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
+const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
+
+const secondLevelValidation: Record<string, boolean> = {
+	Nudity: false,
+	'Graphic Male Nudity': false,
+	'Graphic Female Nudity': false,
+	'Sexual Activity': false,
+	'Illustrated Explicit Nudity': false,
+	'Adult Toys': false,
+	'Female Swimwear Or Underwear': true,
+	'Male Swimwear Or Underwear': true,
+	'Partial Nudity': true,
+	'Barechested Male': true,
+	'Revealing Clothes': true,
+	'Sexual Situations': false,
+	'Graphic Violence Or Gore': false,
+	'Physical Violence': false,
+	'Weapon Violence': false,
+	Weapons: false,
+	'Self Injury': false,
+	'Emaciated Bodies': false,
+	Corpses: false,
+	Hanging: false,
+	'Air Crash': false,
+	'Explosions And Blasts': false,
+	'Middle Finger': true,
+	'Drug Products': false,
+	'Drug Use': false,
+	Pills: true,
+	'Drug Paraphernalia': false,
+	'Tobacco Products': true,
+	Smoking: true,
+	Drinking: true,
+	'Alcoholic Beverages': true,
+	Gambling: true,
+	'Nazi Party': false,
+	'White Supremacy': false,
+	Extremist: false,
+}
+
+export interface ModerationResponse {
+    isValid: boolean
+    labels: ModerationLabel[]
+}
+
+export const checkModeration = async (url: string): Promise<ModerationResponse> => {
+	// fetch the image
+	const currentMedia = await fetch(url)
+	const arrayBuffer = await currentMedia.arrayBuffer()
+	const imageBytes = new Uint8Array(arrayBuffer)
+
+	// Init Rekognition Client
+	const client = new RekognitionClient({
+		region: REKO_REGION,
+		credentials: {
+			accessKeyId: REKO_ACCESS_KEY_ID,
+			secretAccessKey: REKO_SECRET_ACCESS_KEY,
+		},
+	})
+	// Create parameters for image moderation detection
+	const labelsCommand = new DetectModerationLabelsCommand({
+		Image: {
+			Bytes: imageBytes,
+		},
+	})
+	// Call Rekognition
+	const response = await client.send(labelsCommand)
+	const moderationLabels = response.ModerationLabels ? response.ModerationLabels : []
+	
+	// moderation check
+	const moderation = moderationLabels.filter((label) => {
+		const parentName = label.ParentName as string
+		if (parentName.length > 0) {
+			const secondLevel = label.Name as string
+			const validation: boolean = secondLevelValidation[secondLevel]
+			return !validation
+		}
+	})
+	return { isValid: moderation.length === 0, labels: moderationLabels }
+}

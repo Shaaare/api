@@ -17,10 +17,10 @@ export interface Database {
           updated_at: string
         }
         Insert: {
-          created_at: string
+          created_at?: string
           domain: string
           id?: never
-          updated_at: string
+          updated_at?: string
         }
         Update: {
           created_at?: string
@@ -39,18 +39,20 @@ export interface Database {
           retries: number
           session_id: string
           status: Database["public"]["Enums"]["kyc_status"]
+          stripe_response: Json | null
           updated_at: string
           user_id: number
         }
         Insert: {
-          created_at: string
+          created_at?: string
           fingerprint?: string | null
           id?: never
           last_error?: string | null
           retries: number
           session_id: string
           status: Database["public"]["Enums"]["kyc_status"]
-          updated_at: string
+          stripe_response?: Json | null
+          updated_at?: string
           user_id: number
         }
         Update: {
@@ -61,6 +63,7 @@ export interface Database {
           retries?: number
           session_id?: string
           status?: Database["public"]["Enums"]["kyc_status"]
+          stripe_response?: Json | null
           updated_at?: string
           user_id?: number
         }
@@ -86,9 +89,9 @@ export interface Database {
         Insert: {
           ask_level: Database["public"]["Enums"]["pin_level"]
           code: string
-          created_at: string
+          created_at?: string
           id?: never
-          updated_at: string
+          updated_at?: string
           user_id: number
         }
         Update: {
@@ -102,6 +105,50 @@ export interface Database {
         Relationships: [
           {
             foreignKeyName: "pin_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      post: {
+        Row: {
+          created_at: string
+          id: number
+          media_url: string
+          openai_response: Json | null
+          rekognition_response: Json | null
+          score: number | null
+          updated_at: string
+          user_id: number
+          video_poster_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          media_url: string
+          openai_response?: Json | null
+          rekognition_response?: Json | null
+          score?: number | null
+          updated_at?: string
+          user_id: number
+          video_poster_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          media_url?: string
+          openai_response?: Json | null
+          rekognition_response?: Json | null
+          score?: number | null
+          updated_at?: string
+          user_id?: number
+          video_poster_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_fk"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
@@ -121,12 +168,12 @@ export interface Database {
           version: string
         }
         Insert: {
-          created_at: string
+          created_at?: string
           doc: string
           id?: never
           is_accepted: boolean
           timestamp: string
-          updated_at: string
+          updated_at?: string
           user_id: number
           version: string
         }
@@ -180,7 +227,7 @@ export interface Database {
           chain_id: number
           completed_at?: string | null
           contract_address: string
-          created_at: string
+          created_at?: string
           fees?: number | null
           from: string
           hash?: string | null
@@ -196,7 +243,7 @@ export interface Database {
           token_symbol: string
           transfer_message?: string | null
           type: Database["public"]["Enums"]["tx_type"]
-          updated_at: string
+          updated_at?: string
           user_id: number
         }
         Update: {
@@ -230,6 +277,13 @@ export interface Database {
             isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tx_post_fk"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "post"
+            referencedColumns: ["id"]
           }
         ]
       }
@@ -251,9 +305,10 @@ export interface Database {
           ob_step: Database["public"]["Enums"]["user_ob_step"]
           presentation: string | null
           profile_pic: string | null
+          profile_pic_score: number | null
           settings: Json
           updated_at: string
-          username: string | null
+          username: string
         }
         Insert: {
           account_status?: Database["public"]["Enums"]["user_account_status"]
@@ -272,9 +327,10 @@ export interface Database {
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
           profile_pic?: string | null
+          profile_pic_score?: number | null
           settings?: Json
           updated_at?: string
-          username?: string | null
+          username?: string
         }
         Update: {
           account_status?: Database["public"]["Enums"]["user_account_status"]
@@ -293,9 +349,10 @@ export interface Database {
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
           profile_pic?: string | null
+          profile_pic_score?: number | null
           settings?: Json
           updated_at?: string
-          username?: string | null
+          username?: string
         }
         Relationships: []
       }
@@ -308,10 +365,10 @@ export interface Database {
           user_id: number
         }
         Insert: {
-          created_at: string
+          created_at?: string
           id?: never
           push_token: string
-          updated_at: string
+          updated_at?: string
           user_id: number
         }
         Update: {
@@ -343,11 +400,11 @@ export interface Database {
         }
         Insert: {
           address: string
-          created_at: string
+          created_at?: string
           id?: never
           is_backuped_seed?: boolean | null
           is_backuped_seed_time?: string | null
-          updated_at: string
+          updated_at?: string
           user_id: number
         }
         Update: {
@@ -384,35 +441,23 @@ export interface Database {
         | "redacted"
         | "duplicate"
         | "bad_user_input"
-      KYC_status:
-        | "requires_input"
-        | "processing"
-        | "verified"
-        | "redacted"
-        | "duplicate"
-        | "bad_user_input"
       pin_level: "app" | "transaction"
       tx_network: "polygon" | "ethereum"
       tx_status: "pending" | "success" | "failed"
-      tx_type: "transfer" | "donation" | "reward_post" | "reward_kyc"
+      tx_type:
+        | "transfer"
+        | "donation"
+        | "reward_profile_pic"
+        | "reward_post"
+        | "reward_kyc"
       user_account_status: "active" | "paused" | "deleted"
-      User_accountStatus: "active" | "paused" | "deleted"
       user_ob_step:
         | "username"
+        | "dob"
         | "profile_pic"
-        | "email_input"
-        | "email_verify"
+        | "share"
         | "kyc"
         | "all_done"
-        | "dob"
-        | "selfie"
-      User_obStep:
-        | "username"
-        | "dob"
-        | "selfie"
-        | "done"
-        | "kyc(not-used)"
-        | "allDone(deprecated)"
     }
     CompositeTypes: {
       [_ in never]: never
