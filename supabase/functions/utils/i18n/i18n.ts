@@ -5,7 +5,9 @@ export const i18nInitializer = (lng?: string): i18n => {
 	i18next
 		.init({
 			resources: {
-				en,
+				en: {
+					translation: en,
+				},
 			},
 			lng,
 			fallbackLng: 'en',

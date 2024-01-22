@@ -5,6 +5,7 @@ import { getTransactionInfo } from '../utils/blockchain/functions/get-transactio
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
+import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
+		const i18n = i18nInitializer('en')
 	
 		/** Check hook ip address */
 		if (!verifyHookWhitelisted(ip)) {
@@ -117,8 +119,11 @@ Deno.serve(async (req) => {
 		/** Notify user */
 		if (status === 'success') {
 			const { user_id, amount, token_symbol } = data[0]
-			const body = `${amount} ${token_symbol} received`
-			sendNotification({ user_id, body }, supabaseService)
+			const message = `${amount} ${token_symbol} received`
+			const messageI18n = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
+			console.log({ message })
+			console.log({ messageI18n })
+			sendNotification({ user_id, body: message }, supabaseService)
 				.then((res) => console.log({notification: res}))
 				.catch((err) => console.error(ErrorCodes.notification_failed, err))
 		}
