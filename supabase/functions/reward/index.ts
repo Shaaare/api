@@ -52,12 +52,18 @@ Deno.serve(async (req) => {
 	try {
 		const { type, table, record, old_record, schema } = await req.json() as IRewardRequest
 
-		/** Check if request is valid */
+		/** Check type */
 		if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)
-		if (type !== 'UPDATE') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.', 400)
+
+		/** Check is valid table */
 		if (!table) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing table.', 400)
 		if (!verifyTable(table)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid table.', 400)
+
+		/** Check records */
 		if (!record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing record.', 400)
+		if (!old_record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing old_record.', 400)
+
+		/** Check schema */
 		if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
 		if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
 
