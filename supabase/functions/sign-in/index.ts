@@ -6,7 +6,7 @@ export interface ISignUpRequest {
   password: string;
 }
 
-/** @deb !!! Don't deploy !!! Use for local dev only */
+/** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
 	const { email, password } = await req.json() as ISignUpRequest
 	if (!email) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing email.')
