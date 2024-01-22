@@ -4,7 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
-import { Database } from '../utils/database/types/database.types.ts'
+import { TxStatus } from '../utils/types/common-types.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
 
 
 		/** Status */
-		let status: Database['public']['Enums']['tx_status'] = 'pending'
+		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
 			try {
 				const tx = await getTreansactionInfo(request.event.transaction.hash)

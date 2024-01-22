@@ -6,4 +6,5 @@ export type PostRecord = Database['public']['Tables']['post']['Row']
 export type UserRecord = Database['public']['Tables']['user']['Row']
 
 /** Enums */
-export type RewardType = Database['public']['Enums']['tx_type']
+export type TxStatus = Database['public']['Enums']['tx_status']
+export type TxType = Database['public']['Enums']['tx_type']

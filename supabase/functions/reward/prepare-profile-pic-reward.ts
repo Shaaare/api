@@ -1,6 +1,6 @@
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { RewardType, UserRecord } from '../utils/types/common-types.ts'
+import { TxType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const verifyUserRewardable = (currentUser: UserRecord): boolean => {
@@ -22,7 +22,7 @@ const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 }
 
 export async function prepareProfilePicReward({ table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
-	let rewardType: RewardType | undefined = undefined
+	let rewardType: TxType | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined
 	let to: string | undefined = undefined

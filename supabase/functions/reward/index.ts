@@ -7,7 +7,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-type.ts'
-import { KycRecord, PostRecord, RewardType, UserRecord } from '../utils/types/common-types.ts'
+import { KycRecord, PostRecord, TxType, UserRecord } from '../utils/types/common-types.ts'
 import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 
@@ -23,7 +23,7 @@ export interface IRewardRequest {
 }
 
 export interface IPrepareRewardResponse {
-	rewardType: RewardType | undefined
+	rewardType: TxType | undefined
 	post_id?: number
 	user_id: number
 	amount: number | null | undefined
@@ -34,7 +34,7 @@ const verifyTable = (table: string): boolean => {
 	return table === 'post' || table === 'user' || table === 'kyc'
 }
 
-const verifyAmount = (rewardType: RewardType, amount: number): boolean => {
+const verifyAmount = (rewardType: TxType, amount: number): boolean => {
 	if (rewardType === 'reward_profile_pic') {
 		return amount <= BLOCKCHAIN_REWARD_MAX
 	} else if (rewardType === 'reward_post') {

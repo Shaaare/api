@@ -1,12 +1,12 @@
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { KycRecord, RewardType } from '../utils/types/common-types.ts'
+import { KycRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const BLOCKCHAIN_CLAIM_TOKEN_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_CLAIM_TOKEN_KYC') || '0')
 
 export async function prepareKycReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
-	let rewardType: RewardType | undefined = undefined
+	let rewardType: TxType | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined
 	let to: string | undefined = undefined
