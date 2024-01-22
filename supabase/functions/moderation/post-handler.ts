@@ -17,10 +17,11 @@ export const postHandler = async (
 		/** Update the post */
 		const updatedPost = await supabaseService.from('post').update({
 			moderation: 'rejected',
+			media_url: null,
 		}).eq('id', currentPost.id)
 		if(updatedPost.error) console.error('Update of post %s failed with %o', currentPost.id, updatedPost.error)
 		/** Success log */
-		console.info(`Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}, the post and his media has been marked as "rejected".`)
+		console.info(`Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}`)
 		return false
 		
 	}
@@ -39,7 +40,7 @@ export const postHandler = async (
 	/** Success log */
 	console.info(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
 	/** trigger Score EF */
-	await supabaseService.functions.invoke('score', {
+	supabaseService.functions.invoke('score', {
 		body: { table: 'post', url: currentPost.media_url, id: currentPost.id },
 	})
 	return true

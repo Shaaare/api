@@ -18,9 +18,12 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
+
+
 const retrievePath = (url: string, table: WebhookPayload['table']): string => {
-	// Remove all elements before the table name
-	return new URL(url).pathname.replace(`/.*?(?=${table})/`, '')
+	if(table === 'post') return new URL(url).pathname.replace(/.*?(?=post)/, '')
+	if(table === 'user') return new URL(url).pathname.replace(/.*?(?=user)/, '')
+	return ''
 }
 
 Deno.serve(async (req) => {
@@ -40,7 +43,7 @@ Deno.serve(async (req) => {
 			if (oldPost.media_url === currentPost.media_url) throw new Error('No media to check')
 
 			const path = retrievePath(currentPost.media_url, payload.table)
-			
+			console.log({path})
 			const { isValid, labels } = await checkModeration(path)
 			await postHandler(currentPost, { isValid, labels }, path)
 		}
