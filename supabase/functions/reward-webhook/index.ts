@@ -1,7 +1,7 @@
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { getTreansactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
+import { getTransactionInfo } from '../utils/blockchain/functions/get-treansaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
 			try {
-				const tx = await getTreansactionInfo(request.event.transaction.hash)
+				const tx = await getTransactionInfo(request.event.transaction.hash)
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {
