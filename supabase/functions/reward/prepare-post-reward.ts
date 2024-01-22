@@ -29,6 +29,7 @@ const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 
 export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {	
 	let rewardType: RewardType | undefined = undefined
+	let post_id: number | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined
 	let to: string | undefined = undefined  
@@ -46,12 +47,14 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	const userWallet = await getUserWallet(currentPost.user_id, supabaseService)
 
 	rewardType = 'reward_post'
+	post_id = currentPost.id
 	user_id = currentPost.user_id
 	to = userWallet?.address
 	amount = currentPost.score
 	
 	return {
 		rewardType,
+		post_id,
 		user_id,
 		amount,
 		to

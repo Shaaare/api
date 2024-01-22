@@ -24,6 +24,7 @@ export interface IRewardRequest {
 
 export interface IPrepareRewardResponse {
 	rewardType: RewardType | undefined
+	post_id?: number
 	user_id: number
 	amount: number | null | undefined
 	to: string | undefined
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
 			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
 			const postsToday = await supabaseService
 				.from('post')
-				.select('id')
+				.select('id, transaction (hash)')
 				.eq('user_id', rewardValues.user_id)
 				.eq('transaction.user_id', rewardValues.user_id)
 				.eq('transaction.type', 'reward_post')
@@ -87,23 +88,23 @@ Deno.serve(async (req) => {
 			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 		}
 
-		// /** Prepare reward_profile_pic */
-		// else if (table === 'user') {
-		// 	rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
+		/** Prepare reward_profile_pic */
+		else if (table === 'user') {
+			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
 			
-		// 	/** Check IF profile pic already rewarded  */
-		// 	const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_profile_pic').single()
-		// 	if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
-		// }
+			/** Check IF profile pic already rewarded  */
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_profile_pic').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
+		}
 
-		// /** Prepare reward_kyc */
-		// else if (table === 'kyc') {
-		// 	rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
+		/** Prepare reward_kyc */
+		else if (table === 'kyc') {
+			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
 
-		// 	/** Check IF kyc alredy rewarded */
-		// 	const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()
-		// 	if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
-		// }
+			/** Check IF kyc alredy rewarded */
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
+		}
 	
 		/** Prepare invalid */
 		else {
@@ -112,7 +113,7 @@ Deno.serve(async (req) => {
 		}
 
 		/** Check is valid reward values */
-		const { user_id, rewardType, to, amount } = rewardValues
+		const { user_id, rewardType, post_id, to, amount } = rewardValues
 		if (!user_id) {
 			console.error('Missing user_id.')
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
@@ -162,6 +163,7 @@ Deno.serve(async (req) => {
 					user_id,
 					network_name,
 					type: rewardType,
+					post_id,
 					chain_id,
 					hash: tx.hash,
 					status: 'pending',
