@@ -8,10 +8,10 @@ import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-type.ts'
 import { KycRecord, PostRecord, RewardType, UserRecord } from '../utils/types/common-types.ts'
-import { Database } from '../utils/database/types/database.types.ts'
 import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 
+const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 
 export interface IRewardRequest {
@@ -24,6 +24,18 @@ export interface IRewardRequest {
 
 const verifyTable = (table: string): boolean => {
 	return table === 'post' || table === 'user' || table === 'kyc'
+}
+
+const verifyAmount = (rewardType: RewardType, amount: number): boolean => {
+	if (rewardType === 'reward_profile_pic') {
+		return amount <= BLOCKCHAIN_REWARD_MAX
+	} else if (rewardType === 'reward_post') {
+		return amount <= BLOCKCHAIN_REWARD_MAX
+	} else if (rewardType === 'reward_kyc') {
+		return amount <= BLOCKCHAIN_REWARD_KYC
+	} else {
+		return false
+	}
 }
 
 Deno.serve(async (req) => {
@@ -98,7 +110,7 @@ Deno.serve(async (req) => {
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)			
 		}
 	
-		/** Invalid reward */
+		/** Prepare invalid */
 		else {
 			console.error(`Invalid table '${table}'.`)
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
@@ -129,7 +141,7 @@ Deno.serve(async (req) => {
 			console.error('Missing amount.')
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 		}
-		if (amount && amount > BLOCKCHAIN_REWARD_MAX) {
+		if (!verifyAmount(rewardType, amount)) {
 			console.error('Amount exceeds max value.')
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 		}
