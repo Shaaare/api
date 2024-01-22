@@ -1,14 +1,7 @@
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord, RewardType } from '../utils/types/common-types.ts'
-import { IRewardRequest } from './index.ts'
-
-interface IPreparePostResponse {
-	rewardType: RewardType | undefined
-	user_id: number
-	amount: number | null | undefined
-	to: string | undefined
-}
+import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 	let isRewardable = false
@@ -18,7 +11,7 @@ const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 	return isRewardable
 }
 
-export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPreparePostResponse> {	
+export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {	
 	let rewardType: RewardType | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined

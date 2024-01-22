@@ -22,6 +22,13 @@ export interface IRewardRequest {
 	old_record: null | PostRecord | UserRecord | KycRecord
 }
 
+export interface IPrepareRewardResponse {
+	rewardType: RewardType | undefined
+	user_id: number
+	amount: number | null | undefined
+	to: string | undefined
+}
+
 const verifyTable = (table: string): boolean => {
 	return table === 'post' || table === 'user' || table === 'kyc'
 }
@@ -54,60 +61,42 @@ Deno.serve(async (req) => {
 		if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
 		if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
 
-		let rewardType: RewardType | undefined = undefined
-		let user_id: number | undefined = undefined
-		let amount: number | null | undefined = undefined
-		let to: string | undefined = undefined
+		let rewardValues: IPrepareRewardResponse
 
 		/** Prepare reward_post */
 		if (table === 'post') {
-			const data = await preparePostReward({ type, table, record, old_record, schema })
-			
-			rewardType = data.rewardType
-			user_id = data.user_id
-			amount = data.amount
-			to = data.to
+			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
 
 			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
 			const postsToday = await supabaseService
 				.from('post')
 				.select('id, transaction.hash')
-				.eq('user_id', user_id)
-				.eq('transaction.user_id', user_id)
+				.eq('user_id', rewardValues.user_id)
+				.eq('transaction.user_id', rewardValues.user_id)
 				.eq('transaction.type', 'reward_post')
 				.in('transaction.status', ['success', 'pending'])
 				.gte('created_at', new Date().toISOString().split('T')[0])
 				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
 			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id} have already 3 rewards today.`)
+			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 		}
 
 		/** Prepare reward_profile_pic */
 		else if (table === 'user') {
-			const data = await prepareProfilePicReward({ type, table, record, old_record, schema })			
+			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
 			
-			rewardType = data.rewardType
-			user_id = data.user_id
-			amount = data.amount
-			to = data.to
-
 			/** Check IF profile pic already rewarded  */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', data.user_id).eq('type', 'reward_profile_pic').single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: profile pic reward already sent.`)			
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_profile_pic').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
 		}
 
 		/** Prepare reward_kyc */
 		else if (table === 'kyc') {
-			const data = await prepareProfilePicReward({ type, table, record, old_record, schema })
-			
-			rewardType = data.rewardType
-			user_id = data.user_id
-			amount = data.amount
-			to = data.to
+			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
 
 			/** Check IF kyc alredy rewarded */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', data.user_id).eq('type', 'reward_kyc').single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)			
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
 		}
 	
 		/** Prepare invalid */
@@ -117,6 +106,7 @@ Deno.serve(async (req) => {
 		}
 
 		/** Check is valid reward values */
+		const { user_id, rewardType, to, amount } = rewardValues
 		if (!user_id) {
 			console.error('Missing user_id.')
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
