@@ -1,0 +1,5 @@
+{
+  "reward": {
+    "user-reward-success": "{{amount}} {{symbol}} reward received."
+  }
+}
