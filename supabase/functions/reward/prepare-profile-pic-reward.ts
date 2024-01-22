@@ -19,7 +19,6 @@ const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 }
 
 export async function prepareProfilePicReward({ table, record, old_record }: IRewardRequest): Promise<IPrepareUserResponse> {
-	if (table !== 'user') throw new Error('Invalid table.')
 
 	let rewardType: RewardType | undefined = undefined
 	let user_id: number | undefined = undefined
@@ -29,9 +28,10 @@ export async function prepareProfilePicReward({ table, record, old_record }: IRe
 	const currentUser = record as UserRecord
 	const oldUser = old_record as UserRecord
 
-	if (currentUser.profile_pic === null) throw new Error('Profile picture not set.')
-	if (oldUser.profile_pic === currentUser.profile_pic) throw new Error('Profile picture not changed.')
-	if (!verifyUserRewardable(currentUser)) throw new Error('User not rewardable.')
+	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not valid table.`)
+	if (currentUser.profile_pic === null) throw new Error(`Profile picture not set for user ${currentUser.id}.`)
+	if (oldUser.profile_pic === currentUser.profile_pic) throw new Error(`Profile picture not changed for user ${currentUser.id}.`)
+	if (!verifyUserRewardable(currentUser)) throw new Error(`Profile picture not rewardable for user ${currentUser.id}.`)
 
 	const userWallet = await getUserWallet(currentUser.id, supabaseService)
 

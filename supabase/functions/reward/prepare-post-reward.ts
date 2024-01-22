@@ -12,15 +12,13 @@ interface IPreparePostResponse {
 
 const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 	let isRewardable = false
-	if (currentPost.score && currentPost.score > 0 && currentPost.moderation === null) {
+	if (currentPost.score && currentPost.score > 0 && currentPost.moderation !== null && currentPost.has_user_approval) {
 		isRewardable = true
 	}
 	return isRewardable
 }
 
-export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPreparePostResponse> {
-	if (table !== 'post') throw new Error('Invalid table.')
-	
+export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPreparePostResponse> {	
 	let rewardType: RewardType | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined
@@ -29,17 +27,12 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	const currentPost = record as PostRecord
 	const oldPost = old_record as PostRecord
 
-	// Verify if the post has an updated media
-	if (currentPost.media_url === null) throw new Error('No media to check.')
-
-	if (type !== 'UPDATE') throw new Error('Invalid type.')
-	if (oldPost.media_url === currentPost.media_url) {
-		throw new Error('No media to check.')
-	}
-		
-	if (!verifyPostRewardable(currentPost)) {
-		throw new Error('Post not rewardable.')
-	}
+	if (table !== 'post') throw new Error(`Post reward: ${table} is not valid table.`)
+	if (type !== 'UPDATE') throw new Error(`Post ${currentPost.id} reward only on row update.`)
+	if (oldPost.has_user_approval === currentPost.has_user_approval) throw new Error(`Post ${currentPost.id} approval status not changed.`)
+	if (!currentPost.has_user_approval) throw new Error(`Post ${currentPost.id} not approved by user.`)
+	if (currentPost.media_url === null) throw new Error(`Post ${currentPost.id} haven't media url.`)	
+	if (!verifyPostRewardable(currentPost)) throw new Error(`Post ${currentPost.id} not rewardable.`)
 
 	const userWallet = await getUserWallet(currentPost.user_id, supabaseService)
 

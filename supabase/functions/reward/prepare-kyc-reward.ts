@@ -13,8 +13,6 @@ interface IPrepareKycResponse {
 }
 
 export async function prepareKycReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareKycResponse> {
-	if (table !== 'kyc') throw new Error('Invalid table.')
-	
 	let rewardType: RewardType | undefined = undefined
 	let user_id: number | undefined = undefined
 	let amount: number | null | undefined = undefined
@@ -23,14 +21,10 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 	const currentKyc = record as KycRecord
 	const oldKyc = old_record as KycRecord
 
-	if (type !== 'UPDATE') throw new Error('Invalid type.')
-	if (oldKyc.status === currentKyc.status) {
-		throw new Error('No kyc status to check.')
-	}
-
-	if (currentKyc.status !== 'verified') {
-		throw new Error('Kyc not approved.')
-	}
+	if (table !== 'kyc')throw new Error(`Kyc reward: ${table} is not valid table.`)
+	if (type !== 'UPDATE') throw new Error(`Kyc ${currentKyc.id} reward only on row update.`)
+	if (oldKyc.status === currentKyc.status) throw new Error(`Kyc ${currentKyc.id} from user ${currentKyc.user_id}: status not changed.`)
+	if (currentKyc.status !== 'verified') throw new Error(`Kyc ${currentKyc.id} from user ${currentKyc.user_id}: not approved.`)
 
 	const userWallet = await getUserWallet(currentKyc.user_id, supabaseService)
 	
