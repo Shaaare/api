@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
 	
 			/** Error response */
 			if (error) console.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
-			if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
+			if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
 	
 		} catch (e) {
 			console.error(ErrorCodes.internal_server_error, e)
