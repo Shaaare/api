@@ -26,30 +26,27 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	let amount: number | null | undefined = undefined
 	let to: string | undefined = undefined  
 
+	const currentPost = record as PostRecord
+	const oldPost = old_record as PostRecord
 
-	if (table === 'post') {
-		const currentPost = record as PostRecord
-		const oldPost = old_record as PostRecord
+	// Verify if the post has an updated media
+	if (currentPost.media_url === null) throw new Error('No media to check.')
 
-		// Verify if the post has an updated media
-		if (currentPost.media_url === null) throw new Error('No media to check.')
-
-		if (type !== 'UPDATE') throw new Error('Invalid type.')
-		if (oldPost.media_url === currentPost.media_url) {
-			throw new Error('No media to check.')
-		}
-		
-		if (!verifyPostRewardable(currentPost)) {
-			throw new Error('Post not rewardable.')
-		}
-
-		const userWallet = await getUserWallet(currentPost.user_id, supabaseService)
-
-		rewardType = 'reward_post'
-		user_id = currentPost.user_id
-		to = userWallet?.address
-		amount = currentPost.score
+	if (type !== 'UPDATE') throw new Error('Invalid type.')
+	if (oldPost.media_url === currentPost.media_url) {
+		throw new Error('No media to check.')
 	}
+		
+	if (!verifyPostRewardable(currentPost)) {
+		throw new Error('Post not rewardable.')
+	}
+
+	const userWallet = await getUserWallet(currentPost.user_id, supabaseService)
+
+	rewardType = 'reward_post'
+	user_id = currentPost.user_id
+	to = userWallet?.address
+	amount = currentPost.score
 	
 	return {
 		rewardType,
