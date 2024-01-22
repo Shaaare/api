@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
 
 		/** Save new status of transaction in database */
 		const date = new Date().toISOString()
-		const updateResponse = await supabaseService.from('transaction').update({
+		const { data, error } = await supabaseService.from('transaction').update({
 			status,
 			fees,
 			updated_at: date,
@@ -107,8 +107,7 @@ Deno.serve(async (req) => {
 		}).match({
 			hash: request.event.transaction.hash,
 		}).select()
-		const { data, error } = updateResponse
-		if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
+		if (error) console.error(ErrorCodes.db_update_failed, error.message)
 		if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
 		if (error || !data || data.length === 0) return new Response(
 			JSON.stringify(null),
