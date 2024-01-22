@@ -4,10 +4,20 @@ import { RewardType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const verifyUserRewardable = (currentUser: UserRecord): boolean => {
-	let isRewardable = false
-	if (currentUser.profile_pic_score && currentUser.profile_pic_score > 0) {
-		isRewardable = true
+	let isRewardable = true
+	
+	/** Check user approval */
+	if (!currentUser.has_user_approval) {
+		console.error(`User ${currentUser.id} not approved.`)
+		isRewardable = false
 	}
+
+	/** Check profile picture score */
+	if (!currentUser.profile_pic_score || currentUser.profile_pic_score <= 0) {
+		console.error(`User ${currentUser.id} profile picture score not valid.`)
+		isRewardable = false
+	}
+
 	return isRewardable
 }
 

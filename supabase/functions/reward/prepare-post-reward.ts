@@ -4,10 +4,26 @@ import { PostRecord, RewardType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const verifyPostRewardable = (currentPost: PostRecord): boolean => {
-	let isRewardable = false
-	if (currentPost.score && currentPost.score > 0 && currentPost.moderation !== null && currentPost.has_user_approval) {
-		isRewardable = true
+	let isRewardable = true
+	
+	/** Check approve status */
+	if (!currentPost.has_user_approval) {
+		console.error(`Post ${currentPost.id} not approved by user ${currentPost.user_id}.`)
+		isRewardable = false
 	}
+
+	/** Check score */
+	if (currentPost.score === null || currentPost.score === undefined || currentPost.score <= 0) {
+		console.error(`Post ${currentPost.id} haven't score.`)
+		isRewardable = false
+	}
+
+	/** Check moderation status */
+	if (currentPost.moderation !== 'approved' ) {
+		console.error(`Post ${currentPost.id} not approved by the moderation.`)
+		isRewardable = false
+	}
+
 	return isRewardable
 }
 
