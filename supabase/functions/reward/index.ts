@@ -1,105 +1,185 @@
 import { isAddress, parseEther } from 'npm:ethers@6.9.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { parseRequest } from '../utils/functions/parse-request.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { RewardType } from '../utils/blockchain/enums/reward-type.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-type.ts'
+import { KycRecord, PostRecord, RewardType, UserRecord } from '../utils/types/common-types.ts'
+import { Database } from '../utils/database/types/database.types.ts'
+import { preparePostReward } from './prepare-post-reward.ts'
+import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
+
+const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 
 export interface IRewardRequest {
-	user_id: number
-	type: RewardType
-	to: string
-	amount: number
+	type: 'UPDATE'
+	table: 'post' | 'user' | 'kyc'
+	record: PostRecord | UserRecord | KycRecord
+	schema: 'public'
+	old_record: null | PostRecord | UserRecord | KycRecord
 }
 
-export interface IRewardResponse {
-	hash: string
+const verifyTable = (table: string): boolean => {
+	return table === 'post' || table === 'user' || table === 'kyc'
 }
 
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
-
-	const { user_id, type, to, amount } = await parseRequest<IRewardRequest>(req)
-	/** Check if request is valid */
-	if (!user_id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing user_id.')
-	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.')
-	if (!verifyRewardType(type)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.')
-	if (!to) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing to address.')
-	if (!isAddress(to)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid to address.')
-	if (!amount) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing amount.')
-	if (typeof amount !== 'number') return ErrorResponse(ErrorCodes.parameter_invalid, 'Amount must be a float.')
+	if (!isServiceRole) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'Unauthorized.', 401)
 
 	try {
-		/** Check IF profile pic already rewarded  */
-		if (type === RewardType.reward_profile_pic) {
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_profile_pic).single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: profile pic reward already sent.`)
+		const { type, table, record, old_record, schema } = await req.json() as IRewardRequest
+
+		/** Check if request is valid */
+		if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)
+		if (type !== 'UPDATE') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.', 400)
+		if (!table) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing table.', 400)
+		if (!verifyTable(table)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid table.', 400)
+		if (!record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing record.', 400)
+		if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
+		if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
+
+		let rewardType: RewardType | undefined = undefined
+		let user_id: number | undefined = undefined
+		let amount: number | null | undefined = undefined
+		let to: string | undefined = undefined
+
+		/** Prepare reward_post */
+		if (table === 'post') {
+			const data = await preparePostReward({ type, table, record, old_record, schema })
+			
+			rewardType = data.rewardType
+			user_id = data.user_id
+			amount = data.amount
+			to = data.to
+
+			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+			const postsToday = await supabaseService
+				.from('post')
+				.select('id, transaction.hash')
+				.eq('user_id', user_id)
+				.eq('transaction.user_id', user_id)
+				.eq('transaction.type', 'reward_post')
+				.in('transaction.status', ['success', 'pending'])
+				.gte('created_at', new Date().toISOString().split('T')[0])
+				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
+			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id} have already 3 rewards today.`)
 		}
-		/** Check IF kyc alredy rewarded */
-		if (type === RewardType.reward_kyc) {
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', user_id).eq('type', RewardType.reward_kyc).single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)
+
+		/** Prepare reward_profile_pic */
+		else if (table === 'user') {
+			const data = await prepareProfilePicReward({ type, table, record, old_record, schema })			
+			
+			rewardType = data.rewardType
+			user_id = data.user_id
+			amount = data.amount
+			to = data.to
+
+			/** Check IF profile pic already rewarded  */
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', data.user_id).eq('type', 'reward_profile_pic').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: profile pic reward already sent.`)			
 		}
-		
-		/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-		const postsToday = await supabaseService
-			.from('post')
-			.select('id, transaction.hash')
-			.eq('user_id', user_id)
-			.eq('transaction.user_id', user_id)
-			.eq('transaction.type', RewardType.reward_post)
-			.in('transaction.status', ['success', 'pending'])
-			.gte('created_at', new Date().toISOString().split('T')[0])
-			.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-		if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-		if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id} have already 3 rewards today.`)
-		
 
-		/** XKO Transfert */
-		const xko = new XKOContract()
-		const sent_at = new Date().toISOString()
-		const amountBigint = parseEther(amount.toString())
-		const tx = await xko.transfer(xkoRelayer, to, amountBigint)
-		if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
+		/** Prepare reward_kyc */
+		else if (table === 'kyc') {
+			const data = await prepareProfilePicReward({ type, table, record, old_record, schema })
+			
+			rewardType = data.rewardType
+			user_id = data.user_id
+			amount = data.amount
+			to = data.to
 
-		console.info({ tx })
+			/** Check IF kyc alredy rewarded */
+			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', data.user_id).eq('type', 'reward_kyc').single()
+			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${user_id}: kyc reward already sent.`)			
+		}
+	
+		/** Invalid reward */
+		else {
+			console.error(`Invalid table '${table}'.`)
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
 
-		/** Save transaction to database */
-		const chain_id = parseInt((await xko.chainId()).toString())
-		const network_name = getBlockchainName(chain_id)
-		const token_symbol = await xko.symbol()
-		const insertResponse = await supabaseService.from('transaction').insert({
-			user_id,
-			network_name,
-			type,
-			chain_id,
-			hash: tx.hash,
-			status: 'pending',
-			contract_address: xko.address,
-			token_symbol,
-			from: xkoRelayer.address,
-			to,
-			amount,
-			created_at: sent_at,
-			updated_at: sent_at,
-			sent_at,
-		}).select()
+		/** Check is valid reward values */
+		if (!user_id) {
+			console.error('Missing user_id.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (!rewardType) {
+			console.error('Missing reward type.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (!verifyRewardType(rewardType)) {
+			console.error('Invalid reward type.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (!to) {
+			console.error('Missing to address.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (!isAddress(to)) {
+			console.error('Invalid to address.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (!amount) {
+			console.error('Missing amount.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+		if (amount && amount > BLOCKCHAIN_REWARD_MAX) {
+			console.error('Amount exceeds max value.')
+			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+		}
+
+		try {
+			/** XKO Transfert */
+			const xko = new XKOContract()
+			const sent_at = new Date().toISOString()
+			const amountBigint = parseEther(amount.toString())
+			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
+			if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
+
+			console.info({ tx })
+
+			/** Save transaction to database */
+			const chain_id = parseInt((await xko.chainId()).toString())
+			const network_name = getBlockchainName(chain_id)
+			const token_symbol = await xko.symbol()
+			const insertResponse = await supabaseService
+				.from('transaction')
+				.insert({
+					user_id,
+					network_name,
+					type: rewardType,
+					chain_id,
+					hash: tx.hash,
+					status: 'pending',
+					contract_address: xko.address,
+					token_symbol,
+					from: xkoRelayer.address,
+					to,
+					amount,
+					created_at: sent_at,
+					updated_at: sent_at,
+					sent_at,
+				})
+				.select()
 	
-		const { data, error } = insertResponse
-		const transaction = data? data[0] : undefined
+			const { data, error } = insertResponse
+			const transaction = data? data[0] : undefined
 	
-		/** Error response */
-		if (error) console.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
-		if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
+			/** Error response */
+			if (error) console.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
+			if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Inserting transaction in database as failed.')
 	
-	} catch (e) {
-		console.error(ErrorCodes.internal_server_error, e)
+		} catch (e) {
+			console.error(ErrorCodes.internal_server_error, e)
+		}
+	} catch(e) {
+		return ErrorResponse(ErrorCodes.internal_server_error, e, 500)
 	}
 
 	return new Response(

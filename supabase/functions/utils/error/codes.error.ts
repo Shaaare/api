@@ -1,5 +1,4 @@
 export enum ErrorCodes {
-	access_unauthorized = 'access/unauthorized', /** Api request unauthorized */
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
 	blockchain_hook_unauthorized = 'blockchain/hook-unauthorized', /** Blockchain hook: unauthorized */

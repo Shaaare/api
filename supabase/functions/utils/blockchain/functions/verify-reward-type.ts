@@ -1,5 +1,5 @@
-import { RewardType } from '../enums/reward-type.ts'
+import { Database } from '../../database/types/database.types.ts';
 
-export const verifyRewardType = (type: string): boolean => {
-	return type === RewardType.reward_kyc || type === RewardType.reward_post || type === RewardType.reward_profile_pic
+export const verifyRewardType = (type: Database['public']['Enums']['tx_type'] | null | undefined): boolean => {
+	return type === 'reward_kyc' || type === 'reward_post' || type === 'reward_profile_pic'
 }
