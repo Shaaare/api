@@ -20,7 +20,7 @@ export const userPictureHandler = async (
 		/** Update the user profile pic url */
 		const updatedUser = await supabaseService
 			.from('user')
-			.update({ profile_pic: null })
+			.update({ profile_pic: null, profile_pic_score: null })
 			.eq('id', userRecord.id)
 			.select()
 		if (updatedUser.error)
