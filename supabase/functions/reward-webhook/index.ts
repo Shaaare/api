@@ -1,3 +1,4 @@
+import { formatEther } from 'npm:ethers@6.9.1'
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -5,7 +6,6 @@ import { getTransactionInfo } from '../utils/blockchain/functions/get-transactio
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
-import { getFees } from '../utils/blockchain/functions/get-fees.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -78,20 +78,24 @@ Deno.serve(async (req) => {
 			)
 		}
 
-		/** Fees & status */
+		/** Fees */
 		let fees = 0.0
+		const gasUsed = request?.event?.transaction?.gas
+		const gasPrice = request?.event?.transaction?.gasPrice
+		if (gasPrice && gasUsed) {
+			const gasCost = gasPrice * gasUsed
+			fees = parseFloat(formatEther(gasCost))
+		} else {
+			console.error(ErrorCodes.internal_server_error, `Gas price ${gasPrice} or gas used ${gasUsed} not found on ${request.event?.transaction?.hash}.`)
+		}
+
+		/** Status */
 		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
 			try {
 				const tx = await getTransactionInfo(request.event.transaction.hash)
-
-				/** Fees */
-				if (tx) fees = getFees(tx)
-
-				/** Status */
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
-
 			} catch (e) {
 				console.error(ErrorCodes.internal_server_error, e.message)
 			}
