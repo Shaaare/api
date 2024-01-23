@@ -1,3 +1,4 @@
+import { formatEther } from 'npm:ethers@6.9.1'
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -79,6 +80,16 @@ Deno.serve(async (req) => {
 			)
 		}
 
+		/** Fees */
+		let fees = 0.0
+		const gasUsed = request?.event?.transaction?.gas
+		const gasPrice = request?.event?.transaction?.gasPrice
+		if (gasPrice && gasUsed) {
+			const gasCost = gasPrice * gasUsed
+			fees = parseFloat(formatEther(gasCost))
+		} else {
+			console.error(ErrorCodes.internal_server_error, `Gas price ${gasPrice} or gas used ${gasUsed} not found on ${request.event?.transaction?.hash}.`)
+		}
 
 		/** Status */
 		let status: TxStatus = 'pending'
@@ -91,13 +102,6 @@ Deno.serve(async (req) => {
 				console.error(ErrorCodes.internal_server_error, e.message)
 			}
 		}
-
-		/** Fees */
-		let fees = 0.0
-		const transaction = request.event?.transaction || undefined
-		const gas = transaction?.gas ? parseFloat((request.event.transaction.gas).toString()) : undefined
-		const gasPrice = transaction?.gasPrice? parseFloat((request.event.transaction.gasPrice).toString()) : undefined
-		if (gas && gasPrice) fees =  parseFloat((gas * gasPrice).toString())
 
 		/** Save new status of transaction in database */
 		const date = new Date().toISOString()

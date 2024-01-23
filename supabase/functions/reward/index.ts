@@ -10,6 +10,7 @@ import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-ty
 import { KycRecord, PostRecord, TxType, UserRecord } from '../utils/types/common-types.ts'
 import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
+import { prepareKycReward } from './prepare-kyc-reward.ts'
 
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
@@ -99,7 +100,7 @@ Deno.serve(async (req) => {
 
 		/** Prepare reward_kyc */
 		else if (table === 'kyc') {
-			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
+			rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 
 			/** Check IF kyc alredy rewarded */
 			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()

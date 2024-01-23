@@ -3,6 +3,7 @@ import {
 	ModerationLabel,
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.490.0'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
@@ -47,14 +48,21 @@ const secondLevelValidation: Record<string, boolean> = {
 }
 
 export interface ModerationResponse {
-    isValid: boolean
-    labels: ModerationLabel[]
+	isValid: boolean
+	labels: ModerationLabel[]
 }
 
-export const checkModeration = async (url: string): Promise<ModerationResponse> => {
-	// fetch the image
-	const currentMedia = await fetch(url)
-	const arrayBuffer = await currentMedia.arrayBuffer()
+export const checkModeration = async (path: string): Promise<ModerationResponse> => {
+
+	// Get the image through a storage method
+	const { data, error } = await supabaseService
+		.storage
+		.from('global')
+		.download(path)
+	// Throw if not found
+	if (error) throw error
+		
+	const arrayBuffer = (await data?.arrayBuffer()) || []
 	const imageBytes = new Uint8Array(arrayBuffer)
 
 	// Init Rekognition Client
@@ -74,7 +82,7 @@ export const checkModeration = async (url: string): Promise<ModerationResponse> 
 	// Call Rekognition
 	const response = await client.send(labelsCommand)
 	const moderationLabels = response.ModerationLabels ? response.ModerationLabels : []
-	
+
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
 		const parentName = label.ParentName as string
