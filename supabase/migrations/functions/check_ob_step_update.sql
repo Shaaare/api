@@ -20,13 +20,23 @@ BEGIN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
 
-    -- Check dob > selfie
-    IF NEW."ob_step" = selfie AND (OLD."ob_step" != dob OR OLD."obStep" IS NULL OR OLD."birthdate" IS NULL) THEN
+    -- Check dob > profile_pic
+    IF NEW."ob_step" = profile_pic AND (OLD."ob_step" != dob OR OLD."obStep" IS NULL OR OLD."birthdate" IS NULL) THEN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
 
-    -- Check selfie > done
-    IF NEW."ob_step" = done AND (OLD."ob_step" != selfie OR OLD."ob_step" IS NULL OR OLD."profile_pic" IS NULL) THEN
+    -- Check profile_pic > share
+    IF NEW."ob_step" = share AND (OLD."ob_step" != profile_pic OR OLD."ob_step" IS NULL OR OLD."profile_pic" IS NULL) THEN
+        RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
+    END IF;
+    
+    -- Check share > kyc
+    IF NEW."ob_step" = kyc AND (OLD."ob_step" != share OR OLD."ob_step" IS NULL) THEN
+        RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
+    END IF;
+   
+    -- Check kyc > done
+    IF NEW."ob_step" = done AND (OLD."ob_step" != kyc OR OLD."ob_step" IS NULL) THEN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
 
