@@ -38,7 +38,7 @@ export class XKOContract {
 		return this.contract.balanceOf(address)
 	}
 
-	transfer(from: Wallet, to: string, amount: number): Promise<TransactionResponse> {
+	transfer(from: Wallet, to: string, amount: bigint): Promise<TransactionResponse> {
 		if (!from) throw new Error('Missing from address.')
 		if (!isAddress(from.address)) throw new Error('Invalid from address.')
 		if (!to) throw new Error('Missing to address.')

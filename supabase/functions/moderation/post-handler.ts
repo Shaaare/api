@@ -1,6 +1,6 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
-import { PostRecord } from './types.ts'
+import { PostRecord } from '../utils/types/common-types.ts'
 
 export const postHandler = async (
 	currentPost: PostRecord,
