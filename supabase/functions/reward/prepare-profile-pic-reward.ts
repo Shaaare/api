@@ -1,0 +1,51 @@
+import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { TxType, UserRecord } from '../utils/types/common-types.ts'
+import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
+
+const verifyUserRewardable = (currentUser: UserRecord): boolean => {
+	let isRewardable = true
+	
+	/** Check user approval */
+	if (!currentUser.has_user_approval) {
+		console.error(`User ${currentUser.id} not approved.`)
+		isRewardable = false
+	}
+
+	/** Check profile picture score */
+	if (!currentUser.profile_pic_score || currentUser.profile_pic_score <= 0) {
+		console.error(`User ${currentUser.id} profile picture score not valid.`)
+		isRewardable = false
+	}
+
+	return isRewardable
+}
+
+export async function prepareProfilePicReward({ table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
+	let rewardType: TxType | undefined = undefined
+	let user_id: number | undefined = undefined
+	let amount: number | null | undefined = undefined
+	let to: string | undefined = undefined
+
+	const currentUser = record as UserRecord
+	const oldUser = old_record as UserRecord
+
+	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not valid table.`)
+	if (currentUser.profile_pic === null) throw new Error(`Profile picture not set for user ${currentUser.id}.`)
+	if (oldUser.profile_pic === currentUser.profile_pic) throw new Error(`Profile picture not changed for user ${currentUser.id}.`)
+	if (!verifyUserRewardable(currentUser)) throw new Error(`Profile picture not rewardable for user ${currentUser.id}.`)
+
+	const userWallet = await getUserWallet(currentUser.id, supabaseService)
+
+	rewardType = 'reward_profile_pic'
+	user_id = currentUser.id
+	to = userWallet?.address
+	amount = currentUser.profile_pic_score
+
+	return {
+		rewardType,
+		user_id,
+		amount,
+		to
+	}
+}

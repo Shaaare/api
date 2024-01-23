@@ -115,33 +115,42 @@ export interface Database {
       post: {
         Row: {
           created_at: string
+          has_user_approval: boolean
           id: number
-          media_url: string
+          media_url: string | null
+          moderation: Database["public"]["Enums"]["post_moderation"] | null
           openai_response: Json | null
           rekognition_response: Json | null
           score: number | null
+          status: Database["public"]["Enums"]["post_status"]
           updated_at: string
           user_id: number
           video_poster_url: string | null
         }
         Insert: {
           created_at?: string
+          has_user_approval?: boolean
           id?: never
-          media_url: string
+          media_url?: string | null
+          moderation?: Database["public"]["Enums"]["post_moderation"] | null
           openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
+          status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
           user_id: number
           video_poster_url?: string | null
         }
         Update: {
           created_at?: string
+          has_user_approval?: boolean
           id?: never
-          media_url?: string
+          media_url?: string | null
+          moderation?: Database["public"]["Enums"]["post_moderation"] | null
           openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
+          status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
           user_id?: number
           video_poster_url?: string | null
@@ -298,6 +307,7 @@ export interface Database {
           display_name: string | null
           email: string | null
           full_name: string | null
+          has_user_approval: boolean
           id: number
           is_email_verified: boolean | null
           locale: string | null
@@ -320,6 +330,7 @@ export interface Database {
           display_name?: string | null
           email?: string | null
           full_name?: string | null
+          has_user_approval?: boolean
           id?: never
           is_email_verified?: boolean | null
           locale?: string | null
@@ -342,6 +353,7 @@ export interface Database {
           display_name?: string | null
           email?: string | null
           full_name?: string | null
+          has_user_approval?: boolean
           id?: never
           is_email_verified?: boolean | null
           locale?: string | null
@@ -442,6 +454,8 @@ export interface Database {
         | "duplicate"
         | "bad_user_input"
       pin_level: "app" | "transaction"
+      post_moderation: "approved" | "rejected" | "duplicate"
+      post_status: "unpublished" | "published"
       tx_network: "polygon" | "ethereum"
       tx_status: "pending" | "success" | "failed"
       tx_type:

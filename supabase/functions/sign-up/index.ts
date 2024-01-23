@@ -1,20 +1,18 @@
-import { supabase } from '../utils/database/supabase-client.ts'
+import { supabaseAnon } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
-import { parseRequest } from '../utils/functions/parse-request.ts'
-
 export interface ISignUpRequest {
   email: string;
   password: string;
 }
 
+/** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
-	const { email, password } = await parseRequest<ISignUpRequest>(req)
+	const { email, password } = await req.json() as ISignUpRequest
 	if (!email) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing email.')
 	if (!password) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing password.')
 
-	// TODO: sign up
-	const { data, error } = await supabase.auth.signUp({
+	const { data, error } = await supabaseAnon.auth.signUp({
 		email,
 		password,
 	})

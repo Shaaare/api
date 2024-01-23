@@ -1,6 +1,6 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
-import { UserRecord } from './types.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,

@@ -1,6 +1,6 @@
 import { createHmac } from 'https://deno.land/std@0.166.0/node/crypto.ts'
 
-export function isValidSignatureForStringBody(
+export function verifySignature(
 	body: string,
 	signature: string,
 	signingKey: string
