@@ -5,7 +5,7 @@ import { getTransactionInfo } from '../utils/blockchain/functions/get-transactio
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
-import { getFees } from '../utils/blockchain/functions/get-fees.ts';
+import { getFees } from '../utils/blockchain/functions/get-fees.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -77,7 +77,6 @@ Deno.serve(async (req) => {
 				{ headers: { 'Content-Type': 'application/json' } },
 			)
 		}
-
 
 		/** Fees & status */
 		let fees = 0.0
