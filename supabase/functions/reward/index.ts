@@ -94,7 +94,12 @@ Deno.serve(async (req) => {
 			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
 			
 			/** Check IF profile pic already rewarded  */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_profile_pic').single()
+			const transaction = await supabaseService
+				.from('transaction')
+				.select('hash')
+				.eq('user_id', rewardValues.user_id)
+				.eq('type', 'reward_profile_pic')
+				.single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
 		}
 
@@ -103,7 +108,12 @@ Deno.serve(async (req) => {
 			rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 
 			/** Check IF kyc alredy rewarded */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()
+			const transaction = await supabaseService
+				.from('transaction')
+				.select('hash')
+				.eq('user_id', rewardValues.user_id)
+				.eq('type', 'reward_kyc')
+				.single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
 		}
 	
