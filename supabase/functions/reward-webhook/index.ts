@@ -128,7 +128,11 @@ Deno.serve(async (req) => {
 			const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
 			sendNotification({ user_id, body: message }, supabaseService)
 				.then((res) => console.log({notification: res}))
-				.catch((err) => console.error(ErrorCodes.notification_failed, JSON.stringify(err.message)))
+				.catch((err) => console.error(
+					ErrorCodes.notification_failed,
+					`Can't send notification to user ${user_id}.`,
+					{originalError: err.message}
+				))
 		}
 
 	} catch (e) {
