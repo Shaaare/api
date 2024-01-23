@@ -5,6 +5,7 @@ import { getTransactionInfo } from '../utils/blockchain/functions/get-transactio
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
+import { getFees } from '../utils/blockchain/functions/get-fees.ts';
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -78,24 +79,24 @@ Deno.serve(async (req) => {
 		}
 
 
-		/** Status */
+		/** Fees & status */
+		let fees = 0.0
 		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
 			try {
 				const tx = await getTransactionInfo(request.event.transaction.hash)
+
+				/** Fees */
+				if (tx) fees = getFees(tx)
+
+				/** Status */
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
+
 			} catch (e) {
 				console.error(ErrorCodes.internal_server_error, e.message)
 			}
 		}
-
-		/** Fees */
-		let fees = 0.0
-		const transaction = request.event?.transaction || undefined
-		const gas = transaction?.gas ? parseFloat((request.event.transaction.gas).toString()) : undefined
-		const gasPrice = transaction?.gasPrice? parseFloat((request.event.transaction.gasPrice).toString()) : undefined
-		if (gas && gasPrice) fees =  parseFloat((gas * gasPrice).toString())
 
 		/** Save new status of transaction in database */
 		const date = new Date().toISOString()
