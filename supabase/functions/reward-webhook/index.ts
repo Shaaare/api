@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
-		const i18n = i18nInitializer('en')
+		const i18n = i18nInitializer()
 	
 		/** Check hook ip address */
 		if (!verifyHookWhitelisted(ip)) {
@@ -123,13 +123,10 @@ Deno.serve(async (req) => {
 		/** Notify user */
 		if (status === 'success') {
 			const { user_id, amount, token_symbol } = data[0]
-			const message = `${amount} ${token_symbol} received`
-			const messageI18n = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
-			console.log({ message })
-			console.log({ messageI18n })
+			const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
 			sendNotification({ user_id, body: message }, supabaseService)
 				.then((res) => console.log({notification: res}))
-				.catch((err) => console.error(ErrorCodes.notification_failed, err))
+				.catch((err) => console.error(ErrorCodes.notification_failed, JSON.stringify(err.message)))
 		}
 
 	} catch (e) {
