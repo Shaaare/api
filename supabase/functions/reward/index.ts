@@ -12,6 +12,8 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 
+console.log('Start `reward` EF')
+
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 

@@ -8,6 +8,8 @@ import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook
 import { TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
+console.log('Start `reward-webhook` EF')
+
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
 
