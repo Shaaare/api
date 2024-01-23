@@ -1,7 +1,11 @@
-import { isValidSignatureForStringBody } from '../utils/blockchain/alchemy/webhooksUtil.ts'
-import { supabase } from '../utils/database/supabase-client.ts'
+import { formatEther } from 'npm:ethers@6.9.1'
+import { verifySignature } from '../utils/functions/verify-signature.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { parseRequest } from '../utils/functions/parse-request.ts'
+import { getTransactionInfo } from '../utils/blockchain/functions/get-transaction-info.ts'
+import { sendNotification } from '../utils/functions/send-notification.ts'
+import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
+import { TxStatus } from '../utils/types/common-types.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -34,79 +38,100 @@ export interface IRewardWebhookRequest {
 	}
 }
 
-/** 
- * @dev Alchemy Hook : IP authorized
- * @doc https://docs.alchemy.com/reference/notify-api-quickstart#how-to-set-up-webhooks
- */
-const isValidIp = (ip: string): boolean => {
-	return ip === '54.236.136.17' || ip === '34.237.24.169'
-}
-
 Deno.serve(async (req) => {
-	let isAccepted = true
-	const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
-	const alchemySignature = req.headers.get('x-alchemy-signature') || ''
-	const request = await parseRequest<IRewardWebhookRequest>(req)
+	try {
+		let isAccepted = true
+		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
+		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
+		const request = await req.json() as IRewardWebhookRequest
 	
-	console.log('ip', ip)
-	console.log('signature', alchemySignature)
+		/** Check hook ip address */
+		if (!verifyHookWhitelisted(ip)) {
+			console.error(`IP not authorized: ${ip}`)
+			isAccepted = false
+		}
 
-	/** Check hook ip address */
-	if (!isValidIp(ip)) {
-		console.error(`IP not authorized: ${ip}`)
-		isAccepted = false
-	}
+		/** Check hook id */
+		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
+			console.error(`WebhookId not authorized: ${request.webhookId}`)
+			isAccepted = false
+		}
 
-	/** Check hook id */
-	if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
-		console.error(`WebhookId not authorized: ${request.webhookId}`)
-		isAccepted = false
-	}
+		/** Check hook type */
+		if (request.type !== 'MINED_TRANSACTION') {
+			console.error(`Type not authorized: ${request.type}`)
+			isAccepted = false
+		}
 
-	/** Check hook type */
-	if (request.type !== 'MINED_TRANSACTION') {
-		console.error(`Type not authorized: ${request.type}`)
-		isAccepted = false
-	}
+		/** Check alchemy signature */
+		const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
+		if (!isValidSignature) {
+			console.error(`Signature not authorized: ${alchemySignature}`)
+			isAccepted = false
+		}
 
-	/** Check alchemy signature */
-	const isValidSignature = isValidSignatureForStringBody(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
-	if (!isValidSignature) {
-		console.error(`Signature not authorized: ${alchemySignature}`)
-		isAccepted = false
-	}
+		/** Return empty response with status 200 */
+		if (!isAccepted) {
+			return new Response(
+				JSON.stringify(null),
+				{ headers: { 'Content-Type': 'application/json' } },
+			)
+		}
 
-	/** Return empty response with status 200 */
-	if (!isAccepted) {
-		return new Response(
+		/** Fees */
+		let fees = 0.0
+		const gasUsed = request?.event?.transaction?.gas
+		const gasPrice = request?.event?.transaction?.gasPrice
+		if (gasPrice && gasUsed) {
+			const gasCost = gasPrice * gasUsed
+			fees = parseFloat(formatEther(gasCost))
+		} else {
+			console.error(ErrorCodes.internal_server_error, `Gas price ${gasPrice} or gas used ${gasUsed} not found on ${request.event?.transaction?.hash}.`)
+		}
+
+		/** Status */
+		let status: TxStatus = 'pending'
+		if(request.event?.transaction?.hash) {
+			try {
+				const tx = await getTransactionInfo(request.event.transaction.hash)
+				if (tx?.status === 1) status ='success'
+				else if (tx?.status === 0) status = 'failed'
+			} catch (e) {
+				console.error(ErrorCodes.internal_server_error, e.message)
+			}
+		}
+
+		/** Save new status of transaction in database */
+		const date = new Date().toISOString()
+		const { data, error } = await supabaseService.from('transaction').update({
+			status,
+			fees,
+			updated_at: date,
+			completed_at: date,
+		}).match({
+			hash: request.event.transaction.hash,
+		}).select()
+		if (error) console.error(ErrorCodes.db_update_failed, error.message)
+		if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
+		if (error || !data || data.length === 0) return new Response(
 			JSON.stringify(null),
 			{ headers: { 'Content-Type': 'application/json' } },
 		)
+
+		/** Notify user */
+		if (status === 'success') {
+			const { user_id, amount, token_symbol } = data[0]
+			const body = `${amount} ${token_symbol} received`
+			sendNotification({ user_id, body }, supabaseService)
+				.then((res) => console.log({notification: res}))
+				.catch((err) => console.error(ErrorCodes.notification_failed, err))
+		}
+
+	} catch (e) {
+		console.error(ErrorCodes.internal_server_error, e)
 	}
-	
-	console.log(request)
 
-	// TODO: save transaction to database
-	const date = new Date().toISOString()
-	const fees = parseFloat((request.event.transaction.gas * request.event.transaction.gasPrice).toString())
-	const updateResponse = await supabase.from('transaction').update({
-		status: 'success',
-		fees,
-		updated_at: date,
-		completed_at: date,
-	}).match({
-		hash: request.event.transaction.hash,
-	}).select()
-	const { data, error } = updateResponse
-	if (error) console.error(ErrorCodes.db_update_failed, updateResponse.error.message)
-	if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
-	if (error || !data || data.length === 0) return new Response(
-		JSON.stringify(null),
-		{ headers: { 'Content-Type': 'application/json' } },
-	)
-
-	// TODO: push notification
-
+	/** Response */
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },

@@ -1,0 +1,13 @@
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.2'
+import { Database } from '../../database/types/database.types.ts'
+
+export const getUserWallet = async (user_id: number, supabase: SupabaseClient<Database>): Promise<Database['public']['Tables']['wallet']['Row'] | null> => {
+	const walletResponse = await supabase
+		.from('wallet')
+		.select('*')
+		.eq('user_id', user_id)
+		.single()
+	if (walletResponse.error) console.error(walletResponse.error.message)
+	if (!walletResponse || walletResponse.error) return null
+	return walletResponse.data
+}
