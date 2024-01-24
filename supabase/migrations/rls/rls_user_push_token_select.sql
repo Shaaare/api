@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select of user_push_token for owner only" ON "public"."user_push_token";
-CREATE POLICY "Enable select of user_push_token for owner only"
+DROP POLICY IF EXISTS "SELECT" ON "public"."user_push_token";
+CREATE POLICY "SELECT"
 ON "public"."user_push_token"
 AS PERMISSIVE FOR SELECT
 TO authenticated

@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of user_push_token for owner only" ON "public"."user_push_token";
-CREATE POLICY "Enable update of user_push_token for owner only"
+DROP POLICY IF EXISTS "UPDATE" ON "public"."user_push_token";
+CREATE POLICY "UPDATE"
 ON "public"."user_push_token"
 AS PERMISSIVE FOR UPDATE
 TO authenticated

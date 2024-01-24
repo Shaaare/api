@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete of user_push_token for owner only" ON "public"."user_push_token";
-CREATE POLICY "Enable delete of user_push_token for owner only"
+DROP POLICY IF EXISTS "DELETE" ON "public"."user_push_token";
+CREATE POLICY "DELETE"
 ON "public"."user_push_token"
 AS PERMISSIVE FOR DELETE
 TO authenticated
