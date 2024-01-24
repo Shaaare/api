@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
 		}
 
 		try {
-			console.log(`Reward (${rewardType}) ${amount} to ${to} on post ${post_id}`)
+			console.log(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
 			if (table === 'post' && post_id) {
 				const updateStatusResponse = await supabaseService.from('post').update({
 					status: 'published',
