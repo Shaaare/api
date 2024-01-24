@@ -75,6 +75,7 @@ Deno.serve(async (req) => {
 		if (table === 'post') {
 			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
 
+			/** TODO: SHA-378 - https://linear.app/smartness/issue/SHA-378/ef-reward-limit-3day */
 			// /** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
 			// const postsToday = await supabaseService
 			// 	.from('post')
