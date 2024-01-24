@@ -53,16 +53,19 @@ export interface ModerationResponse {
 }
 
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
-
-	// Get the image through a storage method
-	const { data, error } = await supabaseService
-		.storage
-		.from('global')
-		.download(path)
-	// Throw if not found
+	// Get the signed url of the image through a storage method
+	// And transform it 
+	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
+		transform: {
+			width: 200,
+			height: Math.round(200 / 0.5625),
+		}
+	})
+	
 	if (error) throw error
-		
-	const arrayBuffer = (await data?.arrayBuffer()) || []
+	const res = await fetch(data?.signedUrl)
+
+	const arrayBuffer = (await res?.arrayBuffer()) || []
 	const imageBytes = new Uint8Array(arrayBuffer)
 
 	// Init Rekognition Client
