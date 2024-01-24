@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of pin for owner only" ON "public"."pin";
-CREATE POLICY "Enable update of pin for owner only"
+DROP POLICY IF EXISTS "UPDATE" ON "public"."pin";
+CREATE POLICY "UPDATE"
 ON "public"."pin"
 AS PERMISSIVE FOR UPDATE
 TO authenticated

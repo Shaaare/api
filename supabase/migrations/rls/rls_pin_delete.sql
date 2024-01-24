@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete of pin for owner only" ON "public"."pin";
-CREATE POLICY "Enable delete of pin for owner only"
+DROP POLICY IF EXISTS "DELETE" ON "public"."pin";
+CREATE POLICY "DELETE"
 ON "public"."pin"
 AS PERMISSIVE FOR DELETE
 TO authenticated
