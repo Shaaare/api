@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-			console.info({ tx })
+			console.info({ user_id, post_id, tx })
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
