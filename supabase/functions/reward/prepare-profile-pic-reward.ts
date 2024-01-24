@@ -32,7 +32,7 @@ export async function prepareProfilePicReward({ table, record, old_record }: IRe
 
 	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not valid table.`)
 	if (currentUser.profile_pic === null) throw new Error(`Profile picture not set for user ${currentUser.id}.`)
-	if (oldUser.profile_pic === currentUser.profile_pic) throw new Error(`Profile picture not changed for user ${currentUser.id}.`)
+	if (oldUser.has_user_approval === currentUser.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${currentUser.id}.`)
 	if (!verifyUserRewardable(currentUser)) throw new Error(`Profile picture not rewardable for user ${currentUser.id}.`)
 
 	const userWallet = await getUserWallet(currentUser.id, supabaseService)
