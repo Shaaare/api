@@ -54,12 +54,9 @@ export interface ModerationResponse {
 
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
-	// And transform it 
+	// And use transform to reduce his size
 	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
-		transform: {
-			width: 200,
-			height: Math.round(200 / 0.5625),
-		}
+		transform: { height: 1496 },
 	})
 	
 	if (error) throw error
