@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of post for owner only" ON "public"."post";
-CREATE POLICY "Enable update of post for owner only"
+DROP POLICY IF EXISTS "UPDATE" ON "public"."post";
+CREATE POLICY "UPDATE"
 ON "public"."post"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
