@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of kyc for owner only" ON "public"."kyc";
-CREATE POLICY "Enable update of kyc for owner only"
+DROP POLICY IF EXISTS "UPDATE" ON "public"."kyc";
+CREATE POLICY "UPDATE"
 ON "public"."kyc"
 AS PERMISSIVE FOR UPDATE
 TO authenticated

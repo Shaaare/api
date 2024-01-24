@@ -1,0 +1,6 @@
+DROP POLICY IF EXISTS "INSERT" ON "public"."kyc";
+CREATE POLICY "INSERT"
+ON "public"."kyc"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (true)

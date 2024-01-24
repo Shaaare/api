@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete of kyc for owner only" ON "public"."kyc";
-CREATE POLICY "Enable delete of kyc for owner only"
+DROP POLICY IF EXISTS "DELETE" ON "public"."kyc";
+CREATE POLICY "DELETE"
 ON "public"."kyc"
 AS PERMISSIVE FOR DELETE
 TO authenticated
