@@ -145,6 +145,12 @@ Deno.serve(async (req) => {
 		}
 
 		try {
+			if (table === 'post' && post_id) {
+				supabaseService.from('post').update({
+					status: 'published',
+				}).eq('id', post_id).select()
+			}
+
 			/** XKO Transfert */
 			const xko = new XKOContract()
 			const sent_at = new Date().toISOString()
