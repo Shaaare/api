@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select of terms for owner only" ON "public"."terms";
-CREATE POLICY "Enable select of terms for owner only" 
+DROP POLICY IF EXISTS "SELECT" ON "public"."terms";
+CREATE POLICY "SELECT" 
 ON "public"."terms"
 AS PERMISSIVE FOR SELECT
 TO authenticated

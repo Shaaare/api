@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete of terms for owner only" ON "public"."terms";
-CREATE POLICY "Enable delete of terms for owner only" 
+DROP POLICY IF EXISTS "DELETE" ON "public"."terms";
+CREATE POLICY "DELETE" 
 ON "public"."terms"
 AS PERMISSIVE FOR DELETE
 TO authenticated

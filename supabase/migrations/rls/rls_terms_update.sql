@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of terms for owner only" ON "public"."terms";
-CREATE POLICY "Enable update of terms for owner only" 
+DROP POLICY IF EXISTS "UPDATE" ON "public"."terms";
+CREATE POLICY "UPDATE" 
 ON "public"."terms"
 AS PERMISSIVE FOR UPDATE
 TO authenticated
