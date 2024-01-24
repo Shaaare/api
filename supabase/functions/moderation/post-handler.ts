@@ -17,7 +17,8 @@ export const postHandler = async (
 		/** Update the post */
 		const updatedPost = await supabaseService.from('post').update({
 			moderation: 'rejected',
-			media_url: '',
+			media_url: null,
+			score: null,
 		}).eq('id', currentPost.id)
 		if(updatedPost.error) console.error('Update of post %s failed with %o', currentPost.id, updatedPost.error)
 		/** Success log */
