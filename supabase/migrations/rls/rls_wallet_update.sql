@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable update of wallet for owner only" ON "public"."wallet";
-CREATE POLICY "Enable update of wallet for owner only"
+DROP POLICY IF EXISTS "UPDATE" ON "public"."wallet";
+CREATE POLICY "UPDATE"
 ON "public"."wallet"
 AS PERMISSIVE FOR UPDATE
 TO authenticated

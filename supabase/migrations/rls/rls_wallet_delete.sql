@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable delete of wallet for owner only" ON "public"."wallet";
-CREATE POLICY "Enable delete of wallet for owner only"
+DROP POLICY IF EXISTS "DELETE" ON "public"."wallet";
+CREATE POLICY "DELETE"
 ON "public"."wallet"
 AS PERMISSIVE FOR DELETE
 TO authenticated
