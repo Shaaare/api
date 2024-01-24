@@ -75,18 +75,18 @@ Deno.serve(async (req) => {
 		if (table === 'post') {
 			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
 
-			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-			const postsToday = await supabaseService
-				.from('post')
-				.select('id, transaction (hash)')
-				.eq('user_id', rewardValues.user_id)
-				.eq('transaction.user_id', rewardValues.user_id)
-				.eq('transaction.type', 'reward_post')
-				.in('transaction.status', ['success', 'pending'])
-				.gte('created_at', new Date().toISOString().split('T')[0])
-				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
+			// /** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+			// const postsToday = await supabaseService
+			// 	.from('post')
+			// 	.select('id, transaction (hash)')
+			// 	.eq('user_id', rewardValues.user_id)
+			// 	.eq('transaction.user_id', rewardValues.user_id)
+			// 	.eq('transaction.type', 'reward_post')
+			// 	.in('transaction.status', ['success', 'pending'])
+			// 	.gte('created_at', new Date().toISOString().split('T')[0])
+			// 	.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+			// if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
+			// if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 		}
 
 		/** Prepare reward_profile_pic */
@@ -145,10 +145,15 @@ Deno.serve(async (req) => {
 		}
 
 		try {
+			console.log(`Reward (${rewardType}) ${amount} to ${to} on post ${post_id}`)
 			if (table === 'post' && post_id) {
-				supabaseService.from('post').update({
+				const updateStatusResponse = await supabaseService.from('post').update({
 					status: 'published',
 				}).eq('id', post_id).select()
+				if (!updateStatusResponse) return ErrorResponse(ErrorCodes.db_update_failed, 'Error updating post status.')
+				if (updateStatusResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, updateStatusResponse.error.message)
+				if (updateStatusResponse.data?.length === 0) return ErrorResponse(ErrorCodes.db_update_failed, 'Post not found.')
+				console.log(`Post ${post_id} has published.`)
 			}
 
 			/** XKO Transfert */
