@@ -3,18 +3,38 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
+const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+
 const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 	let isRewardable = true
 	
-	/** Check approve status */
+	/** Check status */
+	if (currentPost.status !== 'published') {
+		console.error(`Post ${currentPost.id} not published.`)
+		isRewardable = false
+	}
+
+	/** Check user approved */
 	if (!currentPost.has_user_approval) {
 		console.error(`Post ${currentPost.id} not approved by user ${currentPost.user_id}.`)
 		isRewardable = false
 	}
 
+	/** Check moderation */
+	if (currentPost.moderation !== 'approved' ) {
+		console.error(`Post ${currentPost.id} not approved by the moderation.`)
+		isRewardable = false
+	}
+
 	/** Check score */
-	if (currentPost.score === null || currentPost.score === undefined || currentPost.score <= 0) {
+	if (currentPost.score === null || currentPost.score === undefined) {
 		console.error(`Post ${currentPost.id} haven't score.`)
+		isRewardable = false
+	}
+
+	/** Check score >= at NOTATION_SCORE_MIN */
+	if(currentPost.score && currentPost.score < NOTATION_SCORE_MIN) {
+		console.error(`Post ${currentPost.id} score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
