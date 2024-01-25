@@ -53,16 +53,17 @@ export interface ModerationResponse {
 }
 
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
-
-	// Get the image through a storage method
-	const { data, error } = await supabaseService
-		.storage
-		.from('global')
-		.download(path)
-	// Throw if not found
+	// Get the signed url of the image through a storage method
+	// And use transform to reduce his size
+	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
+		transform: { height: 1496 },
+	})
 	if (error) throw error
-		
-	const arrayBuffer = (await data?.arrayBuffer()) || []
+	
+	const res = await fetch(data?.signedUrl)
+	if(res?.arrayBuffer === undefined) throw new Error('No media found')
+	const arrayBuffer = (await res?.arrayBuffer()) || []
+	if(arrayBuffer.byteLength === 0) throw new Error('ArrayBuffer of media is empty')
 	const imageBytes = new Uint8Array(arrayBuffer)
 
 	// Init Rekognition Client

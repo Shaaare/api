@@ -1,0 +1,6 @@
+DROP POLICY IF EXISTS "INSERT" ON "public"."post";
+CREATE POLICY "INSERT"
+ON "public"."post"
+AS PERMISSIVE FOR INSERT
+TO authenticated
+WITH CHECK (true)
