@@ -1,5 +1,5 @@
-DROP POLICY IF EXISTS "Enable select of transaction for owner only" ON "public"."transaction";
-CREATE POLICY "Enable select of transaction for owner only" 
+DROP POLICY IF EXISTS "SELECT" ON "public"."transaction";
+CREATE POLICY "SELECT" 
 ON "public"."transaction"
 AS PERMISSIVE FOR SELECT
 TO authenticated
