@@ -76,20 +76,23 @@ Deno.serve(async (req) => {
 		/** Prepare reward_post */
 		if (table === 'post') {
 			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
-
-			/** TODO: SHA-378 - https://linear.app/smartness/issue/SHA-378/ef-reward-limit-3day */
-			// /** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-			// const postsToday = await supabaseService
-			// 	.from('post')
-			// 	.select('id, transaction (hash)')
-			// 	.eq('user_id', rewardValues.user_id)
-			// 	.eq('transaction.user_id', rewardValues.user_id)
-			// 	.eq('transaction.type', 'reward_post')
-			// 	.in('transaction.status', ['success', 'pending'])
-			// 	.gte('created_at', new Date().toISOString().split('T')[0])
-			// 	.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-			// if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-			// if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
+			
+			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+			const postsToday = await supabaseService
+				.from('post')
+				.select('id, transaction!inner(hash)')
+				.eq('user_id', rewardValues.user_id)
+				.eq('transaction.user_id', rewardValues.user_id)
+				.eq('transaction.type', 'reward_post')
+				.in('transaction.status', ['success', 'pending'])
+				.gte('created_at', new Date().toISOString().split('T')[0])
+				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
+			postsToday.data?.forEach((post) => {
+				console.log(`--- Post ${post.id} ---`)
+				console.log(post)
+			})
+			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 		}
 
 		/** Prepare reward_profile_pic */
