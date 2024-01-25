@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
 			await userPictureHandler(currentUser, { isValid, labels }, path)
 		}
 	} catch (error) {
-		if(error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)
+		if (error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)
 		return ErrorResponse(ErrorCodes.internal_server_error, error, 500)
 	}
 	return new Response(JSON.stringify('ok'), {

@@ -12,6 +12,8 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 
+console.log('Start `reward` EF')
+
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 
@@ -75,18 +77,19 @@ Deno.serve(async (req) => {
 		if (table === 'post') {
 			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
 
-			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-			const postsToday = await supabaseService
-				.from('post')
-				.select('id, transaction (hash)')
-				.eq('user_id', rewardValues.user_id)
-				.eq('transaction.user_id', rewardValues.user_id)
-				.eq('transaction.type', 'reward_post')
-				.in('transaction.status', ['success', 'pending'])
-				.gte('created_at', new Date().toISOString().split('T')[0])
-				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
+			/** TODO: SHA-378 - https://linear.app/smartness/issue/SHA-378/ef-reward-limit-3day */
+			// /** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+			// const postsToday = await supabaseService
+			// 	.from('post')
+			// 	.select('id, transaction (hash)')
+			// 	.eq('user_id', rewardValues.user_id)
+			// 	.eq('transaction.user_id', rewardValues.user_id)
+			// 	.eq('transaction.type', 'reward_post')
+			// 	.in('transaction.status', ['success', 'pending'])
+			// 	.gte('created_at', new Date().toISOString().split('T')[0])
+			// 	.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+			// if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
+			// if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 		}
 
 		/** Prepare reward_profile_pic */
@@ -94,7 +97,12 @@ Deno.serve(async (req) => {
 			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
 			
 			/** Check IF profile pic already rewarded  */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_profile_pic').single()
+			const transaction = await supabaseService
+				.from('transaction')
+				.select('hash')
+				.eq('user_id', rewardValues.user_id)
+				.eq('type', 'reward_profile_pic')
+				.single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
 		}
 
@@ -103,7 +111,12 @@ Deno.serve(async (req) => {
 			rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 
 			/** Check IF kyc alredy rewarded */
-			const transaction = await supabaseService.from('transaction').select('hash').eq('user_id', rewardValues.user_id).eq('type', 'reward_kyc').single()
+			const transaction = await supabaseService
+				.from('transaction')
+				.select('hash')
+				.eq('user_id', rewardValues.user_id)
+				.eq('type', 'reward_kyc')
+				.single()
 			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
 		}
 	
@@ -145,6 +158,17 @@ Deno.serve(async (req) => {
 		}
 
 		try {
+			console.log(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
+			if (table === 'post' && post_id) {
+				const updateStatusResponse = await supabaseService.from('post').update({
+					status: 'published',
+				}).eq('id', post_id).select()
+				if (!updateStatusResponse) return ErrorResponse(ErrorCodes.db_update_failed, 'Error updating post status.')
+				if (updateStatusResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, updateStatusResponse.error.message)
+				if (updateStatusResponse.data?.length === 0) return ErrorResponse(ErrorCodes.db_update_failed, 'Post not found.')
+				console.log(`Post ${post_id} has published.`)
+			}
+
 			/** XKO Transfert */
 			const xko = new XKOContract()
 			const sent_at = new Date().toISOString()
@@ -152,7 +176,7 @@ Deno.serve(async (req) => {
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-			console.info({ tx })
+			console.info({ user_id, post_id, tx })
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
