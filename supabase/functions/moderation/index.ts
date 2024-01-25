@@ -17,14 +17,11 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
-
-
 const retrievePath = (url: string, table: WebhookPayload['table']): string => {
-	if(table === 'post') return new URL(url).pathname.replace(/.*?(?=post)/, '')
-	if(table === 'user') return new URL(url).pathname.replace(/.*?(?=user)/, '')
+	if (table === 'post') return new URL(url).pathname.replace(/.*?(?=post)/, '')
+	if (table === 'user') return new URL(url).pathname.replace(/.*?(?=user)/, '')
 	return ''
 }
-
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
@@ -42,7 +39,7 @@ Deno.serve(async (req) => {
 			if (oldPost.media_url === currentPost.media_url) throw new Error('No media to check')
 
 			const path = retrievePath(currentPost.media_url, payload.table)
-			console.log({path})
+			console.log({ path })
 			const { isValid, labels } = await checkModeration(path)
 			await postHandler(currentPost, { isValid, labels }, path)
 		}
@@ -54,14 +51,14 @@ Deno.serve(async (req) => {
 			// Verify if the user has an updated picture
 			if (currentUser.profile_pic === null) throw new Error('No profile picture to check')
 			if (oldUser.profile_pic === currentUser.profile_pic) throw new Error('No profile picture to check')
-			
+
 			const path = retrievePath(currentUser.profile_pic, payload.table)
-			
+
 			const { isValid, labels } = await checkModeration(path)
 			await userPictureHandler(currentUser, { isValid, labels }, path)
 		}
 	} catch (error) {
-		if(error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)
+		if (error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)
 		return ErrorResponse(ErrorCodes.internal_server_error, error, 500)
 	}
 	return new Response(JSON.stringify('ok'), {
