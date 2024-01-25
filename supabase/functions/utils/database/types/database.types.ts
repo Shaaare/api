@@ -72,6 +72,13 @@ export interface Database {
             foreignKeyName: "kyc_fk"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kyc_fk"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "user"
             referencedColumns: ["id"]
           }
@@ -103,6 +110,13 @@ export interface Database {
           user_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "pin_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pin_fk"
             columns: ["user_id"]
@@ -160,6 +174,13 @@ export interface Database {
             foreignKeyName: "post_fk"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_fk"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
           }
@@ -197,6 +218,13 @@ export interface Database {
           version?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "terms_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "terms_fk"
             columns: ["user_id"]
@@ -280,6 +308,13 @@ export interface Database {
           user_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "tx_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tx_fk"
             columns: ["user_id"]
@@ -395,6 +430,13 @@ export interface Database {
             foreignKeyName: "upt_fk"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "upt_fk"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
           }
@@ -433,6 +475,13 @@ export interface Database {
             foreignKeyName: "wallet_fk"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_fk"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
           }
@@ -440,7 +489,30 @@ export interface Database {
       }
     }
     Views: {
-      [_ in never]: never
+      safe_user_view: {
+        Row: {
+          display_name: string | null
+          id: number | null
+          presentation: string | null
+          profile_pic: string | null
+          settings: Json | null
+        }
+        Insert: {
+          display_name?: string | null
+          id?: number | null
+          presentation?: string | null
+          profile_pic?: string | null
+          settings?: Json | null
+        }
+        Update: {
+          display_name?: string | null
+          id?: number | null
+          presentation?: string | null
+          profile_pic?: string | null
+          settings?: Json | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
