@@ -3,6 +3,8 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { TxType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
+const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+
 const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 	let isRewardable = true
 	
@@ -13,8 +15,14 @@ const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 	}
 
 	/** Check profile picture score */
-	if (!currentUser.profile_pic_score || currentUser.profile_pic_score <= 0) {
+	if (currentUser.profile_pic_score === null || currentUser.profile_pic_score === undefined) {
 		console.error(`User ${currentUser.id} profile picture score not valid.`)
+		isRewardable = false
+	}
+
+	/** Check score >= at NOTATION_SCORE_MIN */
+	if(currentUser.profile_pic_score && currentUser.profile_pic_score < NOTATION_SCORE_MIN) {
+		console.error(`User ${currentUser.id} profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
