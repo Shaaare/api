@@ -23,7 +23,6 @@ export const processPostScore = async ({ table, id, url }: IScorePayload): Promi
 			.eq('media_url', url)
 			.select()
 			.single()
-		console.log({updatedPost})
 		if(!updatedPost) throw new Error(`Update score of post ${id} failed.`)
 		if (updatedPost.error) {
 			console.error(updatedPost.error)
