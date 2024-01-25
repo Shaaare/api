@@ -35,6 +35,8 @@ Deno.serve(async (req) => {
 
 						YOU MUST ANWSER ME ONLY A JSON OUTPUT.
 
+						Take your time to analyse instructions and picture(s).
+
 						I will give you a template of the output at the bottom of this request.
 
 						I will give you too the explanations of all properties of the JSON output.
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
 						
 						- "keywords.p": Number: A number between 0 to 1 with 2 decimals representing the probability or prominence of the keyword in the picture. This could be interpreted as the likelihood of the keyword's relevance or its dominance in the visual content.
 						
-						- "brands": Array of objects: An array containing objects representing brands detected in the picture.
+						- "brands": Array of objects: An array containing objects representing brands detected in the picture. Search all brands in image and return all values.
 						
 						- "brands.b": String: The brand name identified in the picture.
 						
@@ -101,6 +103,7 @@ Deno.serve(async (req) => {
 
 						Here is the template of the output but if tou have undefenied values, you can delete the properties:
 
+						--- Start template ---
 						{
 								"realPhoto": {
 										"p": undefined,
@@ -119,13 +122,13 @@ Deno.serve(async (req) => {
 								"keywords": [
 									{
 											"k": undefined,
-											"p": undefined /* probability ou proéminence de l'objet ou les 2 */
+											"p": undefined
 									}
 							],
 							"brands": [
 									{
 											"b": undefined,
-											"p": undefined /* probability ou proéminence de la marque ou les 2 */
+											"p": undefined
 									}
 							],
 							"shortDescription": undefined,
@@ -134,7 +137,11 @@ Deno.serve(async (req) => {
 							"exceptionality": undefined,
 							"overallScore": undefined
 						}
+						--- End template ---
 						
+						Respect trictly the template.
+						In json result if there is comments, remove them.
+
 						--- END OF THE REQUEST ---
 					`,
 				},
@@ -169,7 +176,7 @@ Deno.serve(async (req) => {
 				},
 				request,
 			],
-			max_tokens: 1000,
+			max_tokens: 2000,
 		})
 
 	} catch (e) {
@@ -180,6 +187,11 @@ Deno.serve(async (req) => {
 	if (gptResponse){
 		console.log(gptResponse)
 		if (gptResponse.choices && gptResponse.choices.length > 0) {
+			console.log(`Number of choices: ${gptResponse.choices.length}`)
+			gptResponse.choices.forEach((choice, i) => {
+				console.log(`Choice ${i}:`)
+				console.log(choice)
+			})
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''
 		}
