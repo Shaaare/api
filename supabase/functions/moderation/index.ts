@@ -6,6 +6,7 @@ import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { postHandler } from './post-handler.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
 import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
+import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 
 console.log('Start `moderation` EF')
 
@@ -17,11 +18,6 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
-const retrievePath = (url: string, table: WebhookPayload['table']): string => {
-	if (table === 'post') return new URL(url).pathname.replace(/.*?(?=post)/, '')
-	if (table === 'user') return new URL(url).pathname.replace(/.*?(?=user)/, '')
-	return ''
-}
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
@@ -38,8 +34,8 @@ Deno.serve(async (req) => {
 			if (currentPost.media_url === null) throw new Error('No media to check')
 			if (oldPost.media_url === currentPost.media_url) throw new Error('No media to check')
 
-			const path = retrievePath(currentPost.media_url, payload.table)
-			console.log({ path })
+			const path = retrieveMediaPath(currentPost.media_url, payload.table)
+			console.log({path})
 			const { isValid, labels } = await checkModeration(path)
 			await postHandler(currentPost, { isValid, labels }, path)
 		}
@@ -51,9 +47,9 @@ Deno.serve(async (req) => {
 			// Verify if the user has an updated picture
 			if (currentUser.profile_pic === null) throw new Error('No profile picture to check')
 			if (oldUser.profile_pic === currentUser.profile_pic) throw new Error('No profile picture to check')
-
-			const path = retrievePath(currentUser.profile_pic, payload.table)
-
+			
+			const path = retrieveMediaPath(currentUser.profile_pic, payload.table)
+			
 			const { isValid, labels } = await checkModeration(path)
 			await userPictureHandler(currentUser, { isValid, labels }, path)
 		}
