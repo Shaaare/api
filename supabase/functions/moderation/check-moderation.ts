@@ -58,11 +58,12 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
 		transform: { height: 1496 },
 	})
-	
 	if (error) throw error
+	
 	const res = await fetch(data?.signedUrl)
-
+	if(res?.arrayBuffer === undefined) throw new Error('No media found')
 	const arrayBuffer = (await res?.arrayBuffer()) || []
+	if(arrayBuffer.byteLength === 0) throw new Error('ArrayBuffer of media is empty')
 	const imageBytes = new Uint8Array(arrayBuffer)
 
 	// Init Rekognition Client
