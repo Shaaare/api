@@ -11,12 +11,12 @@ BEGIN
     END IF;
 
     -- Check username > dob
-    IF NEW."ob_step" = 'dob' AND (OLD."ob_step" != 'username' OR OLD."obStep" IS NULL OR OLD."username" IS NULL) THEN
+    IF NEW."ob_step" = 'dob' AND (OLD."ob_step" != 'username' OR OLD."ob_step" IS NULL OR OLD."username" IS NULL) THEN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
 
     -- Check dob > profile_pic
-    IF NEW."ob_step" = 'profile_pic' AND (OLD."ob_step" != 'dob' OR OLD."obStep" IS NULL OR OLD."birthdate" IS NULL) THEN
+    IF NEW."ob_step" = 'profile_pic' AND (OLD."ob_step" != 'dob' OR OLD."ob_step" IS NULL OR OLD."birthdate" IS NULL) THEN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
 
