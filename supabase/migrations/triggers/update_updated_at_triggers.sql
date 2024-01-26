@@ -63,7 +63,7 @@ EXECUTE FUNCTION update_updated_at_column();
 
 -- Create trigger for user_report table [10/10]
 
-CREATE TRIGGER update_updated_at_trigger_for_user_report
+CREATE OR REPLACE TRIGGER update_updated_at_trigger_for_user_report
 BEFORE UPDATE ON public.user_report
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at_column();
