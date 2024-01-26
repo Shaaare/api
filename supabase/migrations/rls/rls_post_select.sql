@@ -3,4 +3,4 @@ CREATE POLICY "SELECT"
 ON "public"."post"
 AS PERMISSIVE FOR SELECT
 TO authenticated
-USING (true)
+USING (check_ob_step_all_done())

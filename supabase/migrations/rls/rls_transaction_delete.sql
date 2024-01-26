@@ -3,4 +3,4 @@ CREATE POLICY "DELETE"
 ON "public"."transaction"
 AS PERMISSIVE FOR DELETE
 TO service_role
-USING (true)
+USING (check_ob_step_all_done())
