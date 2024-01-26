@@ -53,7 +53,7 @@ export const processPostScore = async ({ table, id, url }: IScorePayload): Promi
 			.update({
 				media_url: null,
 				moderation: null,
-				score: null,
+				score,
 				has_user_approval: false,
 				status: 'unpublished'
 			})
