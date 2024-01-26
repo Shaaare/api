@@ -20,6 +20,12 @@ const verifyPostRewardable = (currentPost: PostRecord): boolean => {
 		isRewardable = false
 	}
 
+	/** Chek media_url */
+	if(!currentPost.media_url || currentPost.media_url === '') {
+		console.error(`Post ${currentPost.id} haven't media url.`)
+		isRewardable = false
+	}
+
 	/** Check score */
 	if (currentPost.score === null || currentPost.score === undefined) {
 		console.error(`Post ${currentPost.id} haven't score.`)
