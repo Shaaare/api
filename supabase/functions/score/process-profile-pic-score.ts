@@ -52,7 +52,7 @@ export const processProfilePicScore = async ({ table, id, url }: IScorePayload):
 			.from('user')
 			.update({
 				profile_pic: null,
-				profile_pic_score: null
+				profile_pic_score
 			})
 			.eq('id', id)
 			.eq('profile_pic', url)
