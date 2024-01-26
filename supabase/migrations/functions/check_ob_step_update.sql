@@ -26,7 +26,7 @@ BEGIN
     END IF;
     
     -- Check share > kyc
-    IF NEW."ob_step" = kyc AND (OLD."ob_step" != 'share' OR OLD."ob_step" IS NULL) THEN
+    IF NEW."ob_step" = 'kyc' AND (OLD."ob_step" != 'share' OR OLD."ob_step" IS NULL) THEN
         RAISE EXCEPTION 'You cannot update ob_step. Step not respected.';
     END IF;
    
