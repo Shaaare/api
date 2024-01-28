@@ -1,0 +1,106 @@
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
+import { INatationRequest } from './index.ts'
+import { processOpenAINotation } from './process-openai-notation.ts'
+
+const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+
+const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean => {
+	let isValid = true
+
+	if (NEW.profile_pic_moderation !== 'approved') {
+		console.error(`Post ${OLD.id} not approved by the moderation.`)
+		isValid = false
+	}
+
+	if (NEW.profile_pic_moderation !== OLD.profile_pic_moderation){
+		console.error(`Post ${OLD.id} moderation status not changed.`)
+		isValid = false
+	}
+
+	if (OLD.has_user_approval) {
+		console.error(`User ${OLD.id} already approved.`)
+		isValid = false
+	}
+
+	return isValid
+}
+
+export const processProfilePicNotation = async ({ table, record, old_record }: INatationRequest) => {
+	if (table !== 'user') throw new Error('Invalid table')
+
+	const NEW = record as UserRecord
+	const OLD = old_record as UserRecord
+
+	if (verifyProfilePicCondition(NEW, OLD)) {
+		/** Prepare profile picture notation */
+		const id = OLD.id
+		const profile_pic = NEW.profile_pic
+		if (!profile_pic || profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
+    
+		console.info({ id, profile_pic })
+  
+		/** Notation */
+		const data = await processOpenAINotation({ url: profile_pic })
+		if (!data) throw new Error('No data from OpenAI')
+		if (!data.overallScore) throw new Error('No score from OpenAI')
+
+		/** Score malus */
+		let score = data.overallScore
+		if (data.exceptionality < 0.05) score = score - 5
+		if (!data.isPositiveEmotion) score = score - 5
+		if (!data.isPresent) score = score - 5
+		if (!data.brands.length || data.brands.length === 0) score = score - 5
+
+		/** If valid score */
+		if (score >= NOTATION_SCORE_MIN) {
+			/** Save natation */
+			const updateUser = await supabaseService
+				.from('user')
+				.update({ 
+					profile_pic_score: score,
+				})
+				.eq('id', NEW.id)
+				.select()
+			if (updateUser.error) {
+				console.error(updateUser.error)
+				throw new Error(`User ${OLD.id} profile pic score not updated.`)
+			}
+			if (!updateUser.data[0]) throw new Error(`Post ${OLD.id} profile pic score not updated.`)
+			console.info(`Post ${OLD.id} profile pic score updated with ${score}.`)
+		}else{
+			console.info(`User ${OLD.id} profile pic score not updated.`)
+
+			/** Delete image in storage */
+			const path = retrieveMediaPath(profile_pic, table)
+			if (!path || path === '') throw new Error(`Path found from ${profile_pic}`)
+			const deletedMedia = await supabaseService.storage.from('global').remove([path])
+			if(deletedMedia.error) {
+				console.error(deletedMedia.error)
+				throw new Error(`Media deletion of post ${id} failed`)
+			}
+			if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+			
+			/** Update user */
+			const updateUser = await supabaseService
+				.from('user')
+				.update({
+					profile_pic: null,
+					profile_pic_score: score,
+				})
+				.eq('id', id)
+				.eq('profile_pic', profile_pic)
+				.select()
+			if (!updateUser) throw new Error(`User ${OLD.id} profile pic score not updated.`)
+			if (updateUser.error) {
+				console.error(updateUser.error)
+				throw new Error(`User ${OLD.id} profile pic score not updated.`)
+			}
+			if (!updateUser.data[0]) throw new Error(`User ${OLD.id} profile pic score not updated.`)
+      
+			console.info(`Reset profile pic of user ${OLD.id}`)
+		}
+
+	} else throw new Error(`User ${OLD.id} Profile picture notation canceled.`)
+}
