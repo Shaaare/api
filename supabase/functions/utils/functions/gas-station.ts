@@ -5,14 +5,14 @@ type GasOptions = {
   maxPriorityFeePerGas?: number
 }
 
-type GasStationValues = {
+type GasValues = {
   maxPriorityFee: number,
   maxFee: number,
 }
 interface GasStationResponse {
-  safeLow: GasStationValues,
-  standard: GasStationValues,
-  fast: GasStationValues,
+  safeLow: GasValues,
+  standard: GasValues,
+  fast: GasValues,
   estimatedBaseFee: number,
   blockTime: number,
   blockNumber: number
