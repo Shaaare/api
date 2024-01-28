@@ -29,11 +29,11 @@ export class GasStation {
 		/** Gas station request */
 		try {
 			const gasstationResponse = await fetch(BLOCKCHAIN_GAS_STATION_URL)
-			const data = await gasstationResponse.json() as GasStationResponse
-			
-			if (data.fast) {
-				gasOptions.maxFeePerGas = data.fast.maxFee
-				gasOptions.maxPriorityFeePerGas = data.fast.maxPriorityFee
+			const { fast } = await gasstationResponse.json() as GasStationResponse
+
+			if (fast && fast.maxFee && fast.maxPriorityFee) {
+				gasOptions.maxFeePerGas = fast.maxFee
+				gasOptions.maxPriorityFeePerGas = fast.maxPriorityFee
 			}
 
 		} catch (error) {
