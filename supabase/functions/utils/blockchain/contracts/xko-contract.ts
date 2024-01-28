@@ -2,6 +2,7 @@ import { TransactionResponse, JsonRpcProvider, Contract, Wallet } from 'npm:ethe
 import { XKOPolygon } from '../types/smart-contracts/index.ts'
 import ERC20Artifact from '../artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { isAddress } from 'npm:ethers@6.9.1'
+import { GasStation } from '../../functions/gas-station.ts'
 
 const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
@@ -38,17 +39,21 @@ export class XKOContract {
 		return this.contract.balanceOf(address)
 	}
 
-	transfer(from: Wallet, to: string, amount: bigint): Promise<TransactionResponse> {
+	async transfer(from: Wallet, to: string, amount: bigint): Promise<TransactionResponse> {
 		if (!from) throw new Error('Missing from address.')
 		if (!isAddress(from.address)) throw new Error('Invalid from address.')
 		if (!to) throw new Error('Missing to address.')
 		if (!isAddress(to)) throw new Error('Invalid to address.')
 		if (!amount) throw new Error('Missing amount.')
 
-		return this.contract.connect(from).transfer(to, amount)
+		const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		return this.contract.connect(from).transfer(to, amount, {
+			maxFeePerGas,
+			maxPriorityFeePerGas,
+		})
 	}
 
-	executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<TransactionResponse> {
+	async executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<TransactionResponse> {
 		if (!from) throw new Error('Missing from address.')
 		if (!isAddress(from.address)) throw new Error('Invalid from address.')
 		if (!signerAddress) throw new Error('Missing signer address.')
@@ -58,6 +63,10 @@ export class XKOContract {
 		if (!sigS) throw new Error('Missing sigS.')
 		if (!sigV) throw new Error('Missing sigV.')
 
-		return this.contract.connect(from).executeMetaTransaction(signerAddress, functionSignature, sigR, sigS, sigV)
+		const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		return this.contract.connect(from).executeMetaTransaction(signerAddress, functionSignature, sigR, sigS, sigV, {
+			maxFeePerGas,
+			maxPriorityFeePerGas,
+		})
 	}
 }
