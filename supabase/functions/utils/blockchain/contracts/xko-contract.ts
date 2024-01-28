@@ -39,6 +39,10 @@ export class XKOContract {
 		return this.contract.balanceOf(address)
 	}
 
+	private transferEstimateGas(from: Wallet, to: string, amount: bigint): Promise<bigint> {
+		return this.contract.connect(from).transfer.estimateGas(to, amount)
+	}
+
 	async transfer(from: Wallet, to: string, amount: bigint): Promise<TransactionResponse> {
 		if (!from) throw new Error('Missing from address.')
 		if (!isAddress(from.address)) throw new Error('Invalid from address.')
@@ -46,11 +50,23 @@ export class XKOContract {
 		if (!isAddress(to)) throw new Error('Invalid to address.')
 		if (!amount) throw new Error('Missing amount.')
 
-		const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		/** Estimate gas */
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		if (!maxFeePerGas || !maxPriorityFeePerGas) {
+			const estimatedGas = await this.transferEstimateGas(from, to, amount)
+			maxFeePerGas = estimatedGas
+			maxPriorityFeePerGas = estimatedGas
+		}
+
+		/** Transfer */
 		return this.contract.connect(from).transfer(to, amount, {
 			maxFeePerGas,
 			maxPriorityFeePerGas,
 		})
+	}
+
+	private executeMetaTransactionEstimateGas(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<bigint> {
+		return this.contract.connect(from).executeMetaTransaction.estimateGas(signerAddress, functionSignature, sigR, sigS, sigV)
 	}
 
 	async executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<TransactionResponse> {
@@ -63,7 +79,15 @@ export class XKOContract {
 		if (!sigS) throw new Error('Missing sigS.')
 		if (!sigV) throw new Error('Missing sigV.')
 
-		const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		/** Estimate gas */
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		if (!maxFeePerGas || !maxPriorityFeePerGas) {
+			const estimatedGas = await this.executeMetaTransactionEstimateGas(from, signerAddress, functionSignature, sigR, sigS, sigV)
+			maxFeePerGas = estimatedGas
+			maxPriorityFeePerGas = estimatedGas
+		}
+
+		/** Execute meta transaction */
 		return this.contract.connect(from).executeMetaTransaction(signerAddress, functionSignature, sigR, sigS, sigV, {
 			maxFeePerGas,
 			maxPriorityFeePerGas,
