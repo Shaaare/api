@@ -9,6 +9,7 @@ type GasValues = {
   maxPriorityFee: number,
   maxFee: number,
 }
+
 interface GasStationResponse {
   safeLow: GasValues,
   standard: GasValues,
@@ -25,6 +26,7 @@ export class GasStation {
 			maxPriorityFeePerGas: undefined,
 		}
     
+		/** Gas station request */
 		try {
 			const gasstationResponse = await fetch(BLOCKCHAIN_GAS_STATION_URL)
 			const data = await gasstationResponse.json() as GasStationResponse
