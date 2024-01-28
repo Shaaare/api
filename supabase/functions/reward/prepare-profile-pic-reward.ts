@@ -14,6 +14,12 @@ const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 		isRewardable = false
 	}
 
+	/** Check profile picture */
+	if (!currentUser.profile_pic || currentUser.profile_pic === '') {
+		console.error(`User ${currentUser.id} haven't profile picture.`)
+		isRewardable = false
+	}
+
 	/** Check profile picture score */
 	if (currentUser.profile_pic_score === null || currentUser.profile_pic_score === undefined) {
 		console.error(`User ${currentUser.id} profile picture score not valid.`)

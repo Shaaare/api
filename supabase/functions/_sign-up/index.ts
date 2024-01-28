@@ -1,6 +1,9 @@
 import { supabaseAnon } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
+
+console.log('Start `_sign-up` EF')
+
 export interface ISignUpRequest {
   email: string;
   password: string;
