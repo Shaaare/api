@@ -71,7 +71,7 @@ fi
 echo ""
 echo ">> Views :"
 echo "--------------"
-find "$SCRIPT_DIR/views" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/views" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -84,7 +84,7 @@ echo ""
 echo ">> RLS :"
 echo "--------------"
 
-find "$SCRIPT_DIR/rls" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/rls" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -96,7 +96,7 @@ echo ""
 echo ""
 echo ">> Functions :"
 echo "--------------"
-find "$SCRIPT_DIR/functions" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -108,7 +108,7 @@ echo ""
 echo ""
 echo ">> Triggers :"
 echo "--------------"
-find "$SCRIPT_DIR/triggers" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/triggers" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
