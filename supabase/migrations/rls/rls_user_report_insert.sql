@@ -3,4 +3,4 @@ CREATE POLICY "INSERT"
 ON "public"."user_report"
 AS PERMISSIVE FOR INSERT
 TO authenticated
-WITH CHECK (true)
+WITH CHECK (check_ob_step_all_done())
