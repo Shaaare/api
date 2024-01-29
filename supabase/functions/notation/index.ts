@@ -43,22 +43,28 @@ Deno.serve(async (req) => {
 
 	/** Post processing */
 	if (table === 'post') {
-		const NEW = record as PostRecord
+		const OLD = old_record as PostRecord
 		processPostNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				console.log(`Post ${NEW.id} notation process finished.`)
+				console.info(`Post ${OLD.id} notation process finished.`)
 			})
-			.catch(console.error)
+			.catch((e) => {
+				console.error(`Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
+				console.error(e)
+			})
 	}
 
 	/** User processing */
 	if (table === 'user') {
-		const NEW = record as UserRecord
+		const OLD = old_record as UserRecord
 		processProfilePicNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				console.log(`User ${NEW.id} profile picture notation process finished.`)
+				console.info(`User ${OLD.id} profile picture notation process finished.`)
 			})
-			.catch(console.error)
+			.catch((e) => {
+				console.error(`User ${OLD.id} profile picture notation process failed.`)
+				console.error(e)
+			})
 	}
 
 	return new Response(

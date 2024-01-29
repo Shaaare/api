@@ -5,7 +5,7 @@ const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
 export interface INotationRequest {
 	url: string
-	profilePictureUrl?: string
+	profile_pic?: string | null
 }
 
 type RealPhoto = {
@@ -44,7 +44,7 @@ interface INotationResponse 						{
 	overallScore: number
 }
 
-export const processOpenAINotation = async ({ url, profilePictureUrl }: INotationRequest): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ url, profile_pic }: INotationRequest): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 
 	try {
@@ -177,11 +177,11 @@ export const processOpenAINotation = async ({ url, profilePictureUrl }: INotatio
 		}
 
 		const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
-		if (profilePictureUrl) {
+		if (profile_pic) {
 			content.push({
 				type: 'image_url',
 				image_url: {
-					url: profilePictureUrl,
+					url: profile_pic,
 				},
 			})	
 		}

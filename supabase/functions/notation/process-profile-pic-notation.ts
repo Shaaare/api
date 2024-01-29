@@ -39,7 +39,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const profile_pic = NEW.profile_pic
 		if (!profile_pic || profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
     
-		console.info({ id, profile_pic })
+		console.info({ user: id, profile_pic })
   
 		/** Notation */
 		const data = await processOpenAINotation({ url: profile_pic })

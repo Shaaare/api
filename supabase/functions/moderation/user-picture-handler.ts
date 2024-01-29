@@ -32,9 +32,5 @@ export const userPictureHandler = async (
 
 	/** Valid Moderation */
 	console.info(`Picture of user ${userRecord.id} has passed the moderation stage.`)
-	/** trigger Score EF */
-	supabaseService.functions.invoke('score', {
-		body: { table: 'user', url: userRecord.profile_pic, id: userRecord.id },
-	})
 	return true
 }

@@ -41,23 +41,22 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 	if (verifyPostCondition(NEW, OLD)) {
 		/** Prepare post notation */
 		const selectResponse = await supabaseService
-			.from('post')
-			.select('id, media_url, user (profile_pic)')
-			.eq('id', OLD.id)
-			.eq('user.id', 'user_id')
+			.from('user')
+			.select('profile_pic')
+			.eq('id', OLD.user_id)
 			.single()
 		if (!selectResponse || !selectResponse.data) throw new Error(`Post ${OLD.id} not found.`)
+		const { profile_pic } = selectResponse.data
+
+		const { id, media_url } = NEW
+		if (!media_url || media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
+
+		console.info({ post: id, media_url, profile_pic })
 
 		/** Notation */
-		const { id, media_url, user } = selectResponse.data
-		if (!media_url || media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
-		let profile_pic: string | undefined
-		if (user) profile_pic = user.profile_pic ? user.profile_pic : undefined
-		console.info({ id, media_url, profile_pic })
-
-		const data = await processOpenAINotation({ url: media_url, profilePictureUrl: profile_pic })
-		if (!data) throw new Error('No data from OpenAI')
-		if (!data.overallScore) throw new Error('No score from OpenAI')
+		const data = await processOpenAINotation({ url: media_url, profile_pic })
+		if (!data) throw new Error(`No data from OpenAI for post ${OLD.id}.`)
+		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${OLD.id}.`)
 
 		/** Score malus */
 		let score = data.overallScore
@@ -84,6 +83,7 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 			if (!updatedPost.data[0]) throw new Error(`Post ${OLD.id} score not updated.`)
 			console.info(`Post ${OLD.id} score updated with ${score}.`)
 		}
+
 		/** If not valid score */
 		else {
 			console.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
@@ -111,18 +111,15 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 				.eq('id', id)
 				.eq('media_url', media_url)
 				.select()
-				.single()
 			if (!updatedPost) throw new Error(`Reset media_url and score of post ${id} failed.`)
 			if (updatedPost.error) {
 				console.error(updatedPost.error)
 				throw new Error(`Upadate of post ${id} failed.`)
 			}
-			if (!updatedPost.data) throw new Error(`Cannot reset media_url and score. Post not found with id ${id} and media url ${url}.`)
+			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
 			
-			console.info(`Reset media_url of post ${id}.`)
+			console.info(`'media_url' of post ${id} has been reset.`)
 		}
-
-
 
 	} else throw new Error(`Post ${OLD.id} notation canceled.`)
 }

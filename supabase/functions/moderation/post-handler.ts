@@ -24,7 +24,6 @@ export const postHandler = async (
 		/** Success log */
 		console.info(`Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}`)
 		return false
-		
 	}
 
 	/** Valid Moderation */
@@ -40,9 +39,5 @@ export const postHandler = async (
 	if(updatedPost.error) console.error('Upadate of post %s failed with %o', currentPost.id, updatedPost)
 	/** Success log */
 	console.info(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
-	/** trigger Score EF */
-	supabaseService.functions.invoke('score', {
-		body: { table: 'post', url: currentPost.media_url, id: currentPost.id },
-	})
 	return true
 }
