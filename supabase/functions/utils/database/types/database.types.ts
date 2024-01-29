@@ -132,7 +132,7 @@ export interface Database {
           has_user_approval: boolean
           id: number
           media_url: string | null
-          moderation: Database["public"]["Enums"]["post_moderation"] | null
+          moderation: Database["public"]["Enums"]["media_moderation"] | null
           openai_response: Json | null
           rekognition_response: Json | null
           score: number | null
@@ -146,7 +146,7 @@ export interface Database {
           has_user_approval?: boolean
           id?: never
           media_url?: string | null
-          moderation?: Database["public"]["Enums"]["post_moderation"] | null
+          moderation?: Database["public"]["Enums"]["media_moderation"] | null
           openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
@@ -160,7 +160,7 @@ export interface Database {
           has_user_approval?: boolean
           id?: never
           media_url?: string | null
-          moderation?: Database["public"]["Enums"]["post_moderation"] | null
+          moderation?: Database["public"]["Enums"]["media_moderation"] | null
           openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
@@ -350,6 +350,9 @@ export interface Database {
           ob_step: Database["public"]["Enums"]["user_ob_step"]
           presentation: string | null
           profile_pic: string | null
+          profile_pic_moderation:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
           profile_pic_score: number | null
           settings: Json
           updated_at: string
@@ -373,6 +376,9 @@ export interface Database {
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
           profile_pic?: string | null
+          profile_pic_moderation?:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
           profile_pic_score?: number | null
           settings?: Json
           updated_at?: string
@@ -396,6 +402,9 @@ export interface Database {
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
           profile_pic?: string | null
+          profile_pic_moderation?:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
           profile_pic_score?: number | null
           settings?: Json
           updated_at?: string
@@ -436,6 +445,75 @@ export interface Database {
           {
             foreignKeyName: "upt_fk"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      user_report: {
+        Row: {
+          created_at: string
+          id: number
+          reason: string
+          reported_post_id: number | null
+          reported_user_id: number | null
+          status: Database["public"]["Enums"]["user_report_status"]
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          reason: string
+          reported_post_id?: number | null
+          reported_user_id?: number | null
+          status?: Database["public"]["Enums"]["user_report_status"]
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          reason?: string
+          reported_post_id?: number | null
+          reported_user_id?: number | null
+          status?: Database["public"]["Enums"]["user_report_status"]
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_post_id_fk"
+            columns: ["reported_post_id"]
+            isOneToOne: false
+            referencedRelation: "post"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_user_id_fk"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_user_id_fk"
+            columns: ["reported_user_id"]
             isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
@@ -525,8 +603,8 @@ export interface Database {
         | "redacted"
         | "duplicate"
         | "bad_user_input"
+      media_moderation: "approved" | "rejected" | "duplicate"
       pin_level: "app" | "transaction"
-      post_moderation: "approved" | "rejected" | "duplicate"
       post_status: "unpublished" | "published"
       tx_network: "polygon" | "ethereum"
       tx_status: "pending" | "success" | "failed"
@@ -544,6 +622,7 @@ export interface Database {
         | "share"
         | "kyc"
         | "all_done"
+      user_report_status: "open" | "in_progress" | "resolved"
     }
     CompositeTypes: {
       [_ in never]: never
