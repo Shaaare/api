@@ -2,9 +2,14 @@
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
-# Ask for DB_URL
-echo "Database URL :"
-read DB_URL
+# Get DB_URL from calling script arguments
+DB_URL=$1
+
+if [ -z $DB_URL ]; then
+	# Ask for DB_URL
+	echo "Database URL :"
+	read DB_URL
+fi
 
 URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
 URL_PART2=$(echo "$DB_URL" | awk -F'://' '{print $2}')
@@ -71,7 +76,7 @@ fi
 echo ""
 echo ">> Views :"
 echo "--------------"
-find "$SCRIPT_DIR/views" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/views" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -84,7 +89,7 @@ echo ""
 echo ">> RLS :"
 echo "--------------"
 
-find "$SCRIPT_DIR/rls" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/rls" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -96,7 +101,7 @@ echo ""
 echo ""
 echo ">> Functions :"
 echo "--------------"
-find "$SCRIPT_DIR/functions" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
@@ -108,7 +113,7 @@ echo ""
 echo ""
 echo ">> Triggers :"
 echo "--------------"
-find "$SCRIPT_DIR/triggers" -name '*.sql' | while read FILE
+find "$SCRIPT_DIR/triggers" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
