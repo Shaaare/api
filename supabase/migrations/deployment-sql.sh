@@ -2,9 +2,14 @@
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
-# Ask for DB_URL
-echo "Database URL :"
-read DB_URL
+# Get DB_URL from calling script arguments
+DB_URL=$1
+
+if [ -z $DB_URL ]; then
+	# Ask for DB_URL
+	echo "Database URL :"
+	read DB_URL
+fi
 
 URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
 URL_PART2=$(echo "$DB_URL" | awk -F'://' '{print $2}')

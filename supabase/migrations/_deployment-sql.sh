@@ -18,6 +18,10 @@ fi
 echo "Database URL :"
 read DB_URL
 
+# Execute prod script
+"$SCRIPT_DIR/deployment-sql.sh" "$DB_URL"
+
+# Extract info from DB_URL
 URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
 URL_PART2=$(echo "$DB_URL" | awk -F'://' '{print $2}')
 
@@ -57,21 +61,6 @@ if [ -z "$PASSWORD" ]; then
 	read -s PASSWORD
 fi
 
-# Show values
-echo ">> Values"
-echo "--------------"
-echo "Host:      $HOST"
-echo "Database:  $DB"
-echo "Port:      $PORT"
-echo "Protocole: $PROTOCOL"
-echo "User:      $USER"
-if [ -z "$PASSWORD" ]; then
-		echo "Password:  is empty ❗"
-else
-		echo "Password:  ********"
-fi
-echo ""
-
 # Check for missing components and display an error message
 if [ -z "$USER" ] || [ -z "$HOST" ] || [ -z "$PORT" ] || [ -z "$DB" ] || [ -z "$PASSWORD" ]; then
 		echo "Error: URL must be 'protocol://username:password@host:port/dbname'"
@@ -79,60 +68,11 @@ if [ -z "$USER" ] || [ -z "$HOST" ] || [ -z "$PORT" ] || [ -z "$DB" ] || [ -z "$
 		exit 1
 fi
 
-# Execute SQL files
-echo ""
-echo ">> Views :"
-echo "--------------"
-find "$SCRIPT_DIR/views" -name '*.sql' -not -name '_*' | while read FILE
-do
-	echo ""
-	BASENAME=$(basename "$FILE" .sql)
-	echo "🖥️ $BASENAME" | sed 's/_/ /g'
-	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
-done
-
-echo ""
-echo ""
-echo ">> RLS :"
-echo "--------------"
-
-find "$SCRIPT_DIR/rls" -name '*.sql' -not -name '_*' | while read FILE
-do
-	echo ""
-	BASENAME=$(basename "$FILE" .sql)
-	echo "🛡️ $BASENAME" | sed 's/_/ /g'
-	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
-done
-
-echo ""
-echo ""
-echo ">> Functions :"
-echo "--------------"
-find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
-do
-	echo ""
-	BASENAME=$(basename "$FILE" .sql)
-	echo "📜 $BASENAME" | sed 's/_/ /g'
-	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
-done
-
-echo ""
-echo ""
-echo ">> Triggers :"
-echo "--------------"
-find "$SCRIPT_DIR/triggers" -name '*.sql' -not -name '_*' | while read FILE
-do
-	echo ""
-	BASENAME=$(basename "$FILE" .sql)
-	echo "🔁 $BASENAME" | sed 's/_/ /g'
-	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
-done
-
 # Apply SQL files dev only
 echo ""
 echo ""
 echo ">> Dev only :"
 echo "--------------"
-echo "⚠️ check ob step update"
+echo "⚠️ check ob step update for dev"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_check_ob_step_update.sql"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_check_ob_step_trigger.sql"
