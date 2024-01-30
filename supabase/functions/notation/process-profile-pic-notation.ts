@@ -14,7 +14,7 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 		isValid = false
 	}
 
-	if (NEW.profile_pic_moderation !== OLD.profile_pic_moderation){
+	if (NEW.profile_pic_moderation === OLD.profile_pic_moderation){
 		console.error(`Post ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}

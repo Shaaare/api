@@ -14,7 +14,7 @@ const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord): boolean => {
 		isValid = false
 	}
 
-	if (NEW.moderation !== OLD.moderation){
+	if (NEW.moderation === OLD.moderation){
 		console.error(`Post ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
@@ -37,16 +37,15 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 
 	const NEW = record as PostRecord
 	const OLD = old_record as PostRecord
-
 	if (verifyPostCondition(NEW, OLD)) {
 		/** Prepare post notation */
-		const selectResponse = await supabaseService
+		const userResponse = await supabaseService
 			.from('user')
 			.select('profile_pic')
 			.eq('id', OLD.user_id)
 			.single()
-		if (!selectResponse || !selectResponse.data) throw new Error(`Post ${OLD.id} not found.`)
-		const { profile_pic } = selectResponse.data
+		if (!userResponse || !userResponse.data) throw new Error(`Post ${OLD.id} not found.`)
+		const { profile_pic } = userResponse.data
 
 		const { id, media_url } = NEW
 		if (!media_url || media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
@@ -55,8 +54,8 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 
 		/** Notation */
 		const data = await processOpenAINotation({ url: media_url, profile_pic })
-		if (!data) throw new Error(`No data from OpenAI for post ${OLD.id}.`)
-		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${OLD.id}.`)
+		if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
+		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
 
 		/** Score malus */
 		let score = data.overallScore
