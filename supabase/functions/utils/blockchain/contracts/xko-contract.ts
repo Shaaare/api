@@ -57,6 +57,7 @@ export class XKOContract {
 			maxFeePerGas = estimatedGas
 			maxPriorityFeePerGas = estimatedGas
 		}
+		console.info({ from: from.address, to, amount, maxFeePerGas, maxPriorityFeePerGas })
 
 		/** Transfer */
 		return this.contract.connect(from).transfer(to, amount, {
