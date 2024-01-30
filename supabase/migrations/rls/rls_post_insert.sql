@@ -15,5 +15,5 @@ WITH CHECK (
     )
     AND "public"."post".created_at >= CURRENT_DATE
     AND "public"."post".created_at < (CURRENT_DATE + INTERVAL '1 day')
-  ))
+  ) AND check_ob_step_all_done())
 )
