@@ -75,6 +75,7 @@ Deno.serve(async (req) => {
 
 		/** Prepare reward_post */
 		if (table === 'post') {
+			const OLD = old_record as PostRecord
 			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
 			
 			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
@@ -89,6 +90,20 @@ Deno.serve(async (req) => {
 				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
 			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
 			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
+
+			/** Check IF already rewarded */
+			const transactionResponse = await supabaseService
+				.from('transaction')
+				.select('id, hash')
+				.eq('post_id', OLD.id)
+				.eq('type', 'reward_post')
+				.in('status', ['success', 'pending'])
+			if(transactionResponse.data?.length && transactionResponse.data?.length > 0) {
+				transactionResponse.data.forEach(transaction => {
+					console.info(`Post ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
+				})
+				return ErrorResponse(ErrorCodes.blockchain_unauthorized, `Post ${OLD.id}: reward already sent.`)
+			}
 		}
 
 		/** Prepare reward_profile_pic */
