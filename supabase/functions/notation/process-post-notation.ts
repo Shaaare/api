@@ -37,18 +37,39 @@ export const processPostNotation = async ({ table, record, old_record }: INatati
 
 	const NEW = record as PostRecord
 	const OLD = old_record as PostRecord
+	const { id, user_id } = OLD
+
 	if (verifyPostCondition(NEW, OLD)) {
 		/** Prepare post notation */
+		// profile_pic
+		let profile_pic: string | undefined
 		const userResponse = await supabaseService
 			.from('user')
 			.select('profile_pic')
-			.eq('id', OLD.user_id)
+			.eq('id', user_id)
 			.single()
-		if (!userResponse || !userResponse.data) throw new Error(`Post ${OLD.id} not found.`)
-		const { profile_pic } = userResponse.data
+		if (!userResponse || !userResponse.data) throw new Error(`User ${user_id} not found.`)
+		if(userResponse.data.profile_pic) {
+			const storage_profile_pic = await supabaseService
+				.storage
+				.from('global')
+				.getPublicUrl(userResponse.data.profile_pic)
+			if (storage_profile_pic?.data?.publicUrl) {
+				profile_pic = storage_profile_pic.data.publicUrl
+			}
+		}
 
-		const { id, media_url } = NEW
-		if (!media_url || media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
+		// media_url
+		let media_url: string | undefined
+		if (!NEW.media_url || NEW.media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
+		const storage_media = await supabaseService
+			.storage
+			.from('global')
+			.getPublicUrl(NEW.media_url)
+		if (storage_media?.data?.publicUrl) {
+			media_url = storage_media.data.publicUrl
+		}
+		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 
 		console.info({ post: id, media_url, profile_pic })
 
