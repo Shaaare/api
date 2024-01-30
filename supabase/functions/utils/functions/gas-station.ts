@@ -36,8 +36,8 @@ export class GasStation {
 
 			if (fast && fast.maxFee && fast.maxPriorityFee) {
 				/** Application of a multiplier coefficient */
-				const maxFee = fast.maxFee * BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR
-				const maxPriorityFee = fast.maxPriorityFee * BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR
+				const maxFee = Math.floor(fast.maxFee * BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR)
+				const maxPriorityFee = Math.floor(fast.maxPriorityFee * BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR)
 
 				/** Convert values from Gwei to Wei */
 				gasOptions.maxFeePerGas = parseUnits(maxFee.toString(), 'gwei')
