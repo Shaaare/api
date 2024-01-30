@@ -92,46 +92,56 @@ Deno.serve(async (req) => {
 			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
 
 			/** Check IF already rewarded */
-			const transactionResponse = await supabaseService
+			const transactions = await supabaseService
 				.from('transaction')
 				.select('id, hash')
 				.eq('post_id', OLD.id)
 				.eq('type', 'reward_post')
 				.in('status', ['success', 'pending'])
-			if(transactionResponse.data?.length && transactionResponse.data?.length > 0) {
-				transactionResponse.data.forEach(transaction => {
+			if(transactions.data && transactions.data.length > 0) {
+				transactions.data.forEach(transaction => {
 					console.info(`Post ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
-				})
+				})				
 				return ErrorResponse(ErrorCodes.blockchain_unauthorized, `Post ${OLD.id}: reward already sent.`)
 			}
 		}
 
 		/** Prepare reward_profile_pic */
 		else if (table === 'user') {
+			const OLD = old_record as UserRecord
 			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
 			
 			/** Check IF profile pic already rewarded  */
-			const transaction = await supabaseService
+			const transactions = await supabaseService
 				.from('transaction')
-				.select('hash')
+				.select('id, hash')
 				.eq('user_id', rewardValues.user_id)
 				.eq('type', 'reward_profile_pic')
-				.single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)			
+			if (transactions.data && transactions.data.length > 0) {
+				transactions.data.forEach(transaction => {
+					console.info(`Post ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
+				})				
+				return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)
+			}
 		}
 
 		/** Prepare reward_kyc */
 		else if (table === 'kyc') {
+			const OLD = old_record as KycRecord
 			rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 
 			/** Check IF kyc alredy rewarded */
-			const transaction = await supabaseService
+			const transactions = await supabaseService
 				.from('transaction')
-				.select('hash')
+				.select('id, hash')
 				.eq('user_id', rewardValues.user_id)
 				.eq('type', 'reward_kyc')
-				.single()
-			if (transaction && transaction.data?.hash) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)			
+			if (transactions.data && transactions.data.length > 0) {
+				transactions.data.forEach(transaction => {
+					console.info(`User ${OLD.user_id} on Kyc ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
+				})				
+				return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)
+			}
 		}
 	
 		/** Prepare invalid */
