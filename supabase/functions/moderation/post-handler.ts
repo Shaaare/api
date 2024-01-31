@@ -15,11 +15,13 @@ export const postHandler = async (
 		if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 		if(deletedMedia.error) console.error('Media deletion of post %s failed with %o', currentPost.id, deletedMedia.error)
 		/** Update the post */
-		const updatedPost = await supabaseService.from('post').update({
-			moderation: 'rejected',
-			media_url: null,
-			score: null,
-		}).eq('id', currentPost.id)
+		const updatedPost = await supabaseService
+			.from('post')
+			.update({
+				moderation: 'rejected',
+				media_url: null,
+				score: null,
+			}).eq('id', currentPost.id)
 		if(updatedPost.error) console.error('Update of post %s failed with %o', currentPost.id, updatedPost.error)
 		/** Success log */
 		console.info(`Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}`)
