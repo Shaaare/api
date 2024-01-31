@@ -67,7 +67,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 
 						I will give you a template of the output at the bottom of this request.
 
-						I will give you too the explanations of all properties of the JSON output.
+						I will also give you the explanations of all properties of the JSON output.
 
 						I always describe the properties like this: the key, "isPresent" for example, the type of the value, "Boolean" for example and what the value SHOULD be, "If the main character is present on the picture, you can...".
 
@@ -129,7 +129,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 
 						- "overallScore": Number: A final score between 0 and 100 representing the overall assessment of the image based on the weighted sum of parameters: exceptionality, positive emotional impact (up overallScore), negative emotional impact (down overallScore) and quality.
 
-						Here is the template of the output but if tou have undefenied values, you can delete the properties:
+						Here is the template of the output but if you have undefined values, you can delete the properties:
 
 						--- Start template ---
 						{
@@ -167,7 +167,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 						}
 						--- End template ---
 						
-						Respect trictly the template.
+						Respect strictly the template.
 						In json result if there is comments, remove them.
 
 						--- END OF THE REQUEST ---
@@ -200,7 +200,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 				{
 					role: 'system',
 					content:
-					'You are an ai with gpt-4-vision-preview model. Always return Json answer interpretable by an api.',
+					'You are an ai with gpt-4-vision-preview model. Always returns a Json response that can be interpreted by an api.',
 				},
 				request,
 			],
