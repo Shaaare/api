@@ -46,18 +46,7 @@ export const userPictureHandler = async (
 		console.error('Upadate of user %s failed with %o', userRecord.id, updatedUser)
 		throw new Error(`Profile pic moderation failed for user ${userRecord.id}`)
 	}
-	console.log(`Profile picture moderation for user ${userRecord.id} has been approved.`)
-
-	/** Start Score EF */
-	supabaseService
-		.functions
-		.invoke('score', {
-			body: {
-				table: 'user',
-				url: userRecord.profile_pic,
-				id: userRecord.id
-			},
-		})
+	console.info(`Picture of user ${userRecord.id} has passed the moderation stage.`)
 
 	return true
 }
