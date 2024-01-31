@@ -7,7 +7,7 @@ import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
 console.log('Start `moderation` EF')
 
-export interface INatationRequest {
+export interface INotationRequest {
 	type: 'UPDATE'
 	table: 'post' | 'user'
 	record: PostRecord | UserRecord
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 	
-	const { type, table, record, old_record, schema } = await req.json() as INatationRequest
+	const { type, table, record, old_record, schema } = await req.json() as INotationRequest
 	
 	/** Check type */
 	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)

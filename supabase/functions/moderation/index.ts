@@ -32,10 +32,11 @@ Deno.serve(async (req) => {
 
 			// Verify if the post has an updated media
 			if (currentPost.media_url === null) throw new Error('No media to check')
-			if (oldPost.media_url === currentPost.media_url) throw new Error('No media to check')
+			if (oldPost.media_url === currentPost.media_url) throw new Error(`'media_url' has not changed.`)
 
 			const path = retrieveMediaPath(currentPost.media_url, payload.table)
-			console.log({path})
+			console.info({ table: payload.table, type: payload.type, media_url: currentPost.media_url, path })
+
 			const { isValid, labels } = await checkModeration(path)
 			await postHandler(currentPost, { isValid, labels }, path)
 		}
@@ -46,9 +47,10 @@ Deno.serve(async (req) => {
 
 			// Verify if the user has an updated picture
 			if (currentUser.profile_pic === null) throw new Error('No profile picture to check')
-			if (oldUser.profile_pic === currentUser.profile_pic) throw new Error('No profile picture to check')
+			if (oldUser.profile_pic === currentUser.profile_pic) throw new Error(`'profile_pic' has not changed.`)
 			
 			const path = retrieveMediaPath(currentUser.profile_pic, payload.table)
+			console.info({ table: payload.table, type: payload.type, media_url: currentUser.profile_pic, path })
 			
 			const { isValid, labels } = await checkModeration(path)
 			await userPictureHandler(currentUser, { isValid, labels }, path)

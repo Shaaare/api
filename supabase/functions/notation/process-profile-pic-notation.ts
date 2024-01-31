@@ -1,7 +1,7 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { INatationRequest } from './index.ts'
+import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
@@ -27,17 +27,25 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	return isValid
 }
 
-export const processProfilePicNotation = async ({ table, record, old_record }: INatationRequest) => {
+export const processProfilePicNotation = async ({ table, record, old_record }: INotationRequest) => {
 	if (table !== 'user') throw new Error('Invalid table')
 
 	const NEW = record as UserRecord
 	const OLD = old_record as UserRecord
+	const { id } = OLD
 
 	if (verifyProfilePicCondition(NEW, OLD)) {
 		/** Prepare profile picture notation */
-		const id = OLD.id
-		const profile_pic = NEW.profile_pic
-		if (!profile_pic || profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
+		let profile_pic: string | undefined
+		if (!NEW.profile_pic || NEW.profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
+		const storage_profile_pic = await supabaseService
+			.storage
+			.from('global')
+			.getPublicUrl(NEW.profile_pic)
+		if(storage_profile_pic?.data?.publicUrl) {
+			profile_pic = storage_profile_pic.data.publicUrl
+		}
+		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
 		console.info({ user: id, profile_pic })
   
@@ -61,16 +69,16 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.update({ 
 					profile_pic_score: score,
 				})
-				.eq('id', NEW.id)
+				.eq('id', id)
 				.select()
 			if (updateUser.error) {
 				console.error(updateUser.error)
-				throw new Error(`User ${OLD.id} profile pic score not updated.`)
+				throw new Error(`User ${id} profile pic score not updated.`)
 			}
-			if (!updateUser.data[0]) throw new Error(`Post ${OLD.id} profile pic score not updated.`)
-			console.info(`Post ${OLD.id} profile pic score updated with ${score}.`)
+			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
+			console.info(`Post ${id} profile pic score updated with ${score}.`)
 		}else{
-			console.info(`User ${OLD.id} profile pic score not updated.`)
+			console.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
 			const path = retrieveMediaPath(profile_pic, table)
@@ -92,15 +100,15 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.eq('id', id)
 				.eq('profile_pic', profile_pic)
 				.select()
-			if (!updateUser) throw new Error(`User ${OLD.id} profile pic score not updated.`)
+			if (!updateUser) throw new Error(`User ${id} profile pic score not updated.`)
 			if (updateUser.error) {
 				console.error(updateUser.error)
-				throw new Error(`User ${OLD.id} profile pic score not updated.`)
+				throw new Error(`User ${id} profile pic score not updated.`)
 			}
-			if (!updateUser.data[0]) throw new Error(`User ${OLD.id} profile pic score not updated.`)
+			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
       
-			console.info(`Reset profile pic of user ${OLD.id}`)
+			console.info(`Reset profile pic of user ${id}`)
 		}
 
-	} else throw new Error(`User ${OLD.id} Profile picture notation canceled.`)
+	} else throw new Error(`User ${id} Profile picture notation canceled.`)
 }

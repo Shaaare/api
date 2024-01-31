@@ -7,7 +7,7 @@ export const userPictureHandler = async (
 	moderationResponse: ModerationResponse,
 	path: string,
 ): Promise<boolean> => {
-	console.info(`User ${userRecord.id} picture gets: %o`, moderationResponse.labels)
+	console.info(`User ${userRecord.id} profile_pic moderation labels: %o`, moderationResponse.labels)
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
@@ -20,7 +20,11 @@ export const userPictureHandler = async (
 		/** Update the user profile pic url */
 		const updatedUser = await supabaseService
 			.from('user')
-			.update({ profile_pic: null, profile_pic_score: null })
+			.update({
+				profile_pic: null,
+				profile_pic_score: null,
+				profile_pic_moderation: 'rejected',
+			})
 			.eq('id', userRecord.id)
 			.select()
 		if (updatedUser.error)
@@ -30,7 +34,19 @@ export const userPictureHandler = async (
 		return false
 	}
 
-	/** Valid Moderation */
+	/** Update value user */
+	const updatedUser = await supabaseService
+		.from('user')
+		.update({
+			profile_pic_moderation: 'approved',
+		})
+		.eq('id', userRecord.id)
+		.select()
+	if (updatedUser.error) {
+		console.error('Upadate of user %s failed with %o', userRecord.id, updatedUser)
+		throw new Error(`Profile pic moderation failed for user ${userRecord.id}`)
+	}
 	console.info(`Picture of user ${userRecord.id} has passed the moderation stage.`)
+
 	return true
 }
