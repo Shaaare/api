@@ -3,7 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
-export interface INotationRequest {
+interface IOpenAINotationRequest {
 	url: string
 	profile_pic?: string | null
 }
@@ -44,7 +44,7 @@ interface INotationResponse 						{
 	overallScore: number
 }
 
-export const processOpenAINotation = async ({ url, profile_pic }: INotationRequest): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotationRequest): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 
 	try {

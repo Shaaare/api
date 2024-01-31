@@ -1,7 +1,7 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { INatationRequest } from './index.ts'
+import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
@@ -27,7 +27,7 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	return isValid
 }
 
-export const processProfilePicNotation = async ({ table, record, old_record }: INatationRequest) => {
+export const processProfilePicNotation = async ({ table, record, old_record }: INotationRequest) => {
 	if (table !== 'user') throw new Error('Invalid table')
 
 	const NEW = record as UserRecord
