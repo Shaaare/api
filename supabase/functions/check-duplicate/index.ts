@@ -37,7 +37,6 @@ Deno.serve(async (req) => {
 			if (oldPost.media_url === currentPost.media_url) throw new Error('No media to check')
 
 			const path = retrieveMediaPath(currentPost.media_url, payload.table)
-
 			// Check if duplicate
 			const isDuplicate = await handlePostDuplicate({ currentPost, path })
 			if(isDuplicate) return ErrorResponse(ErrorCodes.duplicated, 'Media seem to be a duplicate', 401)
