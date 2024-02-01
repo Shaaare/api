@@ -1,4 +1,5 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
@@ -49,8 +50,14 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
     
 		console.info({ user: id, profile_pic })
   
+		const profile_pic_path = profile_pic ? retrieveMediaPath(profile_pic, table) : undefined
+
+		const profile_pic_public_url = profile_pic_path ? await getSignedUrl(profile_pic_path, 180) : undefined
+
+		if (!profile_pic_public_url) throw new Error(`Profile picture ${profile_pic} not found.`)
+
 		/** Notation */
-		const data = await processOpenAINotation({ url: profile_pic })
+		const data = await processOpenAINotation({ url: profile_pic_public_url, detail: 'low' })
 		if (!data) throw new Error('No data from OpenAI')
 		if (!data.overallScore) throw new Error('No score from OpenAI')
 

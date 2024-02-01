@@ -3,6 +3,7 @@ import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -73,8 +74,16 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 
 		console.info({ post: id, media_url, profile_pic })
 
+		const media_path = retrieveMediaPath(media_url, table)
+		const profile_pic_path = profile_pic ? retrieveMediaPath(profile_pic, table) : undefined
+
+		const media_public_url = await getSignedUrl(media_path, 180)
+		const profile_pic_public_url = profile_pic_path ? await getSignedUrl(profile_pic_path, 180) : undefined
+
+		if (!media_public_url) throw new Error(`Post media ${media_path} not found.`)
+
 		/** Notation */
-		const data = await processOpenAINotation({ url: media_url, profile_pic })
+		const data = await processOpenAINotation({ url: media_public_url, profile_pic: profile_pic_public_url, detail: 'low' })
 		if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
 		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
 

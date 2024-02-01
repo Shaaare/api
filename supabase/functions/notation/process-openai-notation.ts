@@ -3,9 +3,12 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
+type Detail = 'low' | 'high' | 'auto'
+
 interface IOpenAINotationRequest {
 	url: string
 	profile_pic?: string | null
+	detail: Detail
 }
 
 type RealPhoto = {
@@ -44,7 +47,7 @@ interface INotationResponse 						{
 	overallScore: number
 }
 
-export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotationRequest): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ url, profile_pic, detail }: IOpenAINotationRequest): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 
 	try {
@@ -182,6 +185,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 				type: 'image_url',
 				image_url: {
 					url: profile_pic,
+					detail,
 				},
 			})	
 		}
@@ -189,6 +193,7 @@ export const processOpenAINotation = async ({ url, profile_pic }: IOpenAINotatio
 			type: 'image_url',
 			image_url: {
 				url,
+				detail,
 			},
 		})
 
