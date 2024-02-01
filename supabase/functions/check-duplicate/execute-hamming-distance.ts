@@ -36,10 +36,7 @@ export const executeHammingDistance = async ({
 		const { data } = await supabaseService.rpc('exec_hamming_distance_post', { new_hash: mediaHash })
 		if (data && data?.length > 0) {
 			console.info(
-				`Execution of hamming distance for ${path} found these duplicates: \n`,
-				data?.forEach((record: Tables<'post'>) => {
-					console.info(`- Post ${record.id} \n`)
-				}),
+				`Execution of hamming distance for ${path} found these duplicates: `, data.map((record: Tables<'post'>) => record.id),
 			)
 		}
 		records = data
