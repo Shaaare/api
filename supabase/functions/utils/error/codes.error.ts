@@ -14,4 +14,5 @@ export enum ErrorCodes {
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
+	duplicated = 'media/duplicate', /** Media seem to be a duplicate */
 }
