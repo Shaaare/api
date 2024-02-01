@@ -86,6 +86,18 @@ done
 
 echo ""
 echo ""
+echo ">> Functions :"
+echo "--------------"
+find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
+do
+	echo ""
+	BASENAME=$(basename "$FILE" .sql)
+	echo "📜 $BASENAME" | sed 's/_/ /g'
+	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
+done
+
+echo ""
+echo ""
 echo ">> RLS :"
 echo "--------------"
 
@@ -94,18 +106,6 @@ do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
 	echo "🛡️ $BASENAME" | sed 's/_/ /g'
-	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
-done
-
-echo ""
-echo ""
-echo ">> Functions :"
-echo "--------------"
-find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
-do
-	echo ""
-	BASENAME=$(basename "$FILE" .sql)
-	echo "📜 $BASENAME" | sed 's/_/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
