@@ -7,6 +7,7 @@ import { postHandler } from './post-handler.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
 import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts';
 
 console.log('Start `moderation` EF')
 
@@ -18,6 +19,38 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
+const resetModeration = async (table: 'post' | 'user', id: number) => {
+	/** Reset post moderation */
+	if (table === 'post') {
+		const postResponse = await supabaseService
+			.from('post')
+			.update({
+				moderation: null,
+				has_user_approval: false,
+			})
+			.eq('id', id)
+			.select()
+			if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
+			if (postResponse.data?.length === 0) console.error(`Moderation status of post ${id} not reset.`)
+			console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
+	}
+
+	/** Reset user profile_pic_moderation */
+	else if (table === 'user') {
+		const userResponse = await supabaseService
+			.from('user')
+			.update({
+				profile_pic_moderation: null,
+				has_user_approval: false,
+			})
+			.eq('id', id)
+			.select()
+		if (userResponse.error) console.error(`User ${id} moderation reset failed with %o`, userResponse.error)
+		if (userResponse.data?.length === 0) console.error(`Profile picture moderation status of user ${id} not reset.`)
+		console.log(`User ${id} moderation reset with status %s`, userResponse.statusText)
+	}
+}
+
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
@@ -27,33 +60,35 @@ Deno.serve(async (req) => {
 
 		/** Handle Post */
 		if (payload.table === 'post' && payload.type === 'UPDATE') {
-			const currentPost = payload.record as PostRecord
-			const oldPost = payload.old_record as PostRecord
+			const NEW_POST = payload.record as PostRecord
+			const OLD_POST = payload.old_record as PostRecord
 
 			// Verify if the post has an updated media
-			if (currentPost.media_url === null) throw new Error('No media to check')
-			if (oldPost.media_url === currentPost.media_url) throw new Error(`'media_url' has not changed.`)
+			if (NEW_POST.media_url === null) throw new Error('No media to check')
+			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error(`'media_url' has not changed.`)
+			if (OLD_POST.media_url !== null) await resetModeration(payload.table, NEW_POST.id)
 
-			const path = retrieveMediaPath(currentPost.media_url, payload.table)
-			console.info({ table: payload.table, type: payload.type, media_url: currentPost.media_url, path })
+			const path = retrieveMediaPath(NEW_POST.media_url, payload.table)
+			console.info({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
 
 			const { isValid, labels } = await checkModeration(path)
-			await postHandler(currentPost, { isValid, labels }, path)
+			await postHandler(NEW_POST, { isValid, labels }, path)
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
-			const currentUser = payload.record as UserRecord
-			const oldUser = payload.old_record as UserRecord
+			const NEW_USER = payload.record as UserRecord
+			const OLD_USER = payload.old_record as UserRecord
 
 			// Verify if the user has an updated picture
-			if (currentUser.profile_pic === null) throw new Error('No profile picture to check')
-			if (oldUser.profile_pic === currentUser.profile_pic) throw new Error(`'profile_pic' has not changed.`)
+			if (NEW_USER.profile_pic === null) throw new Error('No profile picture to check')
+			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error(`'profile_pic' has not changed.`)
+			if (OLD_USER.profile_pic !== null) await resetModeration(payload.table, NEW_USER.id)
 			
-			const path = retrieveMediaPath(currentUser.profile_pic, payload.table)
-			console.info({ table: payload.table, type: payload.type, media_url: currentUser.profile_pic, path })
+			const path = retrieveMediaPath(NEW_USER.profile_pic, payload.table)
+			console.info({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			
 			const { isValid, labels } = await checkModeration(path)
-			await userPictureHandler(currentUser, { isValid, labels }, path)
+			await userPictureHandler(NEW_USER, { isValid, labels }, path)
 		}
 	} catch (error) {
 		if (error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)

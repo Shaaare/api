@@ -1,3 +1,4 @@
+import { _assignRandomScoreAsync } from '../score/_assign-random-score.ts';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
@@ -12,12 +13,12 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	let isValid = true
 
 	if (NEW.profile_pic_moderation !== 'approved') {
-		console.error(`Post ${OLD.id} not approved by the moderation.`)
+		console.error(`User ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.profile_pic_moderation === OLD.profile_pic_moderation){
-		console.error(`Post ${OLD.id} moderation status not changed.`)
+		console.error(`User ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
@@ -38,27 +39,15 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 	if (verifyProfilePicCondition(NEW, OLD)) {
 		/** Prepare profile picture notation */
-		let profile_pic: string | undefined
-		if(NEW.profile_pic) {
-			const profile_pic_path = profile_pic ? retrieveMediaPath(NEW.profile_pic, table) : undefined
-			profile_pic = profile_pic_path ? await getSignedUrl(profile_pic_path, Resolutions.HD720p, 180) : undefined
-		}
+		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
 		console.info({ user: id, profile_pic })
   
 
 		/** Notation */
-		const data = await processOpenAINotation({ media_url: profile_pic, detail: 'low' })
-		if (!data) throw new Error('No data from OpenAI')
-		if (!data.overallScore) throw new Error('No score from OpenAI')
-
-		/** Score malus */
-		let score = data.overallScore
-		if (data.exceptionality < 0.05) score = score - 5
-		if (!data.isPositiveEmotion) score = score - 5
-		if (!data.isPresent) score = score - 5
-		if (!data.brands.length || data.brands.length === 0) score = score - 5
+		const score = await _assignRandomScoreAsync()
+		console.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
@@ -95,9 +84,9 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.update({
 					profile_pic: null,
 					profile_pic_score: score,
+					profile_pic_moderation: null,
 				})
 				.eq('id', id)
-				.eq('profile_pic', profile_pic)
 				.select()
 			if (!updateUser) throw new Error(`User ${id} profile pic score not updated.`)
 			if (updateUser.error) {
