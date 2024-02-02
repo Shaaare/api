@@ -5,7 +5,7 @@ import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
-console.log('Start `moderation` EF')
+console.log('Start `notation` EF')
 
 export interface INotationRequest {
 	type: 'UPDATE'

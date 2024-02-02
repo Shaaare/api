@@ -29,7 +29,9 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 				has_user_approval: false,
 			})
 			.eq('id', id)
+			.select()
 			if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
+			if (postResponse.data?.length === 0) console.error(`Moderation status of post ${id} not reset.`)
 			console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
 	}
 
@@ -42,7 +44,9 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 				has_user_approval: false,
 			})
 			.eq('id', id)
+			.select()
 		if (userResponse.error) console.error(`User ${id} moderation reset failed with %o`, userResponse.error)
+		if (userResponse.data?.length === 0) console.error(`Profile picture moderation status of user ${id} not reset.`)
 		console.log(`User ${id} moderation reset with status %s`, userResponse.statusText)
 	}
 }

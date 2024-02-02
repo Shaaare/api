@@ -1,3 +1,4 @@
+import { _assignRandomScoreAsync } from '../score/_assign-random-score.ts';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
@@ -50,40 +51,28 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 			.single()
 		if (!userResponse || !userResponse.data) throw new Error(`User ${user_id} not found.`)
 		if(userResponse.data.profile_pic) {
-			const storage_profile_pic = await supabaseService
-				.storage
-				.from('global')
-				.getPublicUrl(userResponse.data.profile_pic)
-			if (storage_profile_pic?.data?.publicUrl) {
-				profile_pic = storage_profile_pic.data.publicUrl
-			}
+			profile_pic = userResponse.data.profile_pic
 		}
 
 		// media_url
-		let media_url: string | undefined
-		if (!NEW.media_url || NEW.media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
-		const storage_media = await supabaseService
-			.storage
-			.from('global')
-			.getPublicUrl(NEW.media_url)
-		if (storage_media?.data?.publicUrl) {
-			media_url = storage_media.data.publicUrl
-		}
+		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 
 		console.info({ post: id, media_url, profile_pic })
 
-		/** Notation */
-		const data = await processOpenAINotation({ url: media_url, profile_pic })
-		if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
-		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
+		// /** Notation */
+		// const data = await processOpenAINotation({ url: media_url, profile_pic })
+		// if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
+		// if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
 
-		/** Score malus */
-		let score = data.overallScore
-		if (data.exceptionality < 0.05) score = score - 5
-		if (!data.isPositiveEmotion) score = score - 5
-		if (!data.isPresent) score = score - 5
-		if (!data.brands.length || data.brands.length === 0) score = score - 5
+		// /** Score malus */
+		// let score = data.overallScore
+		// if (data.exceptionality < 0.05) score = score - 5
+		// if (!data.isPositiveEmotion) score = score - 5
+		// if (!data.isPresent) score = score - 5
+		// if (!data.brands.length || data.brands.length === 0) score = score - 5
+		const score = await _assignRandomScoreAsync()
+		const data = {}
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {

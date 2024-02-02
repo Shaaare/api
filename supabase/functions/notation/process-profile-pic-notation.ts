@@ -1,3 +1,4 @@
+import { _assignRandomScoreAsync } from '../score/_assign-random-score.ts';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
@@ -36,30 +37,23 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 	if (verifyProfilePicCondition(NEW, OLD)) {
 		/** Prepare profile picture notation */
-		let profile_pic: string | undefined
-		if (!NEW.profile_pic || NEW.profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
-		const storage_profile_pic = await supabaseService
-			.storage
-			.from('global')
-			.getPublicUrl(NEW.profile_pic)
-		if(storage_profile_pic?.data?.publicUrl) {
-			profile_pic = storage_profile_pic.data.publicUrl
-		}
+		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
 		console.info({ user: id, profile_pic })
   
 		/** Notation */
-		const data = await processOpenAINotation({ url: profile_pic })
-		if (!data) throw new Error('No data from OpenAI')
-		if (!data.overallScore) throw new Error('No score from OpenAI')
+		// const data = await processOpenAINotation({ url: profile_pic })
+		// if (!data) throw new Error('No data from OpenAI')
+		// if (!data.overallScore) throw new Error('No score from OpenAI')
 
-		/** Score malus */
-		let score = data.overallScore
-		if (data.exceptionality < 0.05) score = score - 5
-		if (!data.isPositiveEmotion) score = score - 5
-		if (!data.isPresent) score = score - 5
-		if (!data.brands.length || data.brands.length === 0) score = score - 5
+		// /** Score malus */
+		// let score = data.overallScore
+		// if (data.exceptionality < 0.05) score = score - 5
+		// if (!data.isPositiveEmotion) score = score - 5
+		// if (!data.isPresent) score = score - 5
+		// if (!data.brands.length || data.brands.length === 0) score = score - 5
+		const score = await _assignRandomScoreAsync()
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
