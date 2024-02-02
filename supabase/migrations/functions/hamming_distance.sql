@@ -1,5 +1,5 @@
-CREATE OR REPLACE FUNCTION hamming_distance(arg1 text, arg2 text) RETURNS int AS $$
+CREATE OR REPLACE FUNCTION hamming_distance(arg1 bytea, arg2 bytea) RETURNS int AS $$
 BEGIN
-  RETURN (SELECT bit_count(arg1::bytea) # bit_count(arg2::bytea));
+  RETURN (SELECT bit_count(arg1) # bit_count(arg2));
 END;
 $$ LANGUAGE plpgsql IMMUTABLE STRICT;

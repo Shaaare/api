@@ -14,7 +14,6 @@ export const handlePostDuplicate = async ({ currentPost, path }: HandlePostDupli
 	if (records !== null) {
 		// Delete Media
 		const updatedPost = await supabaseService.from('post').update({ media_url: null }).eq('id', currentPost.id).select()
-		// console.log({ updatedPostMediaHash })
 		if (updatedPost.error) throw new Error(updatedPost.error.message)
 
 		const deleteMedia = await supabaseService.storage.from('global').remove([path])
@@ -27,7 +26,6 @@ export const handlePostDuplicate = async ({ currentPost, path }: HandlePostDupli
 		.update({ media_hash: mediaHash })
 		.eq('id', currentPost.id)
 		.select()
-	// console.log({ updatedPostMediaHash })
 	if (updatedPostMediaHash.error) throw updatedPostMediaHash.error
 	return false
 }

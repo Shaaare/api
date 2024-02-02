@@ -8,7 +8,7 @@ type ExecuteHammingDistanceRequest = {
 }
 type ExecuteHammingDistanceResult = {
 	mediaHash: string
-	records: Tables<'post'>[] | Tables<'user'>[] | null
+	records: Tables<'post'>[] | Tables<'user'>[] | []
 }
 
 export const executeHammingDistance = async ({
@@ -16,7 +16,6 @@ export const executeHammingDistance = async ({
 	table,
 }: ExecuteHammingDistanceRequest): Promise<ExecuteHammingDistanceResult> => {
 	let mediaHash = ''
-	let records = null
 	// Get the image signed URL
 	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {})
 	if (error) throw error
@@ -36,22 +35,23 @@ export const executeHammingDistance = async ({
 		const { data } = await supabaseService.rpc('exec_hamming_distance_post', { new_hash: mediaHash })
 		if (data && data?.length > 0) {
 			console.info(
-				`Execution of hamming distance for ${path} found these duplicates: `, data.map((record: Tables<'post'>) => record.id),
+				`Execution of hamming distance for ${path} found these duplicates: `,
+				data.map((record: Tables<'post'>) => record.id),
 			)
 		}
-		records = data
+		return { mediaHash, records: data as Tables<'post'>[] }
 	}
 	// Todo User database function
-	// if (table === 'user') {
-	// 	const { data } = await supabaseService.rpc('exec_hamming_distance', { new_hash: mediaHash })
-	// 	// console.info('exec_hamming_distance result:\n', JSON.stringify(data, null, 2))
-	// 	if(data && data?.length > 0 ) {
-	// 		console.info(`Execution of hamming distance for ${path} found these duplicates on: \n`)
-	// 		data?.forEach((record: Tables<'user'>) => {
-	// 			console.info(`- User ${record.id} with hash of ${record.media_hash}`)
-	// 		})
-	// 	}
-	// 	records = data
-	// }
-	return { mediaHash, records }
+	if (table === 'user') {
+		const { data } = await supabaseService.rpc('exec_hamming_distance_user', { new_hash: mediaHash })
+		console.info('exec_hamming_distance result:\n', JSON.stringify(data, null, 2))
+		if (data && data?.length > 0) {
+			console.info(
+				`Execution of hamming distance for ${path} found these duplicates: `,
+				data.map((record: Tables<'user'>) => record.id),
+			)
+		}
+		return { mediaHash, records: data as Tables<'user'>[] }
+	}
+	return { mediaHash, records: [] }
 }
