@@ -4,6 +4,8 @@ import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { Resolutions } from '../utils/types/resolutions.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -67,7 +69,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 				console.error(updatedPost.error)
 				throw new Error(`Post ${OLD.id} score not updated.`)
 			}
-			if (!updatedPost.data[0]) throw new Error(`Post ${OLD.id} score not updated.`)
+			if (!updatedPost.data[0]) throw new Error(`Post ${id} score not updated.`)
 			console.info(`Post ${OLD.id} score updated with ${score}.`)
 		}
 
@@ -108,5 +110,5 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 			console.info(`'media_url' of post ${id} has been reset.`)
 		}
 
-	} else throw new Error(`Post ${OLD.id} notation canceled.`)
+	} else throw new Error(`Post ${id} notation canceled.`)
 }

@@ -1,7 +1,9 @@
 import { _assignRandomScoreAsync } from '../score/_assign-random-score.ts';
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
+import { Resolutions } from '../utils/types/resolutions.ts';
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
@@ -42,6 +44,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
     
 		console.info({ user: id, profile_pic })
   
+
 		/** Notation */
 		const score = await _assignRandomScoreAsync()
 		console.info(`User ${id} profile pic score: ${score}`)
