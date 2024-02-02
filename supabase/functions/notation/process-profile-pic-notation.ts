@@ -11,12 +11,12 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	let isValid = true
 
 	if (NEW.profile_pic_moderation !== 'approved') {
-		console.error(`Post ${OLD.id} not approved by the moderation.`)
+		console.error(`User ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.profile_pic_moderation === OLD.profile_pic_moderation){
-		console.error(`Post ${OLD.id} moderation status not changed.`)
+		console.error(`User ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
@@ -43,17 +43,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		console.info({ user: id, profile_pic })
   
 		/** Notation */
-		// const data = await processOpenAINotation({ url: profile_pic })
-		// if (!data) throw new Error('No data from OpenAI')
-		// if (!data.overallScore) throw new Error('No score from OpenAI')
-
-		// /** Score malus */
-		// let score = data.overallScore
-		// if (data.exceptionality < 0.05) score = score - 5
-		// if (!data.isPositiveEmotion) score = score - 5
-		// if (!data.isPresent) score = score - 5
-		// if (!data.brands.length || data.brands.length === 0) score = score - 5
 		const score = await _assignRandomScoreAsync()
+		console.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
@@ -90,9 +81,9 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.update({
 					profile_pic: null,
 					profile_pic_score: score,
+					profile_pic_moderation: null,
 				})
 				.eq('id', id)
-				.eq('profile_pic', profile_pic)
 				.select()
 			if (!updateUser) throw new Error(`User ${id} profile pic score not updated.`)
 			if (updateUser.error) {

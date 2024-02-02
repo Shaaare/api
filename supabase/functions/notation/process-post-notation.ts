@@ -41,38 +41,16 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 	const { id, user_id } = OLD
 
 	if (verifyPostCondition(NEW, OLD)) {
-		/** Prepare post notation */
-		// profile_pic
-		let profile_pic: string | undefined
-		const userResponse = await supabaseService
-			.from('user')
-			.select('profile_pic')
-			.eq('id', user_id)
-			.single()
-		if (!userResponse || !userResponse.data) throw new Error(`User ${user_id} not found.`)
-		if(userResponse.data.profile_pic) {
-			profile_pic = userResponse.data.profile_pic
-		}
-
 		// media_url
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 
-		console.info({ post: id, media_url, profile_pic })
+		console.info({ post: id, media_url })
 
 		// /** Notation */
-		// const data = await processOpenAINotation({ url: media_url, profile_pic })
-		// if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
-		// if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
-
-		// /** Score malus */
-		// let score = data.overallScore
-		// if (data.exceptionality < 0.05) score = score - 5
-		// if (!data.isPositiveEmotion) score = score - 5
-		// if (!data.isPresent) score = score - 5
-		// if (!data.brands.length || data.brands.length === 0) score = score - 5
 		const score = await _assignRandomScoreAsync()
 		const data = {}
+		console.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
