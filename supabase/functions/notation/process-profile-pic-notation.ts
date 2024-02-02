@@ -46,7 +46,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
   
 
 		/** Notation */
-		const score = await _assignRandomScoreAsync()
+		const path = retrieveMediaPath(profile_pic, table)
+		const resizedProfilePicUrl = await getSignedUrl(path, Resolutions.HD720p)
+		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
+		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: 'low' } )
+		const score = notationResponse.overallScore
 		console.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */

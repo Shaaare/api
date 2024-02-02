@@ -50,8 +50,11 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 		console.info({ post: id, media_url })
 
 		// /** Notation */
-		const score = await _assignRandomScoreAsync()
-		const data = {}
+		const path = retrieveMediaPath(media_url, table)
+		const resizedMediaUrl = await getSignedUrl(path, Resolutions.HD720p)
+		if (!resizedMediaUrl) throw new Error(`Resized profile pic not found for user ${id}`)
+		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: 'low' } )
+		const score = notationResponse.overallScore || 0
 		console.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
@@ -61,7 +64,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 				.from('post')
 				.update({
 					score,
-					openai_response: JSON.stringify(data),
+					openai_response: JSON.stringify(notationResponse),
 				})
 				.eq('id', id)
 				.select()
