@@ -1,6 +1,8 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
+import { Resolutions } from '../utils/types/resolutions.ts';
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
@@ -37,20 +39,17 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 	if (verifyProfilePicCondition(NEW, OLD)) {
 		/** Prepare profile picture notation */
 		let profile_pic: string | undefined
-		if (!NEW.profile_pic || NEW.profile_pic === '') throw new Error(`User ${OLD.id} has no media.`)
-		const storage_profile_pic = await supabaseService
-			.storage
-			.from('global')
-			.getPublicUrl(NEW.profile_pic)
-		if(storage_profile_pic?.data?.publicUrl) {
-			profile_pic = storage_profile_pic.data.publicUrl
+		if(NEW.profile_pic) {
+			const profile_pic_path = profile_pic ? retrieveMediaPath(NEW.profile_pic, table) : undefined
+			profile_pic = profile_pic_path ? await getSignedUrl(profile_pic_path, Resolutions.HD720p, 180) : undefined
 		}
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
 		console.info({ user: id, profile_pic })
   
+
 		/** Notation */
-		const data = await processOpenAINotation({ url: profile_pic })
+		const data = await processOpenAINotation({ media_url: profile_pic, detail: 'low' })
 		if (!data) throw new Error('No data from OpenAI')
 		if (!data.overallScore) throw new Error('No score from OpenAI')
 

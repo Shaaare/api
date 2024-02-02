@@ -3,6 +3,8 @@ import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { Resolutions } from '../utils/types/resolutions.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -50,31 +52,22 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 			.single()
 		if (!userResponse || !userResponse.data) throw new Error(`User ${user_id} not found.`)
 		if(userResponse.data.profile_pic) {
-			const storage_profile_pic = await supabaseService
-				.storage
-				.from('global')
-				.getPublicUrl(userResponse.data.profile_pic)
-			if (storage_profile_pic?.data?.publicUrl) {
-				profile_pic = storage_profile_pic.data.publicUrl
-			}
+			const profile_pic_path = profile_pic ? retrieveMediaPath(profile_pic, table) : undefined
+			if (profile_pic_path && profile_pic_path !== '') profile_pic = await getSignedUrl(profile_pic_path, Resolutions.HD720p, 180)	
 		}
 
 		// media_url
 		let media_url: string | undefined
-		if (!NEW.media_url || NEW.media_url === '') throw new Error(`Post ${OLD.id} has no media.`)
-		const storage_media = await supabaseService
-			.storage
-			.from('global')
-			.getPublicUrl(NEW.media_url)
-		if (storage_media?.data?.publicUrl) {
-			media_url = storage_media.data.publicUrl
+		if (NEW.media_url && NEW.media_url !== '') {
+			const media_path = retrieveMediaPath(NEW.media_url, table)
+			if (media_path && media_path !== '') media_url = await getSignedUrl(media_path, Resolutions.HD720p, 180)
 		}
-		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
+		if (!media_url) throw new Error(`Post ${id} media not found.`)
 
 		console.info({ post: id, media_url, profile_pic })
 
 		/** Notation */
-		const data = await processOpenAINotation({ url: media_url, profile_pic })
+		const data = await processOpenAINotation({ media_url, profile_pic, detail: 'low' })
 		if (!data) throw new Error(`No data from OpenAI for post ${id}.`)
 		if (!data.overallScore) throw new Error(`No score from OpenAI for post ${id}.`)
 
@@ -100,7 +93,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 				console.error(updatedPost.error)
 				throw new Error(`Post ${OLD.id} score not updated.`)
 			}
-			if (!updatedPost.data[0]) throw new Error(`Post ${OLD.id} score not updated.`)
+			if (!updatedPost.data[0]) throw new Error(`Post ${id} score not updated.`)
 			console.info(`Post ${OLD.id} score updated with ${score}.`)
 		}
 
@@ -141,5 +134,5 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 			console.info(`'media_url' of post ${id} has been reset.`)
 		}
 
-	} else throw new Error(`Post ${OLD.id} notation canceled.`)
+	} else throw new Error(`Post ${id} notation canceled.`)
 }
