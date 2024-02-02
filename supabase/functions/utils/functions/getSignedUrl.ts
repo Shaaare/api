@@ -4,7 +4,7 @@ import { Resolutions } from "../types/resolutions.ts";
 /**
  * @param {number} duration - Duration in seconds
  */
-export const getSignedUrl = async (path: string, duration: number) => {
+export const getSignedUrl = async (path: string, resolution: Resolutions, duration = 60) => {
   let publicUrl: string | undefined
   
   const { data } = await supabaseService
@@ -12,7 +12,7 @@ export const getSignedUrl = async (path: string, duration: number) => {
     .from('global')
     .createSignedUrl(path, duration, {
       transform: {
-        height: Resolutions.HD720p,
+        height: resolution,
       }
     })
 
