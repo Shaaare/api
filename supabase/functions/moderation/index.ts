@@ -24,7 +24,10 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 	if (table === 'post') {
 		const postResponse = await supabaseService
 			.from('post')
-			.update({ moderation: null })
+			.update({
+				moderation: null,
+				has_user_approval: false,
+			})
 			.eq('id', id)
 			if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
 			console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
@@ -34,7 +37,10 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 	else if (table === 'user') {
 		const userResponse = await supabaseService
 			.from('user')
-			.update({ profile_pic_moderation: null })
+			.update({
+				profile_pic_moderation: null,
+				has_user_approval: false,
+			})
 			.eq('id', id)
 		if (userResponse.error) console.error(`User ${id} moderation reset failed with %o`, userResponse.error)
 		console.log(`User ${id} moderation reset with status %s`, userResponse.statusText)
