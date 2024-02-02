@@ -1,5 +1,6 @@
 import OpenAI from 'npm:openai@^4.25.0'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+// import { Errors } from 'npm:openai@^4.25.0';
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
@@ -197,20 +198,30 @@ export const processOpenAINotation = async ({ url, profile_pic, detail }: IOpenA
 			},
 		})
 
-
-		/** Send request */
-		gptResponse = await openai.chat.completions.create({
-			model: 'gpt-4-vision-preview',
-			messages: [
-				{
-					role: 'system',
-					content:
-					'You are an ai with gpt-4-vision-preview model. Always returns a Json response that can be interpreted by an api.',
-				},
-				request,
-			],
-			max_tokens: 2000,
-		})
+		try {
+			/** Send request */
+			gptResponse = await openai.chat.completions.create({
+				model: 'gpt-4-vision-preview',
+				messages: [
+					{
+						role: 'system',
+						content:
+						'You are an ai with gpt-4-vision-preview model. Always returns a Json response that can be interpreted by an api.',
+					},
+					request,
+				],
+				max_tokens: 2000,
+			})
+		}	catch (e) {
+			const { type, message, status, error, headers } = e
+			if (type) {
+				const openAiError = new OpenAI.APIError(status, error, message, headers)
+				console.error(openAiError)
+			}
+			else console.error(e)
+			
+			throw new Error('OpenAI processing as failed.')
+		}
 
 	} catch (e) {
 		console.error(ErrorCodes.internal_server_error, e)
