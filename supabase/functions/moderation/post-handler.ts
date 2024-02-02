@@ -15,16 +15,17 @@ export const postHandler = async (
 		if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 		if(deletedMedia.error) console.error('Media deletion of post %s failed with %o', currentPost.id, deletedMedia.error)
 		/** Update the post */
-		const updatedPost = await supabaseService.from('post').update({
-			moderation: 'rejected',
-			media_url: null,
-			score: null,
-		}).eq('id', currentPost.id)
+		const updatedPost = await supabaseService
+			.from('post')
+			.update({
+				moderation: 'rejected',
+				media_url: null,
+				score: null,
+			}).eq('id', currentPost.id)
 		if(updatedPost.error) console.error('Update of post %s failed with %o', currentPost.id, updatedPost.error)
 		/** Success log */
 		console.info(`Moderation failed for post ${currentPost.id} of user ${currentPost.user_id}`)
 		return false
-		
 	}
 
 	/** Valid Moderation */
@@ -40,9 +41,5 @@ export const postHandler = async (
 	if(updatedPost.error) console.error('Upadate of post %s failed with %o', currentPost.id, updatedPost)
 	/** Success log */
 	console.info(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
-	/** trigger Score EF */
-	supabaseService.functions.invoke('score', {
-		body: { table: 'post', url: currentPost.media_url, id: currentPost.id },
-	})
 	return true
 }

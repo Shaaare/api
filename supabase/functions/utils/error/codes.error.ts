@@ -1,8 +1,8 @@
 export enum ErrorCodes {
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
-	blockchain_hook_unauthorized = 'blockchain/hook-unauthorized', /** Blockchain hook: unauthorized */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
+	blockchain_unauthorized = 'blockchain/unauthorized', /** Blockchain transaction: unauthorized */
 	blockchain_wallet_invalid = 'blockchain/invalid-wallet', /** Blockchain wallet: invalid */
 	blockchain_wallet_not_found = 'blockchain/wallet-not-found', /** Blockchain wallet: not found */
 	db_delete_failed = 'database/delete-failed', /** Database delete: execution as faild */

@@ -18,19 +18,19 @@ export const processProfilePicScore = async ({ table, id, url }: IScorePayload):
 		// User Update
 		const updatedUser = await supabaseService
 			.from('user')
-			.update({ profile_pic_score })
+			.update({
+				profile_pic_score
+			})
 			.eq('id', id)
 			.eq('profile_pic', url)
 			.select()
-			.single()
 		if (!updatedUser) throw new Error(`Update score of profile pic of user ${id} failed.`)
 		if (updatedUser.error) {
 			console.error(updatedUser.error)
 			throw new Error(`Upadate of user ${id} failed.`)
 		}
-		if (!updatedUser.data) throw new Error(`User not found with id ${id} and profile picture ${url}.`)
-    
-		console.info(`User ${id} updated with score ${profile_pic_score}.`)
+		if (!updatedUser.data[0]) throw new Error(`User not found with id ${id} and profile picture ${url}.`)    
+		console.info(`Profile pic score of user ${id} has been updated to ${profile_pic_score}.`)
 	}
   
 	/** If not valid score */
@@ -52,7 +52,8 @@ export const processProfilePicScore = async ({ table, id, url }: IScorePayload):
 			.from('user')
 			.update({
 				profile_pic: null,
-				profile_pic_score
+				profile_pic_score,
+				profile_pic_moderation: null,
 			})
 			.eq('id', id)
 			.eq('profile_pic', url)

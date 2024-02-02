@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="0.9" max-obj-count="13"
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,6" last-zoom="0.9" max-obj-count="13"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -783,7 +783,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 </constraint>
 
 <constraint name="tx_post_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.post" table="public.transaction">
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.post" table="public.transaction">
 	<columns names="post_id" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
@@ -871,7 +871,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.post" reference-fk="tx_post_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="22.2829" y="31.7453"/>
+		<position x="20.896" y="7.22488"/>
 	</label>
 </relationship>
 
@@ -898,7 +898,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.post" reference-fk="reported_post_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="-1.1205" y="-34.0074"/>
+		<position x="2.22794" y="-40.1982"/>
 	</label>
 </relationship>
 

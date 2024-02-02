@@ -20,6 +20,12 @@ const verifyUserRewardable = (currentUser: UserRecord): boolean => {
 		isRewardable = false
 	}
 
+	/** Check profile picture moderation */
+	if (!currentUser.profile_pic_moderation || currentUser.profile_pic_moderation !== 'approved') {
+		console.error(`User ${currentUser.id} profile picture not approved.`)
+		isRewardable = false
+	}
+
 	/** Check profile picture score */
 	if (currentUser.profile_pic_score === null || currentUser.profile_pic_score === undefined) {
 		console.error(`User ${currentUser.id} profile picture score not valid.`)
