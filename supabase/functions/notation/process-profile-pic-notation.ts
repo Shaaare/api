@@ -3,7 +3,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { Height } from '../utils/types/heigth-enum.ts';
+import { Height } from '../utils/types/height-enum.ts';
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 

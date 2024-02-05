@@ -1,5 +1,5 @@
 import { supabaseService } from "../database/supabase-client.ts";
-import { Height } from "../types/heigth-enum.ts";
+import { Height } from "../types/height-enum.ts";
 
 /**
  * @param {number} duration - Duration in seconds
