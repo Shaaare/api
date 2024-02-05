@@ -1,71 +1,96 @@
+import { isAddress } from 'npm:ethers@6.9.1'
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { TxType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
 
-const verifyUserRewardable = (currentUser: UserRecord): boolean => {
+const verifyUserRewardable = ({
+	id,
+	profile_pic,
+	profile_pic_moderation,
+	profile_pic_score,
+	has_user_approval,
+}: UserRecord): boolean => {
 	let isRewardable = true
 	
 	/** Check user approval */
-	if (!currentUser.has_user_approval) {
-		console.error(`User ${currentUser.id} not approved.`)
+	if (!has_user_approval) {
+		console.warn(`User ${id}: not approved profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture */
-	if (!currentUser.profile_pic || currentUser.profile_pic === '') {
-		console.error(`User ${currentUser.id} haven't profile picture.`)
+	if (!profile_pic || profile_pic === '') {
+		console.warn(`User ${id}: haven't profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture moderation */
-	if (!currentUser.profile_pic_moderation || currentUser.profile_pic_moderation !== 'approved') {
-		console.error(`User ${currentUser.id} profile picture not approved.`)
+	if (!profile_pic_moderation || profile_pic_moderation !== 'approved') {
+		console.warn(`User ${id}: profile picture not approved by moderation.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture score */
-	if (currentUser.profile_pic_score === null || currentUser.profile_pic_score === undefined) {
-		console.error(`User ${currentUser.id} profile picture score not valid.`)
+	if (profile_pic_score === null || profile_pic_score === undefined) {
+		console.warn(`User ${id}: profile picture score ${profile_pic_score} not valid.`)
 		isRewardable = false
 	}
 
 	/** Check score >= at NOTATION_SCORE_MIN */
-	if(currentUser.profile_pic_score && currentUser.profile_pic_score < NOTATION_SCORE_MIN) {
-		console.error(`User ${currentUser.id} profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
+	if (profile_pic_score && profile_pic_score < NOTATION_SCORE_MIN) {
+		console.warn(`User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
+		isRewardable = false
+	}
+
+	if (profile_pic_score && profile_pic_score > NOTATION_SCORE_MAX) {
+		console.warn(`User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
 		isRewardable = false
 	}
 
 	return isRewardable
 }
 
-export async function prepareProfilePicReward({ table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
-	let rewardType: TxType | undefined = undefined
-	let user_id: number | undefined = undefined
-	let amount: number | null | undefined = undefined
-	let to: string | undefined = undefined
+export async function prepareProfilePicReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
+	const rewardType: TxType = 'reward_profile_pic'
 
-	const currentUser = record as UserRecord
-	const oldUser = old_record as UserRecord
+	const NEW_USER = record as UserRecord
+	const OLD_USER = old_record as UserRecord
+
+	const { id, profile_pic, profile_pic_score } = NEW_USER
 
 	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not valid table.`)
-	if (currentUser.profile_pic === null) throw new Error(`Profile picture not set for user ${currentUser.id}.`)
-	if (oldUser.has_user_approval === currentUser.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${currentUser.id}.`)
-	if (!verifyUserRewardable(currentUser)) throw new Error(`Profile picture not rewardable for user ${currentUser.id}.`)
+	if (type !== 'UPDATE') throw new Error('Profile picture reward only on row update.')
+	if (profile_pic === null) throw new Error(`Profile picture not set for user ${id}.`)
+	if (OLD_USER.has_user_approval === NEW_USER.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${id}.`)
+	if (!verifyUserRewardable(NEW_USER)) throw new Error(`Profile picture not rewardable for user ${id}.`)
 
-	const userWallet = await getUserWallet(currentUser.id, supabaseService)
+	const userWallet = await getUserWallet(id, supabaseService)
+	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
+	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
 
-	rewardType = 'reward_profile_pic'
-	user_id = currentUser.id
-	to = userWallet?.address
-	amount = currentUser.profile_pic_score
+	/** Check IF profile pic already rewarded  */
+	const transactions = await supabaseService
+		.from('transaction')
+		.select('id, hash')
+		.eq('user_id', id)
+		.eq('type', 'reward_profile_pic')
+		.in('status', ['success', 'pending'])
+	if (transactions.data && transactions.data.length > 0) {
+		const hashList: string[] = []
+		transactions.data.forEach(transaction => {
+			if (transaction.hash) hashList.push(transaction.hash)
+		})				
+		throw new Error(`User ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
+	}
 
 	return {
 		rewardType,
-		user_id,
-		amount,
-		to
+		user_id: id,
+		amount: profile_pic_score,
+		to: userWallet.address
 	}
 }
