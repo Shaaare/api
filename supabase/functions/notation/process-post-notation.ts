@@ -5,7 +5,7 @@ import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
-import { Resolutions } from '../utils/types/resolutions.ts';
+import { Height } from '../utils/types/heigth-enum.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -51,7 +51,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 
 		// /** Notation */
 		const path = retrieveMediaPath(media_url, table)
-		const resizedMediaUrl = await getSignedUrl(path, Resolutions.HD720p)
+		const resizedMediaUrl = await getSignedUrl(path, Height._720)
 		if (!resizedMediaUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: 'low' } )
 		const score = notationResponse.overallScore || 0

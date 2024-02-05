@@ -1,10 +1,10 @@
 import { supabaseService } from "../database/supabase-client.ts";
-import { Resolutions } from "../types/resolutions.ts";
+import { Height } from "../types/heigth-enum.ts";
 
 /**
  * @param {number} duration - Duration in seconds
  */
-export const getSignedUrl = async (path: string, resolution: Resolutions, duration = 60) => {
+export const getSignedUrl = async (path: string, height: Height, duration = 60) => {
   let publicUrl: string | undefined
   
   const { data } = await supabaseService
@@ -12,7 +12,7 @@ export const getSignedUrl = async (path: string, resolution: Resolutions, durati
     .from('global')
     .createSignedUrl(path, duration, {
       transform: {
-        height: resolution,
+        height,
       }
     })
 

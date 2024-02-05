@@ -3,7 +3,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { Resolutions } from '../utils/types/resolutions.ts';
+import { Height } from '../utils/types/heigth-enum.ts';
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
@@ -47,7 +47,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 		/** Notation */
 		const path = retrieveMediaPath(profile_pic, table)
-		const resizedProfilePicUrl = await getSignedUrl(path, Resolutions.HD720p)
+		const resizedProfilePicUrl = await getSignedUrl(path, Height._720)
 		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: 'low' } )
 		const score = notationResponse.overallScore
