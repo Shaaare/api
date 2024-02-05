@@ -26,6 +26,7 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			.from('post')
 			.update({
 				moderation: null,
+				score: null,
 				has_user_approval: false,
 			})
 			.eq('id', id)
@@ -41,6 +42,7 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			.from('user')
 			.update({
 				profile_pic_moderation: null,
+				profile_pic_score: null,
 				has_user_approval: false,
 			})
 			.eq('id', id)
@@ -66,7 +68,9 @@ Deno.serve(async (req) => {
 			// Verify if the post has an updated media
 			if (NEW_POST.media_url === null) throw new Error('No media to check')
 			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error(`'media_url' has not changed.`)
-			if (OLD_POST.media_url !== null) await resetModeration(payload.table, NEW_POST.id)
+			
+			/** Reset old values from score and moderation */
+			await resetModeration(payload.table, NEW_POST.id)
 
 			const path = retrieveMediaPath(NEW_POST.media_url, payload.table)
 			console.info({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
@@ -82,7 +86,9 @@ Deno.serve(async (req) => {
 			// Verify if the user has an updated picture
 			if (NEW_USER.profile_pic === null) throw new Error('No profile picture to check')
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error(`'profile_pic' has not changed.`)
-			if (OLD_USER.profile_pic !== null) await resetModeration(payload.table, NEW_USER.id)
+			
+			/** Reset old values from score and moderation */
+			await resetModeration(payload.table, NEW_USER.id)
 			
 			const path = retrieveMediaPath(NEW_USER.profile_pic, payload.table)
 			console.info({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
