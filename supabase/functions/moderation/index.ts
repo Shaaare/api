@@ -7,7 +7,7 @@ import { postHandler } from './post-handler.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
 import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
-import { supabaseService } from '../utils/database/supabase-client.ts';
+import { supabaseService } from '../utils/database/supabase-client.ts'
 
 console.log('Start `moderation` EF')
 
@@ -31,9 +31,9 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			})
 			.eq('id', id)
 			.select()
-			if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
-			if (postResponse.data?.length === 0) console.error(`Moderation status of post ${id} not reset.`)
-			console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
+		if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
+		if (postResponse.data?.length === 0) console.error(`Moderation status of post ${id} not reset.`)
+		console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
 	}
 
 	/** Reset user profile_pic_moderation */
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
 
 			// Verify if the post has an updated media
 			if (NEW_POST.media_url === null) throw new Error('No media to check')
-			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error(`'media_url' has not changed.`)
+			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error('\'media_url\' has not changed.')
 			
 			/** Reset old values from score and moderation */
 			await resetModeration(payload.table, NEW_POST.id)
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
 
 			// Verify if the user has an updated picture
 			if (NEW_USER.profile_pic === null) throw new Error('No profile picture to check')
-			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error(`'profile_pic' has not changed.`)
+			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error('\'profile_pic\' has not changed.')
 			
 			/** Reset old values from score and moderation */
 			await resetModeration(payload.table, NEW_USER.id)
