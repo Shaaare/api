@@ -1,9 +1,11 @@
 import {
 	DetectModerationLabelsCommand,
+	DetectModerationLabelsCommandOutput,
 	ModerationLabel,
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.490.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
@@ -55,16 +57,13 @@ export interface ModerationResponse {
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
 	// And use transform to reduce his size
-	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
+	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 300, {
 		transform: { height: 1496 },
+		download: true,
 	})
 	if (error) throw error
 	
-	const res = await fetch(data?.signedUrl)
-	if(res?.arrayBuffer === undefined) throw new Error('No media found')
-	const arrayBuffer = (await res?.arrayBuffer()) || []
-	if(arrayBuffer.byteLength === 0) throw new Error('ArrayBuffer of media is empty')
-	const imageBytes = new Uint8Array(arrayBuffer)
+	const imageBytes = await imageUrlToUint8Array(data?.signedUrl)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
@@ -74,15 +73,26 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 			secretAccessKey: REKO_SECRET_ACCESS_KEY,
 		},
 	})
+	if (!client) throw new Error(`RekognitionClient not initialized from ${path}`)
+
 	// Create parameters for image moderation detection
 	const labelsCommand = new DetectModerationLabelsCommand({
 		Image: {
 			Bytes: imageBytes,
 		},
 	})
+	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${path}`)
+
 	// Call Rekognition
-	const response = await client.send(labelsCommand)
-	const moderationLabels = response.ModerationLabels ? response.ModerationLabels : []
+	let response: DetectModerationLabelsCommandOutput | undefined
+	try {
+		response = await client.send(labelsCommand)
+	} catch (e) {
+		console.error(e)
+		throw new Error(`RekognitionClient as failed with ${path}`)
+	}
+	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
+	console.info(`Rekognition response from ${path}:`, response)
 
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
