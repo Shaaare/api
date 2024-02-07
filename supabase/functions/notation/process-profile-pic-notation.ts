@@ -1,13 +1,12 @@
-import { _assignRandomScoreAsync } from '../score/_assign-random-score.ts';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { Height } from '../utils/types/height-enum.ts';
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+const OPENAI_IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('OPENAI_IMAGE_RESIZE_HEIGHT_MAX') || '720')
 
 const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean => {
 	let isValid = true
@@ -47,7 +46,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 		/** Notation */
 		const path = retrieveMediaPath(profile_pic, table)
-		const resizedProfilePicUrl = await getSignedUrl(path, Height._720)
+		const resizedProfilePicUrl = await getSignedUrl(path, OPENAI_IMAGE_RESIZE_HEIGHT_MAX)
 		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: 'low' } )
 		const score = notationResponse.overallScore

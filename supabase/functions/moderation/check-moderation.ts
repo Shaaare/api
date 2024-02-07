@@ -7,10 +7,12 @@ import {
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
 const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
+const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 
 const secondLevelValidation: Record<string, boolean> = {
 	Nudity: false,
@@ -58,21 +60,16 @@ export interface ModerationResponse {
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
 	// And use transform to reduce his size
-	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 300, {
-		transform: { height: 1496 },
-	})
-	if (error) throw error
-	const { signedUrl } = data
+	const signedUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
 	if (!signedUrl) throw new Error(`No signedUrl from ${path}`)
-	if (signedUrl) console.log(signedUrl)
 	
 	// Image byte code
 	const imageBytes = await imageUrlToUint8Array(signedUrl)
 
 	// Check image size
 	const img = imageSize(imageBytes)
-	if (!img.height) throw new Error(`Image ${data?.signedUrl} height is too big.`)
-	if (img.height && img.height > 1496) throw new Error(`Image resizing as failed from ${data?.signedUrl}`)
+	if (!img.height) throw new Error(`Image ${signedUrl} height is too big.`)
+	if (img.height && img.height > 1496) throw new Error(`Image resizing as failed from ${signedUrl}`)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({

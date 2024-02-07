@@ -1,22 +1,22 @@
-import { supabaseService } from "../database/supabase-client.ts";
-import { Height } from "../types/height-enum.ts";
+import { supabaseService } from '../database/supabase-client.ts'
 
 /**
  * @param {number} duration - Duration in seconds
  */
-export const getSignedUrl = async (path: string, height: Height, duration = 60) => {
-  let publicUrl: string | undefined
+export const getSignedUrl = async (path: string, height: number, duration = 60) => {
+	let publicUrl: string | undefined
   
-  const { data } = await supabaseService
-    .storage
-    .from('global')
-    .createSignedUrl(path, duration, {
-      transform: {
-        height,
-      }
-    })
+	const { data, error } = await supabaseService
+		.storage
+		.from('global')
+		.createSignedUrl(path, duration, {
+			transform: {
+				height,
+			}
+		})
 
-  if (data) publicUrl = data.signedUrl
+	if (error) console.error(error)
+	if (data) publicUrl = data.signedUrl
 
-  return publicUrl
+	return publicUrl
 }
