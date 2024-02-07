@@ -1,9 +1,10 @@
+import { imageSize } from 'npm:image-size@1.1.1'
 import {
 	DetectModerationLabelsCommand,
 	DetectModerationLabelsCommandOutput,
 	ModerationLabel,
 	RekognitionClient,
-} from 'https://esm.sh/@aws-sdk/client-rekognition@3.490.0'
+} from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 
@@ -59,11 +60,19 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	// And use transform to reduce his size
 	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 300, {
 		transform: { height: 1496 },
-		download: true,
 	})
 	if (error) throw error
+	const { signedUrl } = data
+	if (!signedUrl) throw new Error(`No signedUrl from ${path}`)
+	if (signedUrl) console.log(signedUrl)
 	
-	const imageBytes = await imageUrlToUint8Array(data?.signedUrl)
+	// Image byte code
+	const imageBytes = await imageUrlToUint8Array(signedUrl)
+
+	// Check image size
+	const img = imageSize(imageBytes)
+	if (!img.height) throw new Error(`Image ${data?.signedUrl} height is too big.`)
+	if (img.height && img.height > 1496) throw new Error(`Image resizing as failed from ${data?.signedUrl}`)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
