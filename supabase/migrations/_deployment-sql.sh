@@ -40,13 +40,9 @@ else
 	# If with prefix of protocol
 	PROTOCOL=$(echo "$URL_PART1")
 	data_url=$(echo "$URL_PART2")
-	echo "data_url: $data_url"
 	user_info=$(echo "$data_url" | awk -F'@' '{print $1}')
-	echo "user_info: $user_info"
 	host_db_info=$(echo "$data_url" | awk -F'@' '{print $2}')
-	echo "host_db_info: $host_db_info"
 	host_info=$(echo "$host_db_info" | awk -F'/' '{print $1}')
-	echo "host_info: $host_info"
 
 	USER=$(echo "$user_info" | awk -F':' '{if (NF>1) print $1; else print $user_info;}')
 	PASSWORD=$(echo "$user_info" | awk -F':' '{if (NF>1) print $2; else print "";}')
@@ -71,8 +67,11 @@ fi
 # Apply SQL files dev only
 echo ""
 echo ""
-echo ">> Dev only :"
+echo "⚠️ Dev ⚠️"
 echo "--------------"
-echo "⚠️ check ob step update for dev"
+
+# OB Step for dev environment
+# Dev users (+33600000000, +33611111111, ...) not impacted by "check ob step update" restrictions
+echo "⚠️ OB Step for dev environment"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_check_ob_step_update.sql"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_check_ob_step_trigger.sql"
