@@ -69,6 +69,9 @@ Deno.serve(async (req) => {
 			if (NEW_POST.media_url === null) throw new Error('No media to check')
 			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error('\'media_url\' has not changed.')
 			
+			/** Require has_user_approval === false */
+			if (NEW_POST.has_user_approval) throw new Error(`Cannot reward post ${NEW_POST.id} because has_user_approval is at 'true'.`)
+
 			/** Reset old values from score and moderation */
 			await resetModeration(payload.table, NEW_POST.id)
 
@@ -83,7 +86,10 @@ Deno.serve(async (req) => {
 			const NEW_USER = payload.record as UserRecord
 			const OLD_USER = payload.old_record as UserRecord
 
-			// Verify if the user has an updated picture
+			/** Require has_user_approval === false */
+			if (NEW_USER.has_user_approval) throw new Error(`Cannot reward user ${NEW_USER.id} because has_user_approval is at 'true'.`)
+
+			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null) throw new Error('No profile picture to check')
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error('\'profile_pic\' has not changed.')
 			
