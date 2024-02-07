@@ -5,9 +5,8 @@ import {
 	ModerationLabel,
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
-import { supabaseService } from '../utils/database/supabase-client.ts'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
-import { getSignedUrl } from '../utils/functions/getSignedUrl.ts';
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
