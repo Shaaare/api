@@ -71,86 +71,17 @@ Deno.serve(async (req) => {
 		if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
 		if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
 
+		/** Prepare reward */
 		let rewardValues: IPrepareRewardResponse
-
-		/** Prepare reward_post */
-		if (table === 'post') {
-			const OLD = old_record as PostRecord
-			rewardValues = await preparePostReward({ type, table, record, old_record, schema })
-			
-			/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-			const postsToday = await supabaseService
-				.from('post')
-				.select('id, transaction!inner(hash)')
-				.eq('user_id', rewardValues.user_id)
-				.eq('transaction.user_id', rewardValues.user_id)
-				.eq('transaction.type', 'reward_post')
-				.in('transaction.status', ['success', 'pending'])
-				.gte('created_at', new Date().toISOString().split('T')[0])
-				.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-			if (postsToday.error) return ErrorResponse(ErrorCodes.db_select_failed, postsToday.error.message)
-			if (postsToday.data?.length >= 3) return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id} have already 3 rewards today.`)
-
-			/** Check IF already rewarded */
-			const transactions = await supabaseService
-				.from('transaction')
-				.select('id, hash')
-				.eq('post_id', OLD.id)
-				.eq('type', 'reward_post')
-				.in('status', ['success', 'pending'])
-			if(transactions.data && transactions.data.length > 0) {
-				transactions.data.forEach(transaction => {
-					console.info(`Post ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
-				})				
-				return ErrorResponse(ErrorCodes.blockchain_unauthorized, `Post ${OLD.id}: reward already sent.`)
-			}
-		}
-
-		/** Prepare reward_profile_pic */
-		else if (table === 'user') {
-			const OLD = old_record as UserRecord
-			rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })			
-			
-			/** Check IF profile pic already rewarded  */
-			const transactions = await supabaseService
-				.from('transaction')
-				.select('id, hash')
-				.eq('user_id', rewardValues.user_id)
-				.eq('type', 'reward_profile_pic')
-			if (transactions.data && transactions.data.length > 0) {
-				transactions.data.forEach(transaction => {
-					console.info(`Post ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
-				})				
-				return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: profile pic reward already sent.`)
-			}
-		}
-
-		/** Prepare reward_kyc */
-		else if (table === 'kyc') {
-			const OLD = old_record as KycRecord
-			rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
-
-			/** Check IF kyc alredy rewarded */
-			const transactions = await supabaseService
-				.from('transaction')
-				.select('id, hash')
-				.eq('user_id', rewardValues.user_id)
-				.eq('type', 'reward_kyc')
-			if (transactions.data && transactions.data.length > 0) {
-				transactions.data.forEach(transaction => {
-					console.info(`User ${OLD.user_id} on Kyc ${OLD.id} already rewarded with transaction ${transaction.id}, ${transaction.hash}`)
-				})				
-				return ErrorResponse(ErrorCodes.parameter_invalid, `User ${rewardValues.user_id}: kyc reward already sent.`)
-			}
-		}
-	
-		/** Prepare invalid */
+		if (table === 'post') rewardValues = await preparePostReward({ type, table, record, old_record, schema })
+		else if (table === 'user') rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
+		else if (table === 'kyc') rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 		else {
-			console.error(`Invalid table '${table}'.`)
+			console.error(`Reward '${table}' not supported.`)
 			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
 		}
 
-		/** Check is valid reward values */
+		/** Verify is valid reward values */
 		const { user_id, rewardType, post_id, to, amount } = rewardValues
 		if (!user_id) {
 			console.error('Missing user_id.')
@@ -183,10 +114,16 @@ Deno.serve(async (req) => {
 
 		try {
 			console.info(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
+			
+			/** Publish post */
 			if (table === 'post' && post_id) {
-				const updateStatusResponse = await supabaseService.from('post').update({
-					status: 'published',
-				}).eq('id', post_id).select()
+				const updateStatusResponse = await supabaseService
+					.from('post')
+					.update({
+						status: 'published',
+					})
+					.eq('id', post_id)
+					.select()
 				if (!updateStatusResponse) return ErrorResponse(ErrorCodes.db_update_failed, 'Error updating post status.')
 				if (updateStatusResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, updateStatusResponse.error.message)
 				if (updateStatusResponse.data?.length === 0) return ErrorResponse(ErrorCodes.db_update_failed, 'Post not found.')
@@ -200,7 +137,7 @@ Deno.serve(async (req) => {
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-			console.info({ user_id, post_id, tx })
+			console.info(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
