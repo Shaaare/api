@@ -1,5 +1,10 @@
-select cron.schedule (
+DELECT cron.unschedule('every-12-hours-post-rejected-deletion')
+DELECT cron.schedule (
     'every-12-hours-post-rejected-deletion',
     '0 */12 * * *',
-    $$ delete from "public"."post" where "public"."post"."moderation" = 'rejected' $$
+    $$
+        DELETE FROM "public"."post"
+            WHERE "public"."post"."moderation" = 'rejected'
+            AND "public"."post"."moderated_at" < NOW() - INTERVAL '1 hour'
+    $$
 );
