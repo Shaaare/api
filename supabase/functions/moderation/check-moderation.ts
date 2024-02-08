@@ -68,7 +68,7 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	// Check image size
 	const img = imageSize(imageBytes)
 	if (!img.height) throw new Error(`Image ${signedUrl} height is too big.`)
-	if (img.height && img.height > 1496) throw new Error(`Image resizing as failed from ${signedUrl}`)
+	if (img.height && img.height > IMAGE_RESIZE_HEIGHT_MAX) throw new Error(`Image resizing as failed from ${signedUrl}`)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
