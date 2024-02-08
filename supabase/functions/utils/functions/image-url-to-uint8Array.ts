@@ -1,4 +1,4 @@
-import { WHITELISTED_IMAGE_TYPE } from '../constants/whitelists.ts'
+const IMAGE_TYPE_WHITELISTED = JSON.parse(Deno.env.get('IMAGE_TYPE_WHITELISTED') || '["image/jpeg"]') as string[]
 
 export const imageUrlToUint8Array = async (url: string): Promise<Uint8Array> => {
 	try {
@@ -9,7 +9,7 @@ export const imageUrlToUint8Array = async (url: string): Promise<Uint8Array> => 
 
 		/** Check image type */
 		const contentType = response.headers.get('content-type')
-		if (!contentType || !WHITELISTED_IMAGE_TYPE.includes(contentType))
+		if (!contentType || !IMAGE_TYPE_WHITELISTED.includes(contentType))
 			throw new Error(`Content type ${contentType} not supported from ${url}`)
 
 		/** Convert to Uint8Array */

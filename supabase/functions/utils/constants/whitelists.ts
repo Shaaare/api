@@ -1,1 +1,0 @@
-export const WHITELISTED_IMAGE_TYPE = ['image/jpeg']
