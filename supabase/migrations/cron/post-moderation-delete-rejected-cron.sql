@@ -13,7 +13,10 @@ SELECT cron.schedule (
     '0 */12 * * *',
     $$
         DELETE FROM "public"."post"
-            WHERE "public"."post"."moderation" = 'rejected'
+            WHERE (
+                "public"."post"."moderation" = 'rejected' OR
+                "public"."post"."moderation" = 'duplicate'
+            )
             AND "public"."post"."updated_at" < NOW() - INTERVAL '1 hour'
     $$
 );
