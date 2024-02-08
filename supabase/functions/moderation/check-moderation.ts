@@ -1,13 +1,17 @@
+import { imageSize } from 'npm:image-size@1.1.1'
 import {
 	DetectModerationLabelsCommand,
+	DetectModerationLabelsCommandOutput,
 	ModerationLabel,
 	RekognitionClient,
-} from 'https://esm.sh/@aws-sdk/client-rekognition@3.490.0'
-import { supabaseService } from '../utils/database/supabase-client.ts'
+} from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
+import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
+import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
 const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
+const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 
 const secondLevelValidation: Record<string, boolean> = {
 	Nudity: false,
@@ -55,16 +59,16 @@ export interface ModerationResponse {
 export const checkModeration = async (path: string): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
 	// And use transform to reduce his size
-	const { data, error } = await supabaseService.storage.from('global').createSignedUrl(path, 60, {
-		transform: { height: 1496 },
-	})
-	if (error) throw error
+	const signedUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
+	if (!signedUrl) throw new Error(`No signedUrl from ${path}`)
 	
-	const res = await fetch(data?.signedUrl)
-	if(res?.arrayBuffer === undefined) throw new Error('No media found')
-	const arrayBuffer = (await res?.arrayBuffer()) || []
-	if(arrayBuffer.byteLength === 0) throw new Error('ArrayBuffer of media is empty')
-	const imageBytes = new Uint8Array(arrayBuffer)
+	// Image byte code
+	const imageBytes = await imageUrlToUint8Array(signedUrl)
+
+	// Check image size
+	const img = imageSize(imageBytes)
+	if (!img.height) throw new Error(`Image ${signedUrl} height is too big.`)
+	if (img.height && img.height > IMAGE_RESIZE_HEIGHT_MAX) throw new Error(`Image resizing as failed from ${signedUrl}`)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
@@ -74,15 +78,26 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 			secretAccessKey: REKO_SECRET_ACCESS_KEY,
 		},
 	})
+	if (!client) throw new Error(`RekognitionClient not initialized from ${path}`)
+
 	// Create parameters for image moderation detection
 	const labelsCommand = new DetectModerationLabelsCommand({
 		Image: {
 			Bytes: imageBytes,
 		},
 	})
+	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${path}`)
+
 	// Call Rekognition
-	const response = await client.send(labelsCommand)
-	const moderationLabels = response.ModerationLabels ? response.ModerationLabels : []
+	let response: DetectModerationLabelsCommandOutput | undefined
+	try {
+		response = await client.send(labelsCommand)
+	} catch (e) {
+		console.error(e)
+		throw new Error(`RekognitionClient as failed with ${path}`)
+	}
+	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
+	console.info(`Rekognition response from ${path}:`, response)
 
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
