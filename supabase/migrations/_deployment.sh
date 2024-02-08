@@ -18,9 +18,6 @@ fi
 echo "Database URL :"
 read DB_URL
 
-# Execute prod script
-"$SCRIPT_DIR/deployment-sql.sh" "$DB_URL"
-
 # Extract info from DB_URL
 URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
 URL_PART2=$(echo "$DB_URL" | awk -F'://' '{print $2}')
