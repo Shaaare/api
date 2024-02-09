@@ -1,21 +1,5 @@
--- ❗ dev function: don't deploy on prod ❗
-CREATE OR REPLACE FUNCTION dev_check_ob_step_update() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION ob_step_update_policy() RETURNS trigger AS $$
 BEGIN
-    IF OLD.mobile_phone IN (
-        '+33600000000',
-        '+33611111111',
-        '+33622222222',
-        '+33633333333',
-        '+33644444444',
-        '+33655555555',
-        '+33666666666',
-        '+33677777777',
-        '+33688888888',
-        '+33699999999'
-    ) THEN
-        RETURN NEW;
-    END IF;
-
     -- Check cannot set null
     IF NEW."ob_step" IS NULL THEN
         RAISE EXCEPTION 'You cannot update ob_step with NULL. Step not respected.';
