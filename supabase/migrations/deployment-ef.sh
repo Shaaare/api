@@ -1,6 +1,11 @@
+# Get DB_URL from calling script arguments
+PROJECT_REF=$1
+
 # Ask for DB_URL
-echo "Project ref :"
-read PROJECT_REF
+if [ -z $PROJECT_REF ]; then
+  echo "Project ref :"
+  read PROJECT_REF
+fi
 
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy notation --project-ref $PROJECT_REF

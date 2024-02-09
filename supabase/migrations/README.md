@@ -1,13 +1,19 @@
 # Database
 
-## Deployment for dev only
-For the dev environment, leave any restrinctions on the database with script :
+## Deployment
+For the prod environment, apply the script :
 ```bash
-_deployment-sql.sh
+deployment.sh
 ```
-or
+
+## Deployment for dev only
+For the dev environment, first, apply the prod script :
 ```bash
-./supabase/migrations/_deployment-sql.sh
+deployment.sh
+```
+After, apply the script to leave any restrinctions on the database for dev environment :
+```bash
+_deployment.sh
 ```
 ⚠️ This script apply prod instructions before update for dev environment.
 
