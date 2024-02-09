@@ -71,4 +71,4 @@ echo "--------------"
 # Dev users (+33600000000, +33611111111, ...) not impacted by "check ob step update" restrictions
 echo "⚠️ OB Step for dev environment"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_ob_step-update-policy.sql"
-PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_check_ob_step_trigger.sql"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_ob_step-update-trigger.sql"

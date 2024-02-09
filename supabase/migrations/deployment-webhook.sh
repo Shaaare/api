@@ -64,7 +64,7 @@ fi
 echo ""
 
 # Execute SQL files
-find "$SCRIPT_DIR/webhook" -name '*.sql' -not -name '_*' | while read FILE
+find "$SCRIPT_DIR/webhooks" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
