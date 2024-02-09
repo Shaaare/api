@@ -19,20 +19,14 @@ _deployment.sh
 
 ## File names
 
-### Cron
-  `[table]-[field]-[action]-[…]-cron.sql`
-### Function
-  `[field]-[action]-[…]-policy.sql`
-### RLS
-  `[table]-[field]-[action]-[…]-rls.sql`
-### Triggers
-  `[field]-[action]-[…]-trigger.sql`
-### Views
-  `[table]-[…]-view.sql`
-### Webhooks
-  `[table]-[ef]-[…]-webhook.sql`
+- Cron: `[table]-[field]-[action]-[…]-cron.sql`
+- Function: `[field]-[action]-[…]-policy.sql`
+- RLS: `[table]-[field]-[action]-[…]-rls.sql`
+- Triggers: `[field]-[action]-[…]-trigger.sql`
+- Views: `[table]-[…]-view.sql`
+- Webhooks: `[table]-[ef]-[…]-webhook.sql`
 
-### for dev only
-For rls, database function or trigger, the file name must start with by "_" for dev only.
+**Files for dev enviroment only**
+Use the file name must start with by `_` for dev only and add the file in `_deployment.sh`.
 
-Each dev file must contain instructions for removing unnecessary rules (duplicate) in the dev environment.
+⚠️ All files with `_` in their name are ignored by `deployment.sh`.
