@@ -1,4 +1,4 @@
-CREATE OR REPLACE TRIGGER user_picture_moderation_webhook
+CREATE OR REPLACE TRIGGER user_moderation_webhook
 AFTER UPDATE OF "profile_pic" ON "public"."user"
 FOR EACH ROW 
 EXECUTE FUNCTION supabase_functions.http_request(
