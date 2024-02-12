@@ -13,5 +13,25 @@ export enum ErrorCodes {
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
+	storage_error = 'storage/error', /** Storage error */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
+}
+
+export const HttpErrorCodes = {
+	'auth/not-authenticated': 403, /** Api request not authenticated */
+	'blockchain/transaction-failed': 500, /** Blockchain transaction: execution as faild */
+	'blockchain/invalid-amount': 400, /** Blockchain transaction: invalid amount */
+	'blockchain/unauthorized': 403, /** Blockchain transaction: unauthorized */
+	'blockchain/invalid-wallet': 400, /** Blockchain wallet: invalid */
+	'blockchain/wallet-not-found': 404, /** Blockchain wallet: not found */
+	'database/delete-failed': 500, /** Database delete: execution as faild */
+	'database/insert-failed': 500, /** Database insert: execution as faild */
+	'database/update-failed': 500, /** Database update: execution as faild */
+	'database/select-failed': 500, /** Database select: execution as faild */
+	'notification/failed': 500, /** Notification: failed */
+	'internal/server-error': 500, /** Api fail to execute */
+	'moderation/failed': 500, /** The media failed the moderation validation */
+	'parameter/invalid': 400, /** Api request receive wrong data parameter */
+	'storage/error': 500, /** Storage error */
+	'unauthorized': 403, /** Api request unauthorized */
 }
