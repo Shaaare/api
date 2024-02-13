@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       disposable_email_domain: {
@@ -593,7 +593,10 @@ export interface Database {
       }
     }
     Functions: {
-      [_ in never]: never
+      check_ob_step_all_done: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       kyc_status:

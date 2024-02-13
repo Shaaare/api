@@ -1,9 +1,9 @@
 import { supabaseService } from '../database/supabase-client.ts'
 
 /**
- * @param {number} duration - Duration in seconds. Default is 60 seconds.
+ * @param {number} duration - Duration in seconds. Default is 180 seconds.
  */
-export const getSignedUrl = async (path: string, height: number, duration = 60) => {
+export const getSignedUrl = async (path: string, height: number, duration = 180) => {
 	let publicUrl: string | undefined
   
 	const { data, error } = await supabaseService
