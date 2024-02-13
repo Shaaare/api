@@ -9,10 +9,10 @@ import { TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-console.log('Start `reward-webhook` EF')
-
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
+
+Logger.info('Start `reward-webhook` EF')
 
 export interface IRewardWebhookRequest {
 	webhookId: string;
@@ -50,32 +50,24 @@ Deno.serve(async (req) => {
 		const i18n = i18nInitializer()
 	
 		/** Check hook ip address */
-		if (!verifyHookWhitelisted(ip)) {
-			Logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
-		}
+		if (!verifyHookWhitelisted(ip)) return Logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
 
 		/** Check hook id */
-		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
-			Logger.fatalError(ErrorCodes.unauthorized, `WebhookId not authorized: ${request.webhookId}`)
-		}
+		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) return Logger.fatalError(ErrorCodes.unauthorized, `WebhookId not authorized: ${request.webhookId}`)
 
 		/** Check hook type */
-		if (request.type !== 'MINED_TRANSACTION') {
-			Logger.fatalError(ErrorCodes.unauthorized, `Type not authorized: ${request.type}`)
-		}
+		if (request.type !== 'MINED_TRANSACTION') return Logger.fatalError(ErrorCodes.unauthorized, `Type not authorized: ${request.type}`)
 
 		/** Check alchemy signature */
 		const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
-		if (!isValidSignature) {
-			Logger.fatalError(ErrorCodes.unauthorized, `Signature not authorized: ${alchemySignature}`)
-		}
+		if (!isValidSignature) return Logger.fatalError(ErrorCodes.unauthorized, `Signature not authorized: ${alchemySignature}`)
 
 		/** Fees */
 		let fees = 0.0
 		const gasUsed = request?.event?.transaction?.gas
 		const gasPrice = request?.event?.transaction?.gasPrice
-		if (!gasUsed) Logger.fatalError(ErrorCodes.internal_server_error, `Gas used not found on ${request.event?.transaction?.hash}.`)
-		if (!gasPrice) Logger.fatalError(ErrorCodes.internal_server_error, `Gas price not found on ${request.event?.transaction?.hash}.`)
+		if (!gasUsed) return Logger.fatalError(ErrorCodes.internal_server_error, `Gas used not found on ${request.event?.transaction?.hash}.`)
+		if (!gasPrice) return Logger.fatalError(ErrorCodes.internal_server_error, `Gas price not found on ${request.event?.transaction?.hash}.`)
 		const gasCost = gasPrice * gasUsed
 		fees = parseFloat(formatEther(gasCost))
 
@@ -87,7 +79,7 @@ Deno.serve(async (req) => {
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {
-				Logger.fatalError(ErrorCodes.blockchain_tx_failed, e)
+				return Logger.fatalError(ErrorCodes.blockchain_tx_failed, e)
 			}
 		}
 
@@ -101,9 +93,8 @@ Deno.serve(async (req) => {
 		}).match({
 			hash: request.event.transaction.hash,
 		}).select()
-		if (error) console.error(ErrorCodes.db_update_failed, error.message)
-		if (!data || data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
-		if (error) Logger.fatalError(ErrorCodes.db_update_failed, error.message)
+		if (error) return Logger.fatalError(ErrorCodes.db_update_failed, error)
+		if (!data || data.length === 0) return Logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
 
 		/** Notify user */
 		if (status === 'success' && data) {
@@ -115,7 +106,7 @@ Deno.serve(async (req) => {
 		}
 
 	} catch (e) {
-		Logger.error(ErrorCodes.internal_server_error, e)
+		return Logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
 
 	/** Response */

@@ -13,6 +13,8 @@ export enum ErrorCodes {
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
+	post_rejected = 'post/rejected', /** Post rejected */
+	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	storage_error = 'storage/error', /** Storage error */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 }
@@ -32,6 +34,8 @@ export const HttpErrorCodes = {
 	'internal/server-error': 500, /** Api fail to execute */
 	'moderation/failed': 500, /** The media failed the moderation validation */
 	'parameter/invalid': 400, /** Api request receive wrong data parameter */
+	'post/rejected': 400, /** Post rejected by moderation */
+	'profile-pic/rejected': 400, /** Profile picture rejected */
 	'storage/error': 500, /** Storage error */
 	'unauthorized': 403, /** Api request unauthorized */
 }

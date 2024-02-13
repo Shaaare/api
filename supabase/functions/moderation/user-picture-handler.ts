@@ -1,23 +1,22 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,
 	moderationResponse: ModerationResponse,
 	path: string,
-): Promise<boolean> => {
-	console.info(`User ${userRecord.id} profile_pic moderation labels: %o`, moderationResponse.labels)
+): Promise<Response> => {
+	Logger.info(`User ${userRecord.id} profile_pic moderation labels: ${moderationResponse.labels}`)
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
-		
-		if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
-		
-		if (deletedMedia.error)
-			console.error('Picture deletion of user %s failed with %o', userRecord.id, deletedMedia.error)
+		if (deletedMedia.error) Logger.error(ErrorCodes.storage_error, deletedMedia.error)
+		if (deletedMedia.data) Logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
-		/** Update the user profile pic url */
+		/** User profile pic rejected */
 		const updatedUser = await supabaseService
 			.from('user')
 			.update({
@@ -27,14 +26,18 @@ export const userPictureHandler = async (
 			})
 			.eq('id', userRecord.id)
 			.select()
-		if (updatedUser.error)
-			console.error('Update of user %s profile picture failed with %o', userRecord.id, updatedUser.error)
-		/** Success log */
-		console.info(`Moderation failed for picture of User ${userRecord.id}, his media has been deleted`)
-		return false
+		if (updatedUser.error)Logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
+		if (!updatedUser.data || updatedUser.data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
+
+		/** Response */
+		Logger.warn(ErrorCodes.profile_pic_rejected, `Moderation as rejected the profile picture of user ${userRecord.id}.`)
+		return new Response(
+			JSON.stringify('ok'),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
 	}
 
-	/** Update value user */
+	/** Profile picture approved */
 	const updatedUser = await supabaseService
 		.from('user')
 		.update({
@@ -42,11 +45,13 @@ export const userPictureHandler = async (
 		})
 		.eq('id', userRecord.id)
 		.select()
-	if (updatedUser.error) {
-		console.error('Upadate of user %s failed with %o', userRecord.id, updatedUser)
-		throw new Error(`Profile pic moderation failed for user ${userRecord.id}`)
-	}
-	console.info(`Picture of user ${userRecord.id} has passed the moderation stage.`)
+	if (updatedUser.error) Logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
+	if (!updatedUser.data || updatedUser.data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`)
 
-	return true
+	/** Response */
+	Logger.info(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
+	return new Response(
+		JSON.stringify('ok'),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
 }

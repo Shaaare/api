@@ -7,11 +7,14 @@ import {
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { Logger, logLabelParser } from '../utils/error/logger.ts';
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
 const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
+
+const logLevel = logLabelParser(Deno.env.get('DEBUG') || 'debug')
 
 const secondLevelValidation: Record<string, boolean> = {
 	Nudity: false,
@@ -89,15 +92,9 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${path}`)
 
 	// Call Rekognition
-	let response: DetectModerationLabelsCommandOutput | undefined
-	try {
-		response = await client.send(labelsCommand)
-	} catch (e) {
-		console.error(e)
-		throw new Error(`RekognitionClient as failed with ${path}`)
-	}
+	const response = await client.send(labelsCommand)
 	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
-	console.info(`Rekognition response from ${path}:`, response)
+	Logger.info(`Rekognition response from ${path}: ${response}`)
 
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
