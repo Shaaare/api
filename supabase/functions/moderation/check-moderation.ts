@@ -1,20 +1,17 @@
 import { imageSize } from 'npm:image-size@1.1.1'
 import {
 	DetectModerationLabelsCommand,
-	DetectModerationLabelsCommandOutput,
 	ModerationLabel,
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
-import { Logger, logLabelParser } from '../utils/error/logger.ts';
+import { Logger } from '../utils/error/logger.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
 const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
-
-const logLevel = logLabelParser(Deno.env.get('DEBUG') || 'debug')
 
 const secondLevelValidation: Record<string, boolean> = {
 	Nudity: false,

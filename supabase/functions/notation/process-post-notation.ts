@@ -5,8 +5,8 @@ import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { OpenAIDetail } from './process-openai-notation.ts'
-import { Logger } from '../utils/error/logger.ts';
-import { ErrorCodes } from '../utils/error/codes.error.ts';
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
