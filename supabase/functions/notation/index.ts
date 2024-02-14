@@ -1,11 +1,12 @@
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
+import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
-console.log('Start `notation` EF')
+Logger.info('Start `notation` EF')
 
 export interface INotationRequest {
 	type: 'UPDATE'
