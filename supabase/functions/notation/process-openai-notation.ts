@@ -2,6 +2,7 @@ import OpenAI from 'npm:openai@^4.25.0'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
+import { Logger } from '../utils/error/logger.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
@@ -53,20 +54,20 @@ const formatResponse = (gptResponse: OpenAI.Chat.Completions.ChatCompletion, med
 	let dataString = ''
 	if (gptResponse) {
 		if (gptResponse.choices && gptResponse.choices.length > 0) {			
-			console.log(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
+			Logger.log(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''
 		}
 	}
 
-	console.log(`Choice selected for ${media_url}: ${dataString}`)
+	Logger.log(`Choice selected for ${media_url}: ${dataString}`)
 
 	let output: INotationResponse
 	try {
 		const outputString = dataString.replace(/```json|```|\n|\t/g, '')
 		output = JSON.parse(outputString)
 	} catch (e) {
-		console.error(ErrorCodes.internal_server_error, e)
+		Logger.error(ErrorCodes.internal_server_error, e)
 		throw new Error('OpenAI response parsing as failed.')
 	}
 	return output
@@ -97,15 +98,14 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 			const { type, message, status, error, headers } = e
 			if (type) {
 				const openAiError = new OpenAI.APIError(status, error, message, headers)
-				console.error(openAiError)
+				Logger.error(ErrorCodes.openai_api_error, openAiError)
 			}
-			else console.error(e)
-			
+			else Logger.error(ErrorCodes.openai_failed, e)
 			throw new Error('OpenAI processing as failed.')
 		}
 
 	} catch (e) {
-		console.error(ErrorCodes.internal_server_error, e)
+		Logger.error(ErrorCodes.internal_server_error, e)
 		throw new Error('OpenAI processing as failed.')
 	}
 

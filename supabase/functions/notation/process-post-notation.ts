@@ -5,6 +5,8 @@ import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { OpenAIDetail } from './process-openai-notation.ts'
+import { Logger } from '../utils/error/logger.ts';
+import { ErrorCodes } from '../utils/error/codes.error.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
@@ -14,22 +16,22 @@ const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord): boolean => {
 	let isValid = true
 
 	if (NEW.moderation !== 'approved') {
-		console.error(`Post ${OLD.id} not approved by the moderation.`)
+		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.moderation === OLD.moderation){
-		console.error(`Post ${OLD.id} moderation status not changed.`)
+		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
 	if (NEW.has_user_approval) {
-		console.error(`Post ${OLD.id} already approved by user ${OLD.user_id}.`)
+		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} already approved by user ${OLD.user_id}.`)
 		isValid = false
 	}
 
 	if (OLD.status === 'published') {
-		console.error(`Post ${OLD.id} already published.`)
+		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} already published.`)
 		isValid = false
 	}
 
@@ -48,7 +50,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 
-		console.info({ post: id, media_url })
+		Logger.log({ post: id, media_url })
 
 		// /** Notation */
 		const path = retrieveMediaPath(media_url, table)
@@ -56,7 +58,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 		if (!resizedMediaUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: OPENAI_INPUT_IMAGE_DETAIL } )
 		const score = notationResponse.overallScore || 0
-		console.info(`User ${id} profile pic score: ${score}`)
+		Logger.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
@@ -70,26 +72,26 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 				.eq('id', id)
 				.select()
 			if (updatedPost.error) {
-				console.error(updatedPost.error)
+				Logger.error(ErrorCodes.db_update_failed, updatedPost.error)
 				throw new Error(`Post ${OLD.id} score not updated.`)
 			}
 			if (!updatedPost.data[0]) throw new Error(`Post ${id} score not updated.`)
-			console.info(`Post ${OLD.id} score updated with ${score}.`)
+			Logger.success(`Post ${OLD.id} score updated with ${score}.`)
 		}
 
 		/** If not valid score */
 		else {
-			console.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
+			Logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
   
 			/** Delete image in storage */
 			const path = retrieveMediaPath(media_url, table)
 			if (!path || path === '') throw new Error(`Path found from ${media_url}`)
 			const deletedMedia = await supabaseService.storage.from('global').remove([path])
 			if(deletedMedia.error) {
-				console.error(deletedMedia.error)
+				Logger.error(ErrorCodes.storage_error, deletedMedia.error)
 				throw new Error(`Media deletion of post ${id} failed`)
 			}
-			if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+			if(deletedMedia.data) Logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 			
 			/** Update the post */
 			const updatedPost = await supabaseService
@@ -106,12 +108,12 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 				.select()
 			if (!updatedPost) throw new Error(`Reset media_url and score of post ${id} failed.`)
 			if (updatedPost.error) {
-				console.error(updatedPost.error)
+				Logger.error(ErrorCodes.db_update_failed, updatedPost.error)
 				throw new Error(`Upadate of post ${id} failed.`)
 			}
 			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
 			
-			console.info(`'media_url' of post ${id} has been reset.`)
+			Logger.success(`'media_url' of post ${id} has been reset.`)
 		}
 
 	} else throw new Error(`Post ${id} notation canceled.`)

@@ -12,6 +12,8 @@ export enum ErrorCodes {
 	notification_failed = 'notification/failed', /** Notification: failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
+	openai_api_error = 'openai/api-error', /** OpenAI API error */
+	openai_failed = 'openai/failed', /** OpenAI request failed */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	post_rejected = 'post/rejected', /** Post rejected */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */

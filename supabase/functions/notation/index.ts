@@ -1,5 +1,4 @@
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { ErrorResponse } from '../utils/error/error-response.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
@@ -22,36 +21,36 @@ const verifyTable = (table: string): boolean => {
 
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+	if (!isServiceRole) return Logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 	
 	const { type, table, record, old_record, schema } = await req.json() as INotationRequest
 	
 	/** Check type */
-	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)
-	if (type !== 'UPDATE') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.', 400)
+	if (!type) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing type.')
+	if (type !== 'UPDATE') return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid type.')
 
 	/** Check is valid table */
-	if (!table) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing table.', 400)
-	if (!verifyTable(table)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid table.', 400)
+	if (!table) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing table.')
+	if (!verifyTable(table)) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid table.')
 
 	/** Check records */
-	if (!record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing record.', 400)
-	if (!old_record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing old_record.', 400)
+	if (!record) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing record.')
+	if (!old_record) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing old_record.')
 
 	/** Check schema */
-	if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
-	if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
+	if (!schema) return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing schema.')
+	if (schema !== 'public') return Logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid schema.')
 
 	/** Post processing */
 	if (table === 'post') {
 		const OLD = old_record as PostRecord
 		processPostNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				console.info(`Post ${OLD.id} notation process finished.`)
+				Logger.info(`Post ${OLD.id} notation process finished.`)
 			})
 			.catch((e) => {
-				console.error(`Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
-				console.error(e)
+				Logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
+				Logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}
 
@@ -60,11 +59,11 @@ Deno.serve(async (req) => {
 		const OLD = old_record as UserRecord
 		processProfilePicNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				console.info(`User ${OLD.id} profile picture notation process finished.`)
+				Logger.info(`User ${OLD.id} profile picture notation process finished.`)
 			})
 			.catch((e) => {
-				console.error(`User ${OLD.id} profile picture notation process failed.`)
-				console.error(e)
+				Logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
+				Logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}
 

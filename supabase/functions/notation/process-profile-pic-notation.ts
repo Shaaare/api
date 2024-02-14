@@ -1,4 +1,6 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts';
+import { Logger } from '../utils/error/logger.ts';
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
@@ -13,17 +15,17 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	let isValid = true
 
 	if (NEW.profile_pic_moderation !== 'approved') {
-		console.error(`User ${OLD.id} not approved by the moderation.`)
+		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.profile_pic_moderation === OLD.profile_pic_moderation){
-		console.error(`User ${OLD.id} moderation status not changed.`)
+		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
 	if (OLD.has_user_approval) {
-		console.error(`User ${OLD.id} already approved.`)
+		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} already approved.`)
 		isValid = false
 	}
 
@@ -42,7 +44,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
-		console.info({ user: id, profile_pic })
+		Logger.log({ user: id, profile_pic })
   
 
 		/** Notation */
@@ -51,7 +53,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: OPENAI_INPUT_IMAGE_DETAIL } )
 		const score = notationResponse.overallScore
-		console.info(`User ${id} profile pic score: ${score}`)
+		Logger.info(`User ${id} profile pic score: ${score}`)
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
@@ -64,23 +66,23 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.eq('id', id)
 				.select()
 			if (updateUser.error) {
-				console.error(updateUser.error)
+				Logger.error(ErrorCodes.db_update_failed, updateUser.error)
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
 			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
-			console.info(`Post ${id} profile pic score updated with ${score}.`)
+			Logger.info(`Post ${id} profile pic score updated with ${score}.`)
 		}else{
-			console.info(`User ${id} profile pic score not updated.`)
+			Logger.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
 			const path = retrieveMediaPath(profile_pic, table)
 			if (!path || path === '') throw new Error(`Path found from ${profile_pic}`)
 			const deletedMedia = await supabaseService.storage.from('global').remove([path])
 			if(deletedMedia.error) {
-				console.error(deletedMedia.error)
+				Logger.error(ErrorCodes.storage_error, deletedMedia.error)
 				throw new Error(`Media deletion of post ${id} failed`)
 			}
-			if(deletedMedia.data) console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+			if(deletedMedia.data) Logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 			
 			/** Update user */
 			const updateUser = await supabaseService
@@ -94,12 +96,12 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				.select()
 			if (!updateUser) throw new Error(`User ${id} profile pic score not updated.`)
 			if (updateUser.error) {
-				console.error(updateUser.error)
+				Logger.error(ErrorCodes.db_update_failed, updateUser.error)
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
 			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
       
-			console.info(`Reset profile pic of user ${id}`)
+			Logger.info(`Reset profile pic of user ${id}`)
 		}
 
 	} else throw new Error(`User ${id} Profile picture notation canceled.`)
