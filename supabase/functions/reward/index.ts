@@ -11,8 +11,9 @@ import { KycRecord, PostRecord, TxType, UserRecord } from '../utils/types/common
 import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
+import { Logger } from '../utils/error/logger.ts'
 
-console.log('Start `reward` EF')
+Logger.log('Start `reward` EF')
 
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
@@ -51,25 +52,34 @@ const verifyAmount = (rewardType: TxType, amount: number): boolean => {
 
 Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return ErrorResponse(ErrorCodes.auth_not_authenticated, 'Unauthorized.', 401)
+	if (!isServiceRole) return Logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
 	try {
 		const { type, table, record, old_record, schema } = await req.json() as IRewardRequest
 
 		/** Check type */
-		if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)
+		if (!type) {
+			Logger.warn(ErrorCodes.parameter_invalid, 'Missing type.')
+			return ErrorResponse(ErrorCodes.parameter_invalid)
+		}
 
 		/** Check is valid table */
-		if (!table) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing table.', 400)
-		if (!verifyTable(table)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid table.', 400)
+		if (!table || !verifyTable(table)) {
+			Logger.warn(ErrorCodes.parameter_invalid, 'Invalid table.')
+			return ErrorResponse(ErrorCodes.parameter_invalid)
+		}
 
 		/** Check records */
-		if (!record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing record.', 400)
-		if (!old_record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing old_record.', 400)
+		if (!record || !old_record) {
+			Logger.warn(ErrorCodes.parameter_invalid, 'Invalid records.')
+			return ErrorResponse(ErrorCodes.parameter_invalid)
+		}
 
 		/** Check schema */
-		if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
-		if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
+		if (!schema || schema !== 'public') {
+			Logger.warn(ErrorCodes.parameter_invalid, 'Invalid schema.')
+			return ErrorResponse(ErrorCodes.parameter_invalid)
+		}
 
 		/** Prepare reward */
 		let rewardValues: IPrepareRewardResponse
@@ -77,43 +87,35 @@ Deno.serve(async (req) => {
 		else if (table === 'user') rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
 		else if (table === 'kyc') rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
 		else {
-			console.error(`Reward '${table}' not supported.`)
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, `Reward '${table}' not supported.`)
 		}
 
 		/** Verify is valid reward values */
 		const { user_id, rewardType, post_id, to, amount } = rewardValues
 		if (!user_id) {
-			console.error('Missing user_id.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Missing user_id.')
 		}
 		if (!rewardType) {
-			console.error('Missing reward type.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Missing reward type.')
 		}
 		if (!verifyRewardType(rewardType)) {
-			console.error('Invalid reward type.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Invalid reward type.')
 		}
 		if (!to) {
-			console.error('Missing to address.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Missing to address.')
 		}
 		if (!isAddress(to)) {
-			console.error('Invalid to address.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Invalid to address.')
 		}
 		if (!amount) {
-			console.error('Missing amount.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Missing amount.')
 		}
 		if (!verifyAmount(rewardType, amount)) {
-			console.error('Amount exceeds max value.')
-			return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+			return Logger.fatalError(ErrorCodes.unauthorized, 'Amount exceeds max value.')
 		}
 
 		try {
-			console.info(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
+			Logger.log(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
 			
 			/** Publish post */
 			if (table === 'post' && post_id) {
@@ -124,10 +126,10 @@ Deno.serve(async (req) => {
 					})
 					.eq('id', post_id)
 					.select()
-				if (!updateStatusResponse) return ErrorResponse(ErrorCodes.db_update_failed, 'Error updating post status.')
-				if (updateStatusResponse.error) return ErrorResponse(ErrorCodes.db_update_failed, updateStatusResponse.error.message)
-				if (updateStatusResponse.data?.length === 0) return ErrorResponse(ErrorCodes.db_update_failed, 'Post not found.')
-				console.info(`Post ${post_id} has published.`)
+				if (!updateStatusResponse) return Logger.fatalError(ErrorCodes.db_update_failed, 'Error updating post status.')
+				if (updateStatusResponse.error) return Logger.fatalError(ErrorCodes.db_update_failed, updateStatusResponse.error.message)
+				if (updateStatusResponse.data?.length === 0) return Logger.fatalError(ErrorCodes.db_update_failed, 'Post not found.')
+				Logger.success(`Post ${post_id} has published.`)
 			}
 
 			/** XKO Transfert */
@@ -135,9 +137,9 @@ Deno.serve(async (req) => {
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
-			if (!tx) return ErrorResponse(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
+			if (!tx) return Logger.fatalError(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-			console.info(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
+			Logger.log(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
@@ -168,14 +170,16 @@ Deno.serve(async (req) => {
 			const transaction = data? data[0] : undefined
 	
 			/** Error response */
-			if (error) console.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
-			if (!transaction) console.error(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
-	
+			if (error) return Logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
+			if (!transaction) return Logger.fatalError(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
+			
+			/** Success */
+			Logger.success(`Transaction ${transaction.hash} from post ${post_id} saved to database.`)
 		} catch (e) {
-			console.error(ErrorCodes.internal_server_error, e)
+			return Logger.fatalError(ErrorCodes.internal_server_error, e)
 		}
 	} catch(e) {
-		return ErrorResponse(ErrorCodes.internal_server_error, e, 500)
+		return Logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
 
 	return new Response(

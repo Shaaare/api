@@ -35,6 +35,11 @@ export class Logger {
 		if (LogLevel[logLabel] <= LogLevel.info) console.log('[INFO]', value)
 	}
 	
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	static success(value: any) {
+		console.log('[SUCCESS]', value)
+	}
+
 	static warn(code: ErrorCodes, error: string | Error) {
 		const logLabel = logLabelParser(LOG_LEVEL)
 		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] ${code}`, error)
