@@ -3,6 +3,8 @@ import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { TxType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
+import { Logger } from '../utils/error/logger.ts';
+import { ErrorCodes } from '../utils/error/codes.error.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
@@ -18,36 +20,36 @@ const verifyUserRewardable = ({
 	
 	/** Check user approval */
 	if (!has_user_approval) {
-		console.warn(`User ${id}: not approved profile picture.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: not approved profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture */
 	if (!profile_pic || profile_pic === '') {
-		console.warn(`User ${id}: haven't profile picture.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: haven't profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture moderation */
 	if (!profile_pic_moderation || profile_pic_moderation !== 'approved') {
-		console.warn(`User ${id}: profile picture not approved by moderation.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture not approved by moderation.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture score */
 	if (profile_pic_score === null || profile_pic_score === undefined) {
-		console.warn(`User ${id}: profile picture score ${profile_pic_score} not valid.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture score ${profile_pic_score} not valid.`)
 		isRewardable = false
 	}
 
 	/** Check score >= at NOTATION_SCORE_MIN */
 	if (profile_pic_score && profile_pic_score < NOTATION_SCORE_MIN) {
-		console.warn(`User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
 	if (profile_pic_score && profile_pic_score > NOTATION_SCORE_MAX) {
-		console.warn(`User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
 		isRewardable = false
 	}
 

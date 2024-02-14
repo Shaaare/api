@@ -83,11 +83,15 @@ Deno.serve(async (req) => {
 
 		/** Prepare reward */
 		let rewardValues: IPrepareRewardResponse
-		if (table === 'post') rewardValues = await preparePostReward({ type, table, record, old_record, schema })
-		else if (table === 'user') rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
-		else if (table === 'kyc') rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
-		else {
-			return Logger.fatalError(ErrorCodes.unauthorized, `Reward '${table}' not supported.`)
+		try {
+			if (table === 'post') rewardValues = await preparePostReward({ type, table, record, old_record, schema })
+			else if (table === 'user') rewardValues = await prepareProfilePicReward({ type, table, record, old_record, schema })
+			else if (table === 'kyc') rewardValues = await prepareKycReward({ type, table, record, old_record, schema })
+			else {
+				return Logger.fatalError(ErrorCodes.unauthorized, `Reward '${table}' not supported.`)
+			}
+		} catch(e) {
+			return Logger.fatalError(ErrorCodes.unauthorized, e)
 		}
 
 		/** Verify is valid reward values */
