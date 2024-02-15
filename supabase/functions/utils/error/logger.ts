@@ -12,42 +12,66 @@ enum LogLevel {
 	'error' = 3,
 }
 
-const getLogLevel = (logLevel: string): number => {
-	let level: LogLabel = 'debug'
-
-	if (logLevel.toLowerCase() === 'info') level = 'info'
-	if (logLevel.toLowerCase() === 'warn') level = 'warn'
-	if (logLevel.toLowerCase() === 'error') level = 'error'
-
-	return LogLevel[level]
-}
-
 export class Logger {
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	static debug(value: any) {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel == LogLevel.debug) console.log('⚪ [DEBUG]', value)
+	private id: string | undefined
+
+	constructor({ id }: { id?: string }) {
+		if (id) this.id = id
+	}
+
+	private getLogLevel = (logLevel: string): number => {
+		let level: LogLabel = 'debug'
+	
+		if (logLevel.toLowerCase() === 'info') level = 'info'
+		if (logLevel.toLowerCase() === 'warn') level = 'warn'
+		if (logLevel.toLowerCase() === 'error') level = 'error'
+	
+		return LogLevel[level]
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	static info(value: any) {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel <= LogLevel.info) console.log('🔵 [INFO]', value)
+	public debug(value: any) {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel == LogLevel.debug) {
+			let tags = '[DEBUG]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.log(`⚪ ${tags}`, value)
+		}
+	}
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	public info(value: any) {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel <= LogLevel.info) {
+			let tags = '[INFO]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.log(`🔵 ${tags}`, value)
+		}
 	}
 	
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	static success(value: any) {
-		console.log('🟢 [SUCCESS]', value)
+	public success(value: any) {
+		let tags = '[SUCCESS]'
+		if (this.id) tags = `${tags} [${this.id}]`
+		console.log(`🟢 ${tags}`, value)
 	}
 
-	static warn(code: ErrorCodes, error: string | Error) {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel <= LogLevel.warn) console.log(`🟠 [WARNING] [${code}]`, error)
+	public warn(code: ErrorCodes, error: string | Error) {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel <= LogLevel.warn) {
+			let tags = '[WARNING]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.log(`🟠 ${tags} [${code}]`, error)
+		}
 	}
 
-	static fatalWarn(code: ErrorCodes, error: string | Error): Response {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel <= LogLevel.warn) console.log(`🟠 [WARNING] [${code}]`, error)
+	public fatalWarn(code: ErrorCodes, error: string | Error): Response {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel <= LogLevel.warn) {
+			let tags = '[WARNING]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.log(`🟠 ${tags} [${code}]`, error)
+		}
 
 		return new Response(
 			JSON.stringify(''),
@@ -55,14 +79,22 @@ export class Logger {
 		)
 	}
 
-	static error(code: ErrorCodes, error: string | Error | PostgrestError) {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel <= LogLevel.error) console.error(`🔴 [ERROR] [${code}]`, error)	
+	public error(code: ErrorCodes, error: string | Error | PostgrestError) {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel <= LogLevel.error) {
+			let tags = '[ERROR]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.error(`🔴 ${tags} [${code}]`, error)
+		}
 	}
 
-	static fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
-		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel <= LogLevel.error) console.error(`🔴 [ERROR] [${code}]`, error)
+	public fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
+		const logLevel = this.getLogLevel(LOG_LEVEL)
+		if (logLevel <= LogLevel.error) {
+			let tags = '[ERROR]'
+			if (this.id) tags = `${tags} [${this.id}]`
+			console.error(`🔴 ${tags} [${code}]`, error)
+		}
 
 		return new Response(
 			JSON.stringify(''),

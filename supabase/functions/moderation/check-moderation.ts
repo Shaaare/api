@@ -56,7 +56,7 @@ export interface ModerationResponse {
 	labels: ModerationLabel[]
 }
 
-export const checkModeration = async (path: string): Promise<ModerationResponse> => {
+export const checkModeration = async (path: string, logger: Logger): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
 	// And use transform to reduce his size
 	const signedUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
@@ -91,7 +91,7 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	// Call Rekognition
 	const response = await client.send(labelsCommand)
 	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
-	Logger.debug({
+	logger.debug({
 		rekognition_response: {
 			path,
 			response 

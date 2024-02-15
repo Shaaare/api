@@ -8,13 +8,14 @@ export const userPictureHandler = async (
 	userRecord: UserRecord,
 	moderationResponse: ModerationResponse,
 	path: string,
+	logger: Logger
 ): Promise<Response> => {
-	Logger.info(`User ${userRecord.id} profile picture: moderation label(s): ${moderationResponse.labels}`)
+	logger.info(`User ${userRecord.id} profile picture: moderation label(s): ${moderationResponse.labels}`)
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
-		if (deletedMedia.error) Logger.error(ErrorCodes.storage_error, deletedMedia.error)
-		if (deletedMedia.data) Logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+		if (deletedMedia.error) logger.error(ErrorCodes.storage_error, deletedMedia.error)
+		if (deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
 		/** User profile pic rejected */
 		const updatedUser = await supabaseService
@@ -26,11 +27,11 @@ export const userPictureHandler = async (
 			})
 			.eq('id', userRecord.id)
 			.select()
-		if (updatedUser.error)Logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-		if (!updatedUser.data || updatedUser.data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
+		if (updatedUser.error) logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
+		if (!updatedUser.data || updatedUser.data.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
 
 		/** Response */
-		Logger.warn(ErrorCodes.profile_pic_rejected, `Moderation as rejected the profile picture of user ${userRecord.id}.`)
+		logger.warn(ErrorCodes.profile_pic_rejected, `Moderation as rejected the profile picture of user ${userRecord.id}.`)
 		return new Response(
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },
@@ -45,11 +46,11 @@ export const userPictureHandler = async (
 		})
 		.eq('id', userRecord.id)
 		.select()
-	if (updatedUser.error) Logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-	if (!updatedUser.data || updatedUser.data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`)
+	if (updatedUser.error) logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
+	if (!updatedUser.data || updatedUser.data.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`)
 
 	/** Response */
-	Logger.success(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
+	logger.success(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },

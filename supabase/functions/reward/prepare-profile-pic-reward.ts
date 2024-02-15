@@ -3,8 +3,8 @@ import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { TxType, UserRecord } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
-import { Logger } from '../utils/error/logger.ts';
-import { ErrorCodes } from '../utils/error/codes.error.ts';
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
@@ -15,48 +15,48 @@ const verifyUserRewardable = ({
 	profile_pic_moderation,
 	profile_pic_score,
 	has_user_approval,
-}: UserRecord): boolean => {
+}: UserRecord, logger: Logger): boolean => {
 	let isRewardable = true
 	
 	/** Check user approval */
 	if (!has_user_approval) {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: not approved profile picture.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: not approved profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture */
-	if (!profile_pic || profile_pic === '') {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: haven't profile picture.`)
+	else if (!profile_pic || profile_pic === '') {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: haven't profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture moderation */
-	if (!profile_pic_moderation || profile_pic_moderation !== 'approved') {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture not approved by moderation.`)
+	else if (!profile_pic_moderation || profile_pic_moderation !== 'approved') {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture not approved by moderation.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture score */
-	if (profile_pic_score === null || profile_pic_score === undefined) {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture score ${profile_pic_score} not valid.`)
+	else if (profile_pic_score === null || profile_pic_score === undefined) {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture score ${profile_pic_score} not valid.`)
 		isRewardable = false
 	}
 
 	/** Check score >= at NOTATION_SCORE_MIN */
-	if (profile_pic_score && profile_pic_score < NOTATION_SCORE_MIN) {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
+	else if (profile_pic_score && profile_pic_score < NOTATION_SCORE_MIN) {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
-	if (profile_pic_score && profile_pic_score > NOTATION_SCORE_MAX) {
-		Logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
+	else if (profile_pic_score && profile_pic_score > NOTATION_SCORE_MAX) {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
 		isRewardable = false
 	}
 
 	return isRewardable
 }
 
-export async function prepareProfilePicReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {
+export async function prepareProfilePicReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
 	const rewardType: TxType = 'reward_profile_pic'
 
 	const NEW_USER = record as UserRecord
@@ -68,7 +68,7 @@ export async function prepareProfilePicReward({ type, table, record, old_record 
 	if (type !== 'UPDATE') throw new Error('Profile picture reward only on row update.')
 	if (profile_pic === null) throw new Error(`Profile picture not set for user ${id}.`)
 	if (OLD_USER.has_user_approval === NEW_USER.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${id}.`)
-	if (!verifyUserRewardable(NEW_USER)) throw new Error(`Profile picture not rewardable for user ${id}.`)
+	if (!verifyUserRewardable(NEW_USER, logger)) throw new Error(`Profile picture not rewardable for user ${id}.`)
 
 	const userWallet = await getUserWallet(id, supabaseService)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
