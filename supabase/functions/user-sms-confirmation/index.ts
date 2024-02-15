@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
 	/** Update user data in db */
 	const updateResponse = await supabase
 		.from('user')
-		.update({ verification_response: JSON.stringify({ twilio: verificationCheck }) })
+		.update({
+			mobile_phone: phoneNumber,
+			verification_response: JSON.stringify({ twilio: verificationCheck })
+		})
 		.eq('auth_id', authUser.id)
 		.select()
 	if (!updateResponse) return logger.fatalError(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
