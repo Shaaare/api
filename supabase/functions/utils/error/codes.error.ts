@@ -19,6 +19,7 @@ export enum ErrorCodes {
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	storage_error = 'storage/error', /** Storage error */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
+	user_verification_failed = 'user/verification-failed', /** User verification failed */
 }
 
 export const HttpErrorCodes: { [key: string]: number } = {

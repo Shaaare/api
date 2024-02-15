@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 		.create({ to: phoneNumber, channel: 'sms' })
 	if (!verificationInstance) return logger.fatalError(ErrorCodes.user_verification_failed, `Failed to send sms verification code to user ${authUser.id}.`)
 	logger.debug({ userId: authUser.id, verificationInstance })
-	
+
 	/** Save pendding verification data in db */
 	const updateResponse = await supabase
 		.from('user')
