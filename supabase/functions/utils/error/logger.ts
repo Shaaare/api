@@ -26,7 +26,7 @@ export class Logger {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static debug(value: any) {
 		const logLevel = getLogLevel(LOG_LEVEL)
-		if (logLevel == LogLevel.debug) console.log('⚪ [LOG]', value)
+		if (logLevel == LogLevel.debug) console.log('⚪ [DEBUG]', value)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
