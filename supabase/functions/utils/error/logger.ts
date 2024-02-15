@@ -107,7 +107,7 @@ export class Logger {
 			/** Time */
 			tags = `${tags} (time: ${Date.now() - this.start}ms)`
 
-			console.log(`🟠 ${tags} [${code}]`, error)
+			console.log(`⚠️ ${tags} [${code}]`, error)
 		}
 
 		return new Response(
