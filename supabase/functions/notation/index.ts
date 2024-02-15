@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 		const OLD = old_record as PostRecord
 		processPostNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				Logger.info(`Post ${OLD.id} notation process finished.`)
+				Logger.debug(`Post ${OLD.id} notation process finished.`)
 			})
 			.catch((e) => {
 				Logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 		const OLD = old_record as UserRecord
 		processProfilePicNotation({ type, table, record, old_record, schema })
 			.then(() => {
-				Logger.info(`User ${OLD.id} profile picture notation process finished.`)
+				Logger.debug(`User ${OLD.id} profile picture notation process finished.`)
 			})
 			.catch((e) => {
 				Logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
