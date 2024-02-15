@@ -1,4 +1,3 @@
-import { nanoid } from 'npm:nanoid@5.0.5'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { checkModeration } from './check-moderation.ts'
@@ -54,8 +53,7 @@ const resetModeration = async (table: 'post' | 'user', id: number, logger: Logge
 }
 
 Deno.serve(async (req) => {
-	const id = nanoid(6)
-	const logger = new Logger({ id })
+	const logger = new Logger()
 	
 	logger.debug('Start `moderation` EF')
 

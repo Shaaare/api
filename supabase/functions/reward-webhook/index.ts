@@ -1,4 +1,3 @@
-import { nanoid } from 'npm:nanoid@5.0.5'
 import { formatEther } from 'npm:ethers@6.9.1'
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
@@ -42,8 +41,7 @@ export interface IRewardWebhookRequest {
 }
 
 Deno.serve(async (req) => {
-	const id = nanoid(6)
-	const logger = new Logger({ id })
+	const logger = new Logger()
 
 	logger.debug('Start `reward-webhook` EF')
 	

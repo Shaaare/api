@@ -1,4 +1,3 @@
-import { nanoid } from 'npm:nanoid@5.0.5'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
@@ -19,8 +18,7 @@ const verifyTable = (table: string): boolean => {
 }
 
 Deno.serve(async (req) => {
-	const id = nanoid(6)
-	const logger = new Logger({ id })
+	const logger = new Logger()
 
 	logger.debug('Start `notation` EF')
 

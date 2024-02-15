@@ -1,4 +1,5 @@
 import { PostgrestError } from 'npm:@supabase/supabase-js@2.39.2'
+import { customAlphabet } from 'npm:nanoid@5.0.5'
 import { ErrorCodes, HttpErrorCodes } from './codes.error.ts'
 
 const LOG_LEVEL = Deno.env.get('DEBUG') || 'debug'
@@ -16,9 +17,14 @@ export class Logger {
 	private id: string | undefined
 	private start: number
 
-	constructor({ id }: { id?: string }) {
+	constructor() {
 		this.start = Date.now()
-		if (id) this.id = id
+		this.initId()
+	}
+
+	private initId () {
+		const nanoid = customAlphabet('0123456789', 6)
+		if (nanoid) this.id = nanoid()
 	}
 
 	private getLogLevel = (logLevel: string): number => {

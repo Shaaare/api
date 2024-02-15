@@ -1,4 +1,3 @@
-import { nanoid } from 'npm:nanoid@5.0.5'
 import { isAddress, parseEther } from 'npm:ethers@6.9.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -50,8 +49,7 @@ const verifyAmount = (rewardType: TxType, amount: number): boolean => {
 }
 
 Deno.serve(async (req) => {
-	const id = nanoid(6)
-	const logger = new Logger({ id })
+	const logger = new Logger()
 
 	logger.debug('Start `reward` EF')
 
