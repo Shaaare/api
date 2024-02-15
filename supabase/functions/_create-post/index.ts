@@ -9,7 +9,7 @@ console.log('Start `_create-post` EF')
 Deno.serve(async (req) => {
 	const { url } = await req.json()
 
-	if (!url) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing url.', 400)
+	if (!url) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing url.')
 
 	const supabase = createUserClient(req)
 	if (!supabase) throw new Error('Supabase client not started.')
