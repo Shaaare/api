@@ -13,7 +13,6 @@ import { Logger } from '../utils/error/logger.ts'
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
 
-const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
@@ -100,7 +99,7 @@ Deno.serve(async (req) => {
 		}).select()
 		if (error) return logger.fatalError(ErrorCodes.db_update_failed, error)
 		if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
-		logger.success(`Transaction ${request.event.transaction.hash} with status ${status} updated in database. (time: ${Date.now() - start}ms)`)
+		logger.success(`Transaction ${request.event.transaction.hash} with status ${status} updated in database.`)
 
 		/** Notify user */
 		if (status === 'success' && data) {
@@ -108,7 +107,7 @@ Deno.serve(async (req) => {
 			const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
 			sendNotification({ user_id, body: message }, supabaseService)
 				.then((res) => {
-					logger.success(`Notification sent to user ${user_id}. (time: ${Date.now() - start}ms)`)
+					logger.success(`Notification sent to user ${user_id}.`)
 					logger.debug({notification: res})
 				})
 				.catch((err) => logger.error(ErrorCodes.notification_failed, err))

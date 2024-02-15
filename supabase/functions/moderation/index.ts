@@ -11,7 +11,6 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ModerationResponse } from './check-moderation.ts'
 
-const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
@@ -92,7 +91,7 @@ Deno.serve(async (req) => {
 			}
 			const response = await postHandler(NEW_POST, moderation, path, logger)
 			
-			logger.debug(`Post ${NEW_POST.id} moderation process finished. (time: ${Date.now() - start}ms)`)
+			logger.debug(`Post ${NEW_POST.id} moderation process finished.`)
 			if (typeof response !== 'boolean') return response
 		}
 		/** Handle User */
@@ -121,7 +120,7 @@ Deno.serve(async (req) => {
 			}
 			const response = await userPictureHandler(NEW_USER, moderation, path, logger)
 
-			logger.debug(`User ${NEW_USER.id} profile picture moderation process finished. (time: ${Date.now() - start}ms)`)
+			logger.debug(`User ${NEW_USER.id} profile picture moderation process finished.`)
 			if (typeof response !== 'boolean') return response
 		}
 	} catch (error) {

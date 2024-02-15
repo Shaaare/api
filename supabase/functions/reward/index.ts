@@ -14,7 +14,6 @@ import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
@@ -147,10 +146,10 @@ Deno.serve(async (req) => {
 			const amountBigint = parseEther(amount.toString())
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) {
-				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain. (time: ${Date.now() - start}ms)`)
+				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain.`)
 			}
 
-			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}. (time: ${Date.now() - start}ms)`)
+			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
@@ -185,7 +184,7 @@ Deno.serve(async (req) => {
 			if (!transaction) return logger.fatalError(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
 			
 			/** Success */
-			logger.success(`Transaction ${transaction.hash} from ${table} ${post_id || user_id} saved to database. (time: ${Date.now() - start}ms)`)
+			logger.success(`Transaction ${transaction.hash} from ${table} ${post_id || user_id} saved to database.`)
 		} catch (e) {
 			return logger.fatalError(ErrorCodes.internal_server_error, e)
 		}

@@ -6,7 +6,6 @@ import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
-const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
@@ -51,10 +50,10 @@ Deno.serve(async (req) => {
 		const OLD = old_record as PostRecord
 		processPostNotation({ type, table, record, old_record, schema, logger })
 			.then(() => {
-				logger.debug(`Post ${OLD.id} notation process finished. (time: ${Date.now() - start}ms)`)
+				logger.debug(`Post ${OLD.id} notation process finished.`)
 			})
 			.catch((e) => {
-				logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed. Time: ${Date.now() - start}ms.`)
+				logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
 				logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}
@@ -64,10 +63,10 @@ Deno.serve(async (req) => {
 		const OLD = old_record as UserRecord
 		processProfilePicNotation({ type, table, record, old_record, schema }, logger)
 			.then(() => {
-				logger.debug(`User ${OLD.id} profile picture notation process finished. (time: ${Date.now() - start}ms)`)
+				logger.debug(`User ${OLD.id} profile picture notation process finished.`)
 			})
 			.catch((e) => {
-				logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed. Time: ${Date.now() - start}ms.`)
+				logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
 				logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}

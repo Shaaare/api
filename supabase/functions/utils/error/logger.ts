@@ -14,8 +14,10 @@ enum LogLevel {
 
 export class Logger {
 	private id: string | undefined
+	private start: number
 
 	constructor({ id }: { id?: string }) {
+		this.start = Date.now()
 		if (id) this.id = id
 	}
 
@@ -33,8 +35,14 @@ export class Logger {
 	public debug(value: any) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel == LogLevel.debug) {
+			
+			/** Tags */
 			let tags = '[DEBUG]'
 			if (this.id) tags = `${tags} [${this.id}]`
+			
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+			
 			console.log(`⚪ ${tags}`, value)
 		}
 	}
@@ -43,24 +51,41 @@ export class Logger {
 	public info(value: any) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.info) {
+			
+			/** Tags */
 			let tags = '[INFO]'
 			if (this.id) tags = `${tags} [${this.id}]`
+
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 			console.log(`🔵 ${tags}`, value)
 		}
 	}
 	
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	public success(value: any) {
+		/** Tags */
 		let tags = '[SUCCESS]'
 		if (this.id) tags = `${tags} [${this.id}]`
+
+		/** Time */
+		tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 		console.log(`🟢 ${tags}`, value)
 	}
 
 	public warn(code: ErrorCodes, error: string | Error) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
+			
+			/** Tags */
 			let tags = '[WARNING]'
 			if (this.id) tags = `${tags} [${this.id}]`
+
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 			console.log(`🟠 ${tags} [${code}]`, error)
 		}
 	}
@@ -68,8 +93,14 @@ export class Logger {
 	public fatalWarn(code: ErrorCodes, error: string | Error): Response {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
+			
+			/** Tags */
 			let tags = '[WARNING]'
 			if (this.id) tags = `${tags} [${this.id}]`
+
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 			console.log(`🟠 ${tags} [${code}]`, error)
 		}
 
@@ -82,8 +113,14 @@ export class Logger {
 	public error(code: ErrorCodes, error: string | Error | PostgrestError) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.error) {
+			
+			/** Tags */
 			let tags = '[ERROR]'
 			if (this.id) tags = `${tags} [${this.id}]`
+
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 			console.error(`🔴 ${tags} [${code}]`, error)
 		}
 	}
@@ -91,8 +128,14 @@ export class Logger {
 	public fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.error) {
+			
+			/** Tags */
 			let tags = '[ERROR]'
 			if (this.id) tags = `${tags} [${this.id}]`
+
+			/** Time */
+			tags = `${tags} (time: ${Date.now() - this.start}ms)`
+
 			console.error(`🔴 ${tags} [${code}]`, error)
 		}
 
