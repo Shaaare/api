@@ -16,22 +16,22 @@ const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord): boolean => {
 	let isValid = true
 
 	if (NEW.moderation !== 'approved') {
-		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} not approved by the moderation.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.moderation === OLD.moderation){
-		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} moderation status not changed.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
 	if (NEW.has_user_approval) {
-		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} already approved by user ${OLD.user_id}.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} already approved by user ${OLD.user_id}.`)
 		isValid = false
 	}
 
 	if (OLD.status === 'published') {
-		Logger.error(ErrorCodes.parameter_invalid, `Post ${OLD.id} already published.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} already published.`)
 		isValid = false
 	}
 
@@ -115,6 +115,5 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 			
 			Logger.success(`'media_url' of post ${id} has been reset.`)
 		}
-
-	} else throw new Error(`Post ${id} notation canceled.`)
+	}
 }

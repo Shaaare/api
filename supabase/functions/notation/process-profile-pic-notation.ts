@@ -15,17 +15,17 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord): boolean =>
 	let isValid = true
 
 	if (NEW.profile_pic_moderation !== 'approved') {
-		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} not approved by the moderation.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${OLD.id} not approved by the moderation.`)
 		isValid = false
 	}
 
 	if (NEW.profile_pic_moderation === OLD.profile_pic_moderation){
-		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} moderation status not changed.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${OLD.id} moderation status not changed.`)
 		isValid = false
 	}
 
 	if (OLD.has_user_approval) {
-		Logger.error(ErrorCodes.parameter_invalid, `User ${OLD.id} already approved.`)
+		Logger.warn(ErrorCodes.parameter_invalid, `User ${OLD.id} already approved.`)
 		isValid = false
 	}
 
@@ -103,6 +103,5 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
       
 			Logger.info(`Reset profile pic of user ${id}`)
 		}
-
-	} else throw new Error(`User ${id} Profile picture notation canceled.`)
+	}
 }
