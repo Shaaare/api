@@ -11,11 +11,6 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ModerationResponse } from './check-moderation.ts'
 
-const id = nanoid(6)
-const logger = new Logger({ id })
-
-logger.debug('Start `moderation` EF')
-
 interface WebhookPayload {
 	type: 'UPDATE'
 	table: 'post' | 'user'
@@ -24,7 +19,7 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
-const resetModeration = async (table: 'post' | 'user', id: number) => {
+const resetModeration = async (table: 'post' | 'user', id: number, logger: Logger) => {
 	/** Reset post moderation */
 	if (table === 'post') {
 		const postResponse = await supabaseService
@@ -59,6 +54,11 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 }
 
 Deno.serve(async (req) => {
+	const id = nanoid(6)
+	const logger = new Logger({ id })
+	
+	logger.debug('Start `moderation` EF')
+
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 	try {
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
 			if (NEW_POST.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${NEW_POST.id} already rewarded.`)
 
 			/** Reset old values from score and moderation */
-			await resetModeration(payload.table, NEW_POST.id)
+			await resetModeration(payload.table, NEW_POST.id, logger)
 
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
 			
 			/** Reset old values from score and moderation */
-			await resetModeration(payload.table, NEW_USER.id)
+			await resetModeration(payload.table, NEW_USER.id, logger)
 			
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })

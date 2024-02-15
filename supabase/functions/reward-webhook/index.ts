@@ -13,11 +13,6 @@ import { Logger } from '../utils/error/logger.ts'
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
 
-const id = nanoid(6)
-const logger = new Logger({ id })
-
-logger.debug('Start `reward-webhook` EF')
-
 export interface IRewardWebhookRequest {
 	webhookId: string;
 	id: string;
@@ -47,6 +42,11 @@ export interface IRewardWebhookRequest {
 }
 
 Deno.serve(async (req) => {
+	const id = nanoid(6)
+	const logger = new Logger({ id })
+
+	logger.debug('Start `reward-webhook` EF')
+	
 	try {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''

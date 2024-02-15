@@ -6,11 +6,6 @@ import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
-const id = nanoid(6)
-const logger = new Logger({ id })
-
-logger.debug('Start `notation` EF')
-
 export interface INotationRequest {
 	type: 'UPDATE'
 	table: 'post' | 'user'
@@ -24,6 +19,11 @@ const verifyTable = (table: string): boolean => {
 }
 
 Deno.serve(async (req) => {
+	const id = nanoid(6)
+	const logger = new Logger({ id })
+
+	logger.debug('Start `notation` EF')
+
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 	

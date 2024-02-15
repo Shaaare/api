@@ -14,11 +14,6 @@ import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-const id = nanoid(6)
-const logger = new Logger({ id })
-
-logger.debug('Start `reward` EF')
-
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 
@@ -55,6 +50,11 @@ const verifyAmount = (rewardType: TxType, amount: number): boolean => {
 }
 
 Deno.serve(async (req) => {
+	const id = nanoid(6)
+	const logger = new Logger({ id })
+
+	logger.debug('Start `reward` EF')
+
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
