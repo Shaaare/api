@@ -26,28 +26,28 @@ export class Logger {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static log(value: any) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] == LogLevel.debug) console.log('[LOG]', value)
+		if (LogLevel[logLabel] == LogLevel.debug) console.log('⚪', value)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static info(value: any) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.info) console.log('[INFO]', value)
+		if (LogLevel[logLabel] <= LogLevel.info) console.log('🔵', value)
 	}
 	
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static success(value: any) {
-		console.log('[SUCCESS]', value)
+		console.log('🟢', value)
 	}
 
 	static warn(code: ErrorCodes, error: string | Error) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [${code}]`, error)
 	}
 
 	static fatalWarn(code: ErrorCodes, error: string | Error): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),
@@ -57,12 +57,12 @@ export class Logger {
 
 	static error(code: ErrorCodes, error: string | Error | PostgrestError) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] [${code}]`, error)	
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [${code}]`, error)	
 	}
 
 	static fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),

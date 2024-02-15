@@ -91,7 +91,7 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	// Call Rekognition
 	const response = await client.send(labelsCommand)
 	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
-	Logger.info(`Rekognition response from ${path}: ${response}`)
+	Logger.log(`Rekognition response from ${path}: ${response}`)
 
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {
