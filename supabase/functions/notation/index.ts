@@ -1,11 +1,9 @@
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { ErrorResponse } from '../utils/error/error-response.ts'
+import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
-
-console.log('Start `notation` EF')
 
 export interface INotationRequest {
 	type: 'UPDATE'
@@ -20,50 +18,54 @@ const verifyTable = (table: string): boolean => {
 }
 
 Deno.serve(async (req) => {
+	const logger = new Logger()
+
+	logger.debug('Start `notation` EF')
+
 	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+	if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 	
 	const { type, table, record, old_record, schema } = await req.json() as INotationRequest
 	
 	/** Check type */
-	if (!type) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing type.', 400)
-	if (type !== 'UPDATE') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid type.', 400)
+	if (!type) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing type.')
+	if (type !== 'UPDATE') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid type.')
 
 	/** Check is valid table */
-	if (!table) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing table.', 400)
-	if (!verifyTable(table)) return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid table.', 400)
+	if (!table) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing table.')
+	if (!verifyTable(table)) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid table.')
 
 	/** Check records */
-	if (!record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing record.', 400)
-	if (!old_record) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing old_record.', 400)
+	if (!record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing record.')
+	if (!old_record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing old_record.')
 
 	/** Check schema */
-	if (!schema) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing schema.', 400)
-	if (schema !== 'public') return ErrorResponse(ErrorCodes.parameter_invalid, 'Invalid schema.', 400)
+	if (!schema) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing schema.')
+	if (schema !== 'public') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid schema.')
 
 	/** Post processing */
 	if (table === 'post') {
 		const OLD = old_record as PostRecord
-		processPostNotation({ type, table, record, old_record, schema })
+		processPostNotation({ type, table, record, old_record, schema, logger })
 			.then(() => {
-				console.info(`Post ${OLD.id} notation process finished.`)
+				logger.debug(`Post ${OLD.id} notation process finished.`)
 			})
 			.catch((e) => {
-				console.error(`Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
-				console.error(e)
+				logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
+				logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}
 
 	/** User processing */
 	if (table === 'user') {
 		const OLD = old_record as UserRecord
-		processProfilePicNotation({ type, table, record, old_record, schema })
+		processProfilePicNotation({ type, table, record, old_record, schema }, logger)
 			.then(() => {
-				console.info(`User ${OLD.id} profile picture notation process finished.`)
+				logger.debug(`User ${OLD.id} profile picture notation process finished.`)
 			})
 			.catch((e) => {
-				console.error(`User ${OLD.id} profile picture notation process failed.`)
-				console.error(e)
+				logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
+				logger.error(ErrorCodes.internal_server_error, e)
 			})
 	}
 

@@ -1,12 +1,12 @@
 import { imageSize } from 'npm:image-size@1.1.1'
 import {
 	DetectModerationLabelsCommand,
-	DetectModerationLabelsCommandOutput,
 	ModerationLabel,
 	RekognitionClient,
 } from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { Logger } from '../utils/error/logger.ts'
 
 const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
 const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
@@ -56,7 +56,7 @@ export interface ModerationResponse {
 	labels: ModerationLabel[]
 }
 
-export const checkModeration = async (path: string): Promise<ModerationResponse> => {
+export const checkModeration = async (path: string, logger: Logger): Promise<ModerationResponse> => {
 	// Get the signed url of the image through a storage method
 	// And use transform to reduce his size
 	const signedUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
@@ -89,15 +89,14 @@ export const checkModeration = async (path: string): Promise<ModerationResponse>
 	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${path}`)
 
 	// Call Rekognition
-	let response: DetectModerationLabelsCommandOutput | undefined
-	try {
-		response = await client.send(labelsCommand)
-	} catch (e) {
-		console.error(e)
-		throw new Error(`RekognitionClient as failed with ${path}`)
-	}
+	const response = await client.send(labelsCommand)
 	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
-	console.info(`Rekognition response from ${path}:`, response)
+	logger.debug({
+		rekognition_response: {
+			path,
+			response 
+		}
+	})
 
 	// moderation check
 	const moderation = moderationLabels.filter((label) => {

@@ -1,4 +1,3 @@
-import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { checkModeration } from './check-moderation.ts'
@@ -8,8 +7,8 @@ import { userPictureHandler } from './user-picture-handler.ts'
 import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-
-console.log('Start `moderation` EF')
+import { Logger } from '../utils/error/logger.ts'
+import { ModerationResponse } from './check-moderation.ts'
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -19,7 +18,7 @@ interface WebhookPayload {
 	old_record: null | PostRecord | UserRecord
 }
 
-const resetModeration = async (table: 'post' | 'user', id: number) => {
+const resetModeration = async (table: 'post' | 'user', id: number, logger: Logger) => {
 	/** Reset post moderation */
 	if (table === 'post') {
 		const postResponse = await supabaseService
@@ -31,9 +30,9 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			})
 			.eq('id', id)
 			.select()
-		if (postResponse.error) console.error(`Post ${id} moderation reset failed with %o`, postResponse.error)
-		if (postResponse.data?.length === 0) console.error(`Moderation status of post ${id} not reset.`)
-		console.log(`Post ${id} moderation reset with status %s`, postResponse.statusText)
+		if (postResponse.error) logger.fatalError(ErrorCodes.db_update_failed, postResponse.error)
+		if (postResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset moderation status of post ${id} as failed.`)
+		logger.debug(`Post ${id} moderation reset: ${postResponse.statusText}`)
 	}
 
 	/** Reset user profile_pic_moderation */
@@ -47,15 +46,19 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			})
 			.eq('id', id)
 			.select()
-		if (userResponse.error) console.error(`User ${id} moderation reset failed with %o`, userResponse.error)
-		if (userResponse.data?.length === 0) console.error(`Profile picture moderation status of user ${id} not reset.`)
-		console.log(`User ${id} moderation reset with status %s`, userResponse.statusText)
+		if (userResponse.error) logger.fatalError(ErrorCodes.db_update_failed, userResponse.error)
+		if (userResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset profile_pict_moderation status of user ${id} as failed.`)
+		logger.debug(`User ${id} moderation reset: ${userResponse.statusText}`)
 	}
 }
 
 Deno.serve(async (req) => {
+	const logger = new Logger()
+	
+	logger.debug('Start `moderation` EF')
+
 	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return ErrorResponse(ErrorCodes.unauthorized, 'Unauthorized', 401)
+	if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 	try {
 		// Get value from webhook
 		const payload: WebhookPayload = await req.json()
@@ -66,20 +69,28 @@ Deno.serve(async (req) => {
 			const OLD_POST = payload.old_record as PostRecord
 
 			// Verify if the post has an updated media
-			if (NEW_POST.media_url === null) throw new Error('No media to check')
-			if (OLD_POST.media_url === NEW_POST.media_url) throw new Error('\'media_url\' has not changed.')
+			if (NEW_POST.media_url === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
+			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 			
 			/** Require has_user_approval === false */
-			if (NEW_POST.has_user_approval) throw new Error(`Cannot reward post ${NEW_POST.id} because has_user_approval is at 'true'.`)
+			if (NEW_POST.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${NEW_POST.id} already rewarded.`)
 
 			/** Reset old values from score and moderation */
-			await resetModeration(payload.table, NEW_POST.id)
+			await resetModeration(payload.table, NEW_POST.id, logger)
 
-			const path = retrieveMediaPath(NEW_POST.media_url, payload.table)
-			console.info({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
+			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
+			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
 
-			const { isValid, labels } = await checkModeration(path)
-			await postHandler(NEW_POST, { isValid, labels }, path)
+			let moderation: ModerationResponse
+			try {
+				moderation = await checkModeration(path, logger)
+			} catch (error) {
+				return logger.fatalError(ErrorCodes.moderation_failed, error)
+			}
+			const response = await postHandler(NEW_POST, moderation, path, logger)
+			
+			logger.debug(`Post ${NEW_POST.id} moderation process finished.`)
+			if (typeof response !== 'boolean') return response
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
@@ -87,25 +98,34 @@ Deno.serve(async (req) => {
 			const OLD_USER = payload.old_record as UserRecord
 
 			/** Require has_user_approval === false */
-			if (NEW_USER.has_user_approval) throw new Error(`Cannot reward user ${NEW_USER.id} because has_user_approval is at 'true'.`)
+			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
 
 			/** Verify if the user has an updated picture */
-			if (NEW_USER.profile_pic === null) throw new Error('No profile picture to check')
-			if (OLD_USER.profile_pic === NEW_USER.profile_pic) throw new Error('\'profile_pic\' has not changed.')
+			if (NEW_USER.profile_pic === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
+			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
 			
 			/** Reset old values from score and moderation */
-			await resetModeration(payload.table, NEW_USER.id)
+			await resetModeration(payload.table, NEW_USER.id, logger)
 			
-			const path = retrieveMediaPath(NEW_USER.profile_pic, payload.table)
-			console.info({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
+			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
+			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			
-			const { isValid, labels } = await checkModeration(path)
-			await userPictureHandler(NEW_USER, { isValid, labels }, path)
+			let moderation: ModerationResponse
+			try {
+				moderation = await checkModeration(path, logger)
+			} catch (error) {
+				return logger.fatalError(ErrorCodes.moderation_failed, error)
+			}
+			const response = await userPictureHandler(NEW_USER, moderation, path, logger)
+
+			logger.debug(`User ${NEW_USER.id} profile picture moderation process finished.`)
+			if (typeof response !== 'boolean') return response
 		}
 	} catch (error) {
-		if (error instanceof StorageApiError) return ErrorResponse(error.name, error.message, error.status)
-		return ErrorResponse(ErrorCodes.internal_server_error, error, 500)
+		if (error instanceof StorageApiError) logger.fatalError(ErrorCodes.storage_error, error)
+		return logger.fatalError(ErrorCodes.internal_server_error, error)
 	}
+
 	return new Response(JSON.stringify('ok'), {
 		status: 200,
 		headers: { 'Content-Type': 'application/json' },
