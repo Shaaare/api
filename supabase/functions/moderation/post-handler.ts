@@ -9,7 +9,7 @@ export const postHandler = async (
 	moderationResponse: ModerationResponse,
 	path: string
 ): Promise<Response> => {
-	Logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} gets: ${moderationResponse.labels}`)
+	Logger.info(`Post ${currentPost.id} from user ${currentPost.user_id}: moderation label(s): ${moderationResponse.labels}`)
 	
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */ 
@@ -51,7 +51,7 @@ export const postHandler = async (
 	if (!updatedPost.data || updatedPost.data.length === 0) return Logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`)
 	
 	/** Response */
-	Logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
+	Logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },

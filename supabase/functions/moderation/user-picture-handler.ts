@@ -9,7 +9,7 @@ export const userPictureHandler = async (
 	moderationResponse: ModerationResponse,
 	path: string,
 ): Promise<Response> => {
-	Logger.info(`User ${userRecord.id} profile_pic moderation labels: ${moderationResponse.labels}`)
+	Logger.info(`User ${userRecord.id} profile picture: moderation label(s): ${moderationResponse.labels}`)
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
@@ -49,7 +49,7 @@ export const userPictureHandler = async (
 	if (!updatedUser.data || updatedUser.data.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`)
 
 	/** Response */
-	Logger.info(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
+	Logger.success(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
