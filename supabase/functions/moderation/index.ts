@@ -34,7 +34,7 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			.select()
 		if (postResponse.error) Logger.fatalError(ErrorCodes.db_update_failed, postResponse.error)
 		if (postResponse.data?.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `Reset moderation status of post ${id} as failed.`)
-		Logger.log(`Post ${id} moderation reset: ${postResponse.statusText}`)
+		Logger.debug(`Post ${id} moderation reset: ${postResponse.statusText}`)
 	}
 
 	/** Reset user profile_pic_moderation */
@@ -50,7 +50,7 @@ const resetModeration = async (table: 'post' | 'user', id: number) => {
 			.select()
 		if (userResponse.error) Logger.fatalError(ErrorCodes.db_update_failed, userResponse.error)
 		if (userResponse.data?.length === 0) Logger.fatalError(ErrorCodes.db_update_failed, `Reset profile_pict_moderation status of user ${id} as failed.`)
-		Logger.log(`User ${id} moderation reset: ${userResponse.statusText}`)
+		Logger.debug(`User ${id} moderation reset: ${userResponse.statusText}`)
 	}
 }
 
@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
 			await resetModeration(payload.table, NEW_POST.id)
 
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
-			Logger.log({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
+			Logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
 
 			let moderation: ModerationResponse
 			try {
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 			await resetModeration(payload.table, NEW_USER.id)
 			
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
-			Logger.log({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
+			Logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			
 			let moderation: ModerationResponse
 			try {

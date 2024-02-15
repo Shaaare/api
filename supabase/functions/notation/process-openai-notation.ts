@@ -54,13 +54,13 @@ const formatResponse = (gptResponse: OpenAI.Chat.Completions.ChatCompletion, med
 	let dataString = ''
 	if (gptResponse) {
 		if (gptResponse.choices && gptResponse.choices.length > 0) {			
-			Logger.log(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
+			Logger.debug(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''
 		}
 	}
 
-	Logger.log(`Choice selected for ${media_url}: ${dataString}`)
+	Logger.debug(`Choice selected for ${media_url}: ${dataString}`)
 
 	let output: INotationResponse
 	try {

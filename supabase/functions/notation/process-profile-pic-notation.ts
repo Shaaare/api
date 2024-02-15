@@ -44,7 +44,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
     
-		Logger.log({ user: id, profile_pic })
+		Logger.debug({ user: id, profile_pic })
   
 
 		/** Notation */

@@ -50,7 +50,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 
-		Logger.log({ post: id, media_url })
+		Logger.debug({ post: id, media_url })
 
 		// /** Notation */
 		const path = retrieveMediaPath(media_url, table)

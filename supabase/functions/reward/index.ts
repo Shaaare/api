@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
 		}
 
 		try {
-			Logger.log(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
+			Logger.debug(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
 			
 			/** Publish post */
 			if (table === 'post' && post_id) {
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) return Logger.fatalError(ErrorCodes.blockchain_tx_failed, 'Error sending transaction to blockchain.')
 
-			Logger.log(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
+			Logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
