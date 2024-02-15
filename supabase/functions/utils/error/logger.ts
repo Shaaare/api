@@ -42,12 +42,12 @@ export class Logger {
 
 	static warn(code: ErrorCodes, error: string | Error) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] ${code}`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] [${code}]`, error)
 	}
 
 	static fatalWarn(code: ErrorCodes, error: string | Error): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] ${code}`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`[WARN] [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),
@@ -57,12 +57,12 @@ export class Logger {
 
 	static error(code: ErrorCodes, error: string | Error | PostgrestError) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] ${code}`, error)	
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] [${code}]`, error)	
 	}
 
 	static fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] ${code}`, error)
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`[ERROR] [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),

@@ -21,7 +21,7 @@ export enum ErrorCodes {
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 }
 
-export const HttpErrorCodes = {
+export const HttpErrorCodes: { [key: string]: number } = {
 	'auth/not-authenticated': 403, /** Api request not authenticated */
 	'blockchain/transaction-failed': 500, /** Blockchain transaction: execution as faild */
 	'blockchain/invalid-amount': 400, /** Blockchain transaction: invalid amount */
