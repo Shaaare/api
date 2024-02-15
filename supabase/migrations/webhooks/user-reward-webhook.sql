@@ -1,4 +1,4 @@
-CREATE OR REPLACE TRIGGER user_picture_reward_webhook
+CREATE OR REPLACE TRIGGER user_reward_webhook
 AFTER UPDATE OF "has_user_approval" ON "public"."user"
 FOR EACH ROW 
 EXECUTE FUNCTION supabase_functions.http_request(

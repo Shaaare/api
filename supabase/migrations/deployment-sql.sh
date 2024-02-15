@@ -72,6 +72,18 @@ if [ -z "$USER" ] || [ -z "$HOST" ] || [ -z "$PORT" ] || [ -z "$DB" ] || [ -z "$
 		exit 1
 fi
 
+# PostgreSQL Extensions
+echo ""
+echo ">> Extensions :"
+echo "--------------"
+find "$SCRIPT_DIR/extensions" -name '*.sql' -not -name '_*' | while read FILE
+do
+	echo ""
+	BASENAME=$(basename "$FILE" .sql)
+	echo "📦 $BASENAME" | sed 's/_/ /g'
+	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
+done
+
 # Execute SQL files
 echo ""
 echo ">> Views :"
@@ -118,5 +130,16 @@ do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
 	echo "🔁 $BASENAME" | sed 's/_/ /g'
+	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
+done
+
+echo ""
+echo ">> Cron jobs :"
+echo "--------------"
+find "$SCRIPT_DIR/cron" -name '*.sql' -not -name '_*' | while read FILE
+do
+	echo ""
+	BASENAME=$(basename "$FILE" .sql)
+	echo "🕐 $BASENAME" | sed 's/_/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done

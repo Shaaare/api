@@ -1,52 +1,52 @@
 import OpenAI from 'npm:openai@^4.25.0'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { INotationResponse } from './interfaces/notation-response.interface.ts';
-import { notationPrompt } from './prompts/notation.ts';
+import { INotationResponse } from './interfaces/notation-response.interface.ts'
+import { notationPrompt } from './prompts/notation.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
-type Detail = 'low' | 'high' | 'auto'
+export type OpenAIDetail = 'low' | 'high' | 'auto'
 
 interface IOpenAINotationRequest {
 	media_url: string
 	profile_pic?: string | null
-	detail: Detail
+	detail: OpenAIDetail
 }
 
-const prepareRequest = (media_url: string, profile_pic: string | null | undefined, detail: Detail): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
-			/** Prepare request */
-			const request: OpenAI.Chat.Completions.ChatCompletionMessageParam = {
-				role: 'user',
-				content: [
-					{
-						type: 'text',
-						text: notationPrompt,
-					},
-				],
-			}
+const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationRequest): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
+	/** Prepare request */
+	const request: OpenAI.Chat.Completions.ChatCompletionMessageParam = {
+		role: 'user',
+		content: [
+			{
+				type: 'text',
+				text: notationPrompt,
+			},
+		],
+	}
 	
-			/** Prepare content from request */
-			const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
-			// Add profile_pic content if exist
-			if (profile_pic) {
-				content.push({
-					type: 'image_url',
-					image_url: {
-						url: profile_pic,
-						detail,
-					},
-				})	
-			}
-			// Add media_url content
-			content.push({
-				type: 'image_url',
-				image_url: {
-					url: media_url,
-					detail,
-				},
-			})
+	/** Prepare content from request */
+	const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
+	// Add profile_pic content if exist
+	if (profile_pic) {
+		content.push({
+			type: 'image_url',
+			image_url: {
+				url: profile_pic,
+				detail,
+			},
+		})	
+	}
+	// Add media_url content
+	content.push({
+		type: 'image_url',
+		image_url: {
+			url: media_url,
+			detail,
+		},
+	})
 			
-			return request
+	return request
 }
 
 const formatResponse = (gptResponse: OpenAI.Chat.Completions.ChatCompletion, media_url: string): INotationResponse => {
@@ -76,7 +76,7 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 
 	try {
-		const request = prepareRequest(media_url, profile_pic, detail)
+		const request = prepareRequest({ media_url, profile_pic, detail })
 
 		/** Send request */
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })

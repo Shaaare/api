@@ -1,25 +1,10 @@
-
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
-
-# Alert for dev only
-echo ""
-echo "⚠️                               ⚠️"
-echo "⚠️     Script for dev only       ⚠️"
-echo "⚠️                               ⚠️"
-echo ""
-echo "Are you sure to continue? [y/N]"
-read OK
-if [ "$OK" != "y" ] && [ "$OK" != "Y" ]; then
-	exit 1
-fi
 
 # Ask for DB_URL
 echo "Database URL :"
 read DB_URL
 
-# Execute prod script
-"$SCRIPT_DIR/deployment-sql.sh" "$DB_URL"
 
 # Extract info from DB_URL
 URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
@@ -57,21 +42,25 @@ if [ -z "$PASSWORD" ]; then
 	read -s PASSWORD
 fi
 
-# Check for missing components and display an error message
+# Check database url
 if [ -z "$USER" ] || [ -z "$HOST" ] || [ -z "$PORT" ] || [ -z "$DB" ] || [ -z "$PASSWORD" ]; then
 		echo "Error: URL must be 'protocol://username:password@host:port/dbname'"
 		echo ""
 		exit 1
 fi
 
-# Apply SQL files dev only
-echo ""
-echo ""
-echo "⚠️ Dev ⚠️"
-echo "--------------"
+echo "Project ref :"
+read PROJECT_REF
 
-# OB Step for dev environment
-# Dev users (+33600000000, +33611111111, ...) not impacted by "check ob step update" restrictions
-echo "⚠️ OB Step for dev environment"
-PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_check_ob_step_update.sql"
-PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_check_ob_step_trigger.sql"
+# Check project ref
+if [ -z "$PROJECT_REF" ]; then
+	echo "⚠️ Project ref is missing and cannot start EF and webhook deployment ⚠️"
+	echo ""
+	# Deploy sql script only
+	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER:$PASSWORD@$HOST:$PORT/$DB"
+else
+	# Deploy all script
+	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER:$PASSWORD@$HOST:$PORT/$DB"
+	"$SCRIPT_DIR/deployment-ef.sh" "$PROJECT_REF"
+	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER:$PASSWORD@$HOST:$PORT/$DB"
+fi

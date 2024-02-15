@@ -4,9 +4,11 @@ import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { OpenAIDetail } from './process-openai-notation.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
+const OPENAI_INPUT_IMAGE_DETAIL = (Deno.env.get('OPENAI_INPUT_IMAGE_DETAIL') || 'low') as OpenAIDetail
 
 const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord): boolean => {
 	let isValid = true
@@ -52,7 +54,7 @@ export const processPostNotation = async ({ table, record, old_record }: INotati
 		const path = retrieveMediaPath(media_url, table)
 		const resizedMediaUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
 		if (!resizedMediaUrl) throw new Error(`Resized profile pic not found for user ${id}`)
-		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: 'low' } )
+		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: OPENAI_INPUT_IMAGE_DETAIL } )
 		const score = notationResponse.overallScore || 0
 		console.info(`User ${id} profile pic score: ${score}`)
 
