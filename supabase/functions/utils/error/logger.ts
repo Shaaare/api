@@ -23,8 +23,8 @@ export class Logger {
 	}
 
 	private initId () {
-		const nanoid = customAlphabet('0123456789', 6)
-		if (nanoid) this.id = nanoid()
+		const nanoid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz-', 6)
+		if (nanoid) this.id = `IID-${nanoid()}`
 	}
 
 	private getLogLevel = (logLevel: string): number => {
