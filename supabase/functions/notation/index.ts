@@ -10,7 +10,7 @@ const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
-logger.info('Start `notation` EF')
+logger.debug('Start `notation` EF')
 
 export interface INotationRequest {
 	type: 'UPDATE'

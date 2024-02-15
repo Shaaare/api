@@ -15,7 +15,7 @@ const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
-logger.info('Start `moderation` EF')
+logger.debug('Start `moderation` EF')
 
 interface WebhookPayload {
 	type: 'UPDATE'

@@ -18,7 +18,7 @@ const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
-logger.info('Start `reward` EF')
+logger.debug('Start `reward` EF')
 
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')

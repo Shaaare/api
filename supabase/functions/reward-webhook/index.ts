@@ -17,7 +17,7 @@ const start = Date.now()
 const id = nanoid(6)
 const logger = new Logger({ id })
 
-logger.info('Start `reward-webhook` EF')
+logger.debug('Start `reward-webhook` EF')
 
 export interface IRewardWebhookRequest {
 	webhookId: string;
