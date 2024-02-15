@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
 			const amountBigint = parseEther(amount.toString())
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
 			if (!tx) {
-				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain.`)
+				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${table} ${post_id || user_id}.`)
 			}
 
 			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
