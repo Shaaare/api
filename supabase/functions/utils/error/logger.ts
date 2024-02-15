@@ -26,28 +26,28 @@ export class Logger {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static log(value: any) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] == LogLevel.debug) console.log('⚪', value)
+		if (LogLevel[logLabel] == LogLevel.debug) console.log('⚪ [LOG]', value)
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static info(value: any) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.info) console.log('🔵', value)
+		if (LogLevel[logLabel] <= LogLevel.info) console.log('🔵 [INFO]', value)
 	}
 	
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static success(value: any) {
-		console.log('🟢', value)
+		console.log('🟢 [SUCCESS]', value)
 	}
 
 	static warn(code: ErrorCodes, error: string | Error) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [WARNING] [${code}]`, error)
 	}
 
 	static fatalWarn(code: ErrorCodes, error: string | Error): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.warn) console.log(`🟠 [WARNING] [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),
@@ -57,12 +57,12 @@ export class Logger {
 
 	static error(code: ErrorCodes, error: string | Error | PostgrestError) {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [${code}]`, error)	
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [ERROR] [${code}]`, error)	
 	}
 
 	static fatalError(code: ErrorCodes, error: string | Error | PostgrestError): Response {
 		const logLabel = logLabelParser(LOG_LEVEL)
-		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [${code}]`, error)
+		if (LogLevel[logLabel] <= LogLevel.error) console.error(`🔴 [ERROR] [${code}]`, error)
 
 		return new Response(
 			JSON.stringify(''),
