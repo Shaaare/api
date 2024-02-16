@@ -7,8 +7,7 @@ import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-
-console.log('Start `reward-webhook` EF')
+import { Logger } from '../utils/error/logger.ts'
 
 const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -42,56 +41,37 @@ export interface IRewardWebhookRequest {
 }
 
 Deno.serve(async (req) => {
+	const logger = new Logger()
+
+	logger.debug('Start `reward-webhook` EF')
+	
 	try {
-		let isAccepted = true
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
 		const i18n = i18nInitializer()
 	
 		/** Check hook ip address */
-		if (!verifyHookWhitelisted(ip)) {
-			console.error(`IP not authorized: ${ip}`)
-			isAccepted = false
-		}
+		if (!verifyHookWhitelisted(ip)) return logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
 
 		/** Check hook id */
-		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) {
-			console.error(`WebhookId not authorized: ${request.webhookId}`)
-			isAccepted = false
-		}
+		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) return logger.fatalError(ErrorCodes.unauthorized, `WebhookId not authorized: ${request.webhookId}`)
 
 		/** Check hook type */
-		if (request.type !== 'MINED_TRANSACTION') {
-			console.error(`Type not authorized: ${request.type}`)
-			isAccepted = false
-		}
+		if (request.type !== 'MINED_TRANSACTION') return logger.fatalError(ErrorCodes.unauthorized, `Type not authorized: ${request.type}`)
 
 		/** Check alchemy signature */
 		const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
-		if (!isValidSignature) {
-			console.error(`Signature not authorized: ${alchemySignature}`)
-			isAccepted = false
-		}
-
-		/** Return empty response with status 200 */
-		if (!isAccepted) {
-			return new Response(
-				JSON.stringify(null),
-				{ headers: { 'Content-Type': 'application/json' } },
-			)
-		}
+		if (!isValidSignature) return logger.fatalError(ErrorCodes.unauthorized, `Signature not authorized: ${alchemySignature}`)
 
 		/** Fees */
 		let fees = 0.0
 		const gasUsed = request?.event?.transaction?.gas
 		const gasPrice = request?.event?.transaction?.gasPrice
-		if (gasPrice && gasUsed) {
-			const gasCost = gasPrice * gasUsed
-			fees = parseFloat(formatEther(gasCost))
-		} else {
-			console.error(ErrorCodes.internal_server_error, `Gas price ${gasPrice} or gas used ${gasUsed} not found on ${request.event?.transaction?.hash}.`)
-		}
+		if (!gasUsed) return logger.fatalError(ErrorCodes.internal_server_error, `Gas used not found on ${request.event?.transaction?.hash}.`)
+		if (!gasPrice) return logger.fatalError(ErrorCodes.internal_server_error, `Gas price not found on ${request.event?.transaction?.hash}.`)
+		const gasCost = gasPrice * gasUsed
+		fees = parseFloat(formatEther(gasCost))
 
 		/** Status */
 		let status: TxStatus = 'pending'
@@ -101,7 +81,7 @@ Deno.serve(async (req) => {
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {
-				console.error(ErrorCodes.internal_server_error, e.message)
+				return logger.fatalError(ErrorCodes.blockchain_tx_failed, e)
 			}
 		}
 
@@ -115,28 +95,24 @@ Deno.serve(async (req) => {
 		}).match({
 			hash: request.event.transaction.hash,
 		}).select()
-		if (error) console.error(ErrorCodes.db_update_failed, error.message)
-		if (!data || data.length === 0) console.error(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
-		if (error || !data || data.length === 0) return new Response(
-			JSON.stringify(null),
-			{ headers: { 'Content-Type': 'application/json' } },
-		)
+		if (error) return logger.fatalError(ErrorCodes.db_update_failed, error)
+		if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
+		logger.success(`Transaction ${request.event.transaction.hash} with status ${status} updated in database.`)
 
 		/** Notify user */
-		if (status === 'success') {
+		if (status === 'success' && data) {
 			const { user_id, amount, token_symbol } = data[0]
 			const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
 			sendNotification({ user_id, body: message }, supabaseService)
-				.then((res) => console.log({notification: res}))
-				.catch((err) => console.error(
-					ErrorCodes.notification_failed,
-					`Can't send notification to user ${user_id}.`,
-					{originalError: err.message}
-				))
+				.then((res) => {
+					logger.success(`Notification sent to user ${user_id}.`)
+					logger.debug({notification: res})
+				})
+				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
 		}
 
 	} catch (e) {
-		console.error(ErrorCodes.internal_server_error, e)
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
 
 	/** Response */

@@ -1,11 +1,13 @@
-export const ErrorResponse = (code: string, message: string, status?: number): Response => {
-	console.error(`${code}: ${message}`)
+import { HttpErrorCodes } from './codes.error.ts'
+import { ErrorCodes } from './codes.error.ts'
+
+export const ErrorResponse = (code: ErrorCodes, message?: string): Response => {
+	const status = HttpErrorCodes[code]
 	return new Response(
 		JSON.stringify({
 			error: {
 				code,
 				message,
-				status,
 			},
 		}),
 		{ headers: { 'Content-Type': 'application/json' }, status },

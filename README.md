@@ -60,6 +60,12 @@ npx supabase functions deploy <my-function-name> --project-ref <project-id>
 
 - [Scripts](https://github.com/Shaaare/api/tree/main/supabase/functions)
 
+## Logs
+The `Logger` from `supabase\functions\utils\error\logger.ts`, format the logs for better readability. The format is : `<emoji> [<tag>] [IID-<instance-id>] (time: <x>ms) message`. Time is the duration in seconds between calling the edge function and displaying the log. For exemple : 
+```
+🟢 [SUCCESS] [IID-492189] (time: 12914ms) Post 43 score updated with 80.
+```
+
 ## Supabase Login
 - [Doc](https://supabase.com/docs/guides/auth/auth-email)
 

@@ -15,7 +15,7 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 
 	const { id, user_id, status } = NEW_KYC
 
-	if (table !== 'kyc')throw new Error(`Kyc reward: ${table} is not valid table.`)
+	if (table !== 'kyc') throw new Error(`Kyc reward: ${table} is not valid table.`)
 	if (type !== 'UPDATE') throw new Error(`Kyc ${id} reward only on row update.`)
 	if (OLD_KYC.status === NEW_KYC.status) throw new Error(`Kyc ${id} from user ${user_id}: status not changed.`)
 	if (status !== 'verified') throw new Error(`Kyc ${id} from user ${user_id}: not approved.`)

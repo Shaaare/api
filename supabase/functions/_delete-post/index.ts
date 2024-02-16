@@ -9,7 +9,7 @@ console.log('Start `_delete-post` EF')
 Deno.serve(async (req) => {
 	const { id } = await req.json()
 
-	if (!id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing id.', 400)
+	if (!id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing id.')
 
 	const supabase = createUserClient(req)
 	if (!supabase) throw new Error('Supabase client not started.')

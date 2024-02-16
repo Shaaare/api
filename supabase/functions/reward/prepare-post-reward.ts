@@ -3,6 +3,8 @@ import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
@@ -14,49 +16,49 @@ const verifyPostRewardable = ({
 	moderation,
 	score,
 	has_user_approval,
-}: PostRecord): boolean => {
+}: PostRecord, logger: Logger): boolean => {
 	let isRewardable = true
 	
 	/** Check user approved */
 	if (!has_user_approval) {
-		console.warn(`Post ${id} not approved by user ${user_id}.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} not approved by user ${user_id}.`)
 		isRewardable = false
 	}
 
 	/** Check moderation */
 	if (moderation !== 'approved' ) {
-		console.warn(`Post ${id} not approved by the moderation.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} not approved by the moderation.`)
 		isRewardable = false
 	}
 
 	/** Chek media_url */
 	if(!media_url || media_url === '') {
-		console.warn(`Post ${id} haven't media url.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} haven't media url.`)
 		isRewardable = false
 	}
 
 	/** Check score */
 	if (score === null || score === undefined) {
-		console.warn(`Post ${id} haven't score.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} haven't score.`)
 		isRewardable = false
 	}
 
 	/** Check score >= at NOTATION_SCORE_MIN */
 	if(score && score < NOTATION_SCORE_MIN) {
-		console.warn(`Post ${id} score lower than ${NOTATION_SCORE_MIN}.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
 	/** Check score <= at NOTATION_SCORE_MAX */
 	if(score && score > NOTATION_SCORE_MAX) {
-		console.warn(`Post ${id} score higher than ${NOTATION_SCORE_MAX}.`)
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} score higher than ${NOTATION_SCORE_MAX}.`)
 		isRewardable = false
 	}
 
 	return isRewardable
 }
 
-export async function preparePostReward({ type, table, record, old_record }: IRewardRequest): Promise<IPrepareRewardResponse> {	
+export async function preparePostReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {	
 	const rewardType: TxType = 'reward_post'
 
 	const NEW_POST = record as PostRecord
@@ -67,7 +69,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (table !== 'post') throw new Error(`Post reward: ${table} is not valid table.`)
 	if (type !== 'UPDATE') throw new Error(`Post ${id} reward only on row update.`)
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
-	if (!verifyPostRewardable(NEW_POST)) throw new Error(`Post ${id} not rewardable.`)
+	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
 
 	const userWallet = await getUserWallet(user_id, supabaseService)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
