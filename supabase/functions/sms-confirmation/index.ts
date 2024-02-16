@@ -1,5 +1,5 @@
 import axios from 'npm:axios@1.6.7'
-import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
+import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationCheckResponse, TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
 		logger.debug({ user_id: authUser.id, verification_response: verificationResponse.data })
 
 		/** Update user with new phone number */
-		const updateResponse = await supabase
+		const updateResponse = await supabaseService
 			.from('user')
 			.update({
 				mobile_phone: phoneNumber,

@@ -1,6 +1,6 @@
 import axios from 'npm:axios@1.6.7'
 import { User } from 'npm:@supabase/supabase-js@2.39.2'
-import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
+import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
@@ -19,16 +19,19 @@ interface ISmsVerificationRequest {
 
 const checkVerificationNumber = (user: UserRecord, phoneNumber: string): boolean => {
 	let isGood = true
-	if (user.sms_verification) {
-		const verification = user.sms_verification ? JSON.parse(user.sms_verification as string) as TwilioVerificationResponse : null
+	if (user) {
+		const { sms_verification } = user
+		const verification = sms_verification ? JSON.parse(sms_verification as string) as TwilioVerificationResponse : null
 		if (verification) {
-			const date = verification.date_updated ? new Date(verification.date_updated) : new Date(verification.date_created)
+			const { date_created, date_updated, send_code_attempts } = verification
+			const date = date_updated ? new Date(date_updated) : new Date(date_created)
 			const timeLimit = SMS_VERIFICATION_ATTEMPTS_RESET_TIME * 1000
 			if (
-				verification.send_code_attempts.length >= SMS_VERIFICATION_ATTEMPTS_LIMIT &&
-			verification.to === phoneNumber &&
-			verification.status === 'pending' &&
-			Date.now() - date.getTime() < timeLimit
+				send_code_attempts &&
+				send_code_attempts.length >= SMS_VERIFICATION_ATTEMPTS_LIMIT &&
+				verification.to === phoneNumber &&
+				verification.status === 'pending' &&
+				Date.now() - date.getTime() < timeLimit
 			) {
 				isGood = false
 			}
@@ -74,6 +77,9 @@ Deno.serve(async (req) => {
 		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
 		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 		const user = userDbResponse.data[0]
+		const { mobile_phone, sms_verification } = user
+		logger.debug({ same_mobile_phone: mobile_phone === phoneNumber })
+		logger.debug({ sms_verification })
 
 		/** Check phoneNumber */
 		const MSG_ALREADY_REGISTERED = i18n.t('sms-verification.already-registered', { phoneNumber })
@@ -104,7 +110,7 @@ Deno.serve(async (req) => {
 			logger.success(`SMS sent to user ${authUser.id}`)
 
 			/** Save pendding verification data in db */
-			const updateResponse = await supabase
+			const updateResponse = await supabaseService
 				.from('user')
 				.update({ sms_verification: JSON.stringify(sendResponse.data) })
 				.eq('auth_id', authUser.id)
