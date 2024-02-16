@@ -1,4 +1,3 @@
-// import { Twilio } from 'npm:twilio@4.22.0'
 import axios from 'npm:axios@1.6.7'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
@@ -38,11 +37,9 @@ Deno.serve(async (req) => {
 		if (!code || code === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_CODE)
 
 		/** Authenticate user */
+		let authUser: User
 		const supabase = createUserClient(req)
 		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, MSG_AUTH_FAILED)
-
-		/** Auth user data */
-		let authUser: User
 		try {
 			authUser = await getAuthUser(supabase, req, i18n)
 		} catch (e) {
@@ -50,26 +47,34 @@ Deno.serve(async (req) => {
 		}
 		logger.debug(`User uuid: ${authUser.id}`)
 
-		/** Check verification session */
+		/** User data */
 		const userDbResponse = await supabase
 			.from('user')
 			.select()
 			.eq('auth_id', authUser.id)
 		if (!userDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
-		if (userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
-		const { status, to } = userDbResponse.data[0].verification_response as TwilioVerificationResponse
-		if (!status || !to) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SESSION_NOT_INITIALIZED)
-		if (to !== phoneNumber) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SESSION_NOT_INITIALIZED)
-		if (status === 'approved' && to === phoneNumber) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_ALREADY_REGISTERED)
+		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
+		const user = userDbResponse.data[0]
+		
+		/** Check verification session */
+		const sms_verification = user.sms_verification ? JSON.parse(user.sms_verification as string) as TwilioVerificationResponse : null
+		logger.debug(sms_verification)
+		if (sms_verification) {
+			const { status, to } = sms_verification as TwilioVerificationResponse
+			if (!status || !to) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SESSION_NOT_INITIALIZED)
+			if (to !== phoneNumber) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SESSION_NOT_INITIALIZED)
+			if (status === 'approved' && to === phoneNumber) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_ALREADY_REGISTERED)
+		} else return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SESSION_NOT_INITIALIZED)
 
+		/** Check code */
 		const base64EncodedCredentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`)
 		const verificationResponse = await axios.post<TwilioVerificationCheckResponse>(
 			`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/VerificationCheck`, 
 			new URLSearchParams({
 				To: phoneNumber,
 				Code: code
-			}).toString(), // Axios prend en charge directement URLSearchParams, mais il faut convertir en chaîne pour `application/x-www-form-urlencoded`
+			}).toString(),
 			{
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
@@ -86,7 +91,7 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({
 				mobile_phone: phoneNumber,
-				verification_response: JSON.stringify({ twilio: verificationResponse.data })
+				sms_verification: JSON.stringify(verificationResponse.data)
 			})
 			.eq('auth_id', authUser.id)
 			.select()

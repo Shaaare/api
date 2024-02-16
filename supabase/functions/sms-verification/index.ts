@@ -10,6 +10,8 @@ import { i18nInitializer } from '../utils/i18n/i18n.ts'
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''
 const TWILIO_SERVICE_SID = Deno.env.get('TWILIO_SERVICE_SID') || ''
+const SMS_VERIFICATION_ATTEMPTS_LIMIT = parseInt(Deno.env.get('SMS_VERIFICATION_ATTEMPTS_LIMIT') || '3')
+const SMS_VERIFICATION_ATTEMPTS_RESET_TIME = parseInt(Deno.env.get('SMS_VERIFICATION_ATTEMPTS_RESET_TIME') || '60')
 
 interface ISmsVerificationRequest {
 	phoneNumber: string
@@ -17,17 +19,19 @@ interface ISmsVerificationRequest {
 
 const checkVerificationNumber = (user: UserRecord, phoneNumber: string): boolean => {
 	let isGood = true
-	if (user.verification_response) {
-		const verification = user.verification_response as TwilioVerificationResponse
-		const date = verification.date_updated ? new Date(verification.date_updated) : new Date(verification.date_created)
-		const timeLimit = 60*1000 // 1 minute
-		if (
-			verification.send_code_attempts.length > 3 &&
+	if (user.sms_verification) {
+		const verification = user.sms_verification ? JSON.parse(user.sms_verification as string) as TwilioVerificationResponse : null
+		if (verification) {
+			const date = verification.date_updated ? new Date(verification.date_updated) : new Date(verification.date_created)
+			const timeLimit = SMS_VERIFICATION_ATTEMPTS_RESET_TIME * 1000
+			if (
+				verification.send_code_attempts.length >= SMS_VERIFICATION_ATTEMPTS_LIMIT &&
 			verification.to === phoneNumber &&
 			verification.status === 'pending' &&
 			Date.now() - date.getTime() < timeLimit
-		) {
-			isGood = false
+			) {
+				isGood = false
+			}
 		}
 	}
 	return isGood
@@ -51,11 +55,9 @@ Deno.serve(async (req) => {
 
 	try {
 	/** Authenticate user */
+		let authUser: User
 		const supabase = createUserClient(req)
 		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, MSG_AUTH_FAILED)
-
-		/** Auth user data */
-		let authUser: User
 		try {
 			authUser = await getAuthUser(supabase, req, i18n)
 		} catch (e) {
@@ -63,7 +65,7 @@ Deno.serve(async (req) => {
 		}
 		logger.debug(`User uuid: ${authUser.id}`)
 
-		/** Check if user exist in public.user table */
+		/** User data */
 		const userDbResponse = await supabase
 			.from('user')
 			.select()
@@ -89,7 +91,7 @@ Deno.serve(async (req) => {
 				new URLSearchParams({
 					To: phoneNumber,
 					Channel: 'sms'
-				}).toString(), // Conversion en chaîne pour le type de contenu 'application/x-www-form-urlencoded'
+				}).toString(),
 				{
 					headers: {
 						'Content-Type': 'application/x-www-form-urlencoded',
@@ -104,7 +106,7 @@ Deno.serve(async (req) => {
 			/** Save pendding verification data in db */
 			const updateResponse = await supabase
 				.from('user')
-				.update({ verification_response: JSON.stringify(sendResponse.data) })
+				.update({ sms_verification: JSON.stringify(sendResponse.data) })
 				.eq('auth_id', authUser.id)
 				.select()
 			if (!updateResponse) logger.error(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
