@@ -25,8 +25,10 @@ if [ -z "$PASSWORD" ]; then
 fi
 
 # Get API_URL from calling script arguments
-echo "API url : "
-read API_URL
+if [ -z $API_URL ]; then
+	echo "API url : "
+	read API_URL
+fi
 
 
 # Extract info from DB_URL
@@ -45,6 +47,7 @@ echo "Database:  $DB"
 echo "Port:      $PORT"
 echo "Protocole: $PROTOCOL"
 echo "User:      $USER"
+echo "API URL:   $API_URL"
 if [ -z "$PASSWORD" ]; then
 		echo "Password:  is empty ❗"
 else
