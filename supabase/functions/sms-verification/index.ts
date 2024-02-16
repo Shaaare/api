@@ -1,0 +1,126 @@
+import axios from 'npm:axios@1.6.7'
+import { User } from 'npm:@supabase/supabase-js@2.39.2'
+import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
+import { i18nInitializer } from '../utils/i18n/i18n.ts'
+
+const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
+const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''
+const TWILIO_SERVICE_SID = Deno.env.get('TWILIO_SERVICE_SID') || ''
+
+interface ISmsVerificationRequest {
+	phoneNumber: string
+}
+
+const checkVerificationNumber = (user: UserRecord, phoneNumber: string): boolean => {
+	let isGood = true
+	if (user.verification_response) {
+		const verification = user.verification_response as TwilioVerificationResponse
+		const date = verification.date_updated ? new Date(verification.date_updated) : new Date(verification.date_created)
+		const timeLimit = 60*1000 // 1 minute
+		if (
+			verification.send_code_attempts.length > 3 &&
+			verification.to === phoneNumber &&
+			verification.status === 'pending' &&
+			Date.now() - date.getTime() < timeLimit
+		) {
+			isGood = false
+		}
+	}
+	return isGood
+}
+
+Deno.serve(async (req) => {
+	const logger = new Logger()
+
+	logger.debug('Start `sms-verification` EF')
+
+	/** Translations */
+	const i18n = i18nInitializer()
+	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+	const MSG_FAILED_TO_SEND_SMS = i18n.t('sms-verification.failed-to-send-sms')
+	const MSG_INVALID_PHONE_NUMBER = i18n.t('sms-verification.invalid-phone-number')
+	const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
+
+	/** Check parameter(s) */
+	const { phoneNumber } = await req.json() as ISmsVerificationRequest
+	if (!phoneNumber || phoneNumber === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_PHONE_NUMBER)
+
+	try {
+	/** Authenticate user */
+		const supabase = createUserClient(req)
+		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, MSG_AUTH_FAILED)
+
+		/** Auth user data */
+		let authUser: User
+		try {
+			authUser = await getAuthUser(supabase, req, i18n)
+		} catch (e) {
+			return logger.fatalError(ErrorCodes.unauthorized, e)
+		}
+		logger.debug(`User uuid: ${authUser.id}`)
+
+		/** Check if user exist in public.user table */
+		const userDbResponse = await supabase
+			.from('user')
+			.select()
+			.eq('auth_id', authUser.id)
+		if (!userDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
+		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
+		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
+		const user = userDbResponse.data[0]
+
+		/** Check phoneNumber */
+		const MSG_ALREADY_REGISTERED = i18n.t('sms-verification.already-registered', { phoneNumber })
+		if (user.mobile_phone === phoneNumber) return logger.fatalError(ErrorCodes.parameter_invalid, MSG_ALREADY_REGISTERED)
+		
+		/** Check number of aptempts */
+		const MSG_NB_ATTEMPTS_EXCEEDED = i18n.t('sms-verification.number-of-attempts-exceeded', { id: authUser.id })
+		if (!checkVerificationNumber(user, phoneNumber)) return logger.fatalError(ErrorCodes.sms_limit_exceeded, MSG_NB_ATTEMPTS_EXCEEDED)
+
+		try {
+			/** Send message to user */
+			const base64EncodedCredentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`)
+			const sendResponse = await axios.post<TwilioVerificationResponse>(
+				`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/Verifications`, 
+				new URLSearchParams({
+					To: phoneNumber,
+					Channel: 'sms'
+				}).toString(), // Conversion en chaîne pour le type de contenu 'application/x-www-form-urlencoded'
+				{
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						'Authorization': `Basic ${base64EncodedCredentials}`
+					},
+				}
+			)
+			logger.debug({ userId: authUser.id, sendResponse })
+			if (!sendResponse || sendResponse.status !== 201) return logger.fatalError(ErrorCodes.sms_failed, MSG_FAILED_TO_SEND_SMS)
+			logger.success(`SMS sent to user ${authUser.id}`)
+
+			/** Save pendding verification data in db */
+			const updateResponse = await supabase
+				.from('user')
+				.update({ verification_response: JSON.stringify(sendResponse.data) })
+				.eq('auth_id', authUser.id)
+				.select()
+			if (!updateResponse) logger.error(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
+			else if (updateResponse.error) logger.error(ErrorCodes.db_update_failed, updateResponse.error)
+			else if (!updateResponse.data || updateResponse.data.length === 0) logger.error(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
+			else logger.success(`SMS verification session ${sendResponse.data.sid} saved in database.`)
+
+		} catch (e) {
+			return logger.fatalError(ErrorCodes.sms_failed, e)
+		}
+
+		return new Response(
+			JSON.stringify('ok'),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
+	}
+})

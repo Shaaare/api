@@ -17,6 +17,8 @@ export enum ErrorCodes {
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	post_rejected = 'post/rejected', /** Post rejected */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
+	sms_failed = 'sms/failed', /** Send SMS failed */
+	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
@@ -39,6 +41,8 @@ export const HttpErrorCodes: { [key: string]: number } = {
 	'parameter/invalid': 400, /** Api request receive wrong data parameter */
 	'post/rejected': 400, /** Post rejected by moderation */
 	'profile-pic/rejected': 400, /** Profile picture rejected */
+	'sms/failed': 500, /** Send SMS failed */
+	'sms/limit-exceeded': 403, /** Send SMS failed: limit exceeded */
 	'storage/error': 500, /** Storage error */
 	'unauthorized': 403, /** Api request unauthorized */
 }

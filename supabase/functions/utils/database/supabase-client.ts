@@ -1,5 +1,6 @@
-import { SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2.39.2'
+import { SupabaseClient, User, createClient } from 'npm:@supabase/supabase-js@2.39.2'
 import { Database } from './types/database.types.ts'
+import { i18n } from 'npm:i18next@23.7.18'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || ''
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') || ''
@@ -17,4 +18,18 @@ export const createUserClient = (req: Request): SupabaseClient<Database> | undef
 		SUPABASE_ANON_KEY,
 		{ global: { headers: { Authorization: authHeader } } }
 	)
+}
+
+export const getAuthUser = async (supabase: SupabaseClient, req: Request, i18n: i18n): Promise<User> => {
+	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+	
+	const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '')
+	const userResponse = await supabase.auth.getUser(jwt)
+	const authUser = userResponse?.data?.user
+	
+	if (!userResponse) throw new Error(MSG_AUTH_FAILED)
+	if (userResponse.error) throw userResponse.error
+	if (!authUser) throw new Error(MSG_AUTH_FAILED)
+	
+	return authUser
 }

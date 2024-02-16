@@ -357,6 +357,7 @@ export type Database = {
           settings: Json
           updated_at: string
           username: string
+          verification_response: Json | null
         }
         Insert: {
           account_status?: Database["public"]["Enums"]["user_account_status"]
@@ -409,6 +410,7 @@ export type Database = {
           settings?: Json
           updated_at?: string
           username?: string
+          verification_response?: Json | null
         }
         Relationships: []
       }
