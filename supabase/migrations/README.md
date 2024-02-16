@@ -6,6 +6,10 @@ For the prod environment, apply the script :
 deployment.sh
 ```
 
+## After each deployment
+⚠️ Very important :
+For each database `webhook`, you must define `Authorization` in "HTTP Headers" with `service_role` token.
+
 ## Deployment for dev only
 For the dev environment, first, apply the prod script :
 ```bash
