@@ -4,6 +4,7 @@ SCRIPT_DIR=$(dirname "$0")
 
 # Get DB_URL from calling script arguments
 DB_URL=$1
+PASSWORD=$2
 
 if [ -z $DB_URL ]; then
 	# Ask for DB_URL
@@ -11,38 +12,13 @@ if [ -z $DB_URL ]; then
 	read DB_URL
 fi
 
-URL_PART1=$(echo "$DB_URL" | awk -F'://' '{print $1}')
-URL_PART2=$(echo "$DB_URL" | awk -F'://' '{print $2}')
-
-if [ -z $URL_PART2 ]; then
-	# If without prefix of protocol
-	user_info=$(echo "$URL_PART1" | awk -F'@' '{print $1}')
-	host_db_info=$(echo "$URL_PART1" | awk -F'@' '{print $2}')
-	host_info=$(echo "$host_db_info" | awk -F'/' '{print $1}')
-
-	USER=$(echo "$user_info" | awk -F':' '{print $1}')
-	PASSWORD=$(echo "$user_info" | awk -F':' '{if (NF>1) print $2; else print "";}')
-	HOST=$(echo "$host_info" | awk -F':' '{print $1}')
-	PORT=$(echo "$host_info" | awk -F':' '{if (NF>1) print $2; else print "";}')
-	DB=$(echo "$host_db_info" | awk -F'/' '{if (NF>1) print $2; else print "";}')
-else
-	# If with prefix of protocol
-	PROTOCOL=$(echo "$URL_PART1")
-	data_url=$(echo "$URL_PART2")
-	echo "data_url: $data_url"
-	user_info=$(echo "$data_url" | awk -F'@' '{print $1}')
-	echo "user_info: $user_info"
-	host_db_info=$(echo "$data_url" | awk -F'@' '{print $2}')
-	echo "host_db_info: $host_db_info"
-	host_info=$(echo "$host_db_info" | awk -F'/' '{print $1}')
-	echo "host_info: $host_info"
-
-	USER=$(echo "$user_info" | awk -F':' '{if (NF>1) print $1; else print $user_info;}')
-	PASSWORD=$(echo "$user_info" | awk -F':' '{if (NF>1) print $2; else print "";}')
-	HOST=$(echo "$host_info" | awk -F':' '{print $1}')
-	PORT=$(echo "$host_info" | awk -F':' '{if (NF>1) print $2; else print "";}')
-	DB=$(echo "$host_db_info" | awk -F'/' '{if (NF>1) print $2; else print "";}')
-fi
+# Extract info from DB_URL
+PROTOCOL=$(echo $DB_URL | sed -e's,^\(.*\)://.*$,\1,g')
+USER=$(echo $DB_URL | sed -e's,^.*://\(.*\)@.*$,\1,g')
+hostport=$(echo $DB_URL | sed -e's,^.*@\(.*\)/.*$,\1,g')
+HOST=$(echo $hostport | cut -d: -f1)
+PORT=$(echo $hostport | cut -d: -f2)
+DB=$(echo $DB_URL | sed -e's,^.*/\(.*\)$,\1,g')
 
 # Ask for password if not in URL (❗doesn't work with npm command❗)
 if [ -z "$PASSWORD" ]; then
