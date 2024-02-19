@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
 				return logger.fatalError(ErrorCodes.unauthorized, `Reward '${table}' not supported.`)
 			}
 		} catch(e) {
-			return logger.fatalError(ErrorCodes.unauthorized, e)
+			return logger.fatalWarn(ErrorCodes.unauthorized, e)
 		}
 
 		/** Verify is valid reward values */
