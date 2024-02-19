@@ -85,3 +85,24 @@ Project initialisation : [Nuclino](https://app.nuclino.com/Smartness/01-Ko-and-S
 
 ### View
 - [Script](https://github.com/Shaaare/api/tree/main/supabase/migrations/views)
+
+## EF used by frontend
+
+### sms-verification
+This endpoint should be used with user access.
+Json body request example :
+```json
+{
+    "phoneNumber": "+33600000000",
+}
+```
+
+### sms-confirmation
+This endpoint should be used with user access.
+Json body request example :
+```json
+{
+    "phoneNumber": "+33600000000",
+    "code": "924837"
+}
+```
