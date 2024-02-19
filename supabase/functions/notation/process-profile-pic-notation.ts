@@ -3,7 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
-import { UserRecord } from '../utils/types/common-types.ts'
+import { UserRecord, UserUpdate } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 
@@ -57,12 +57,19 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
-			/** Save natation */
+			/** New score */
+			const values: UserUpdate = { profile_pic_score: score }
+			
+			/** Initialize original values */
+			if (!OLD.profile_pic_original) values.profile_pic_original = NEW.profile_pic
+			if (!OLD.profile_pic_score_original) values.profile_pic_score_original = NEW.profile_pic_score
+
+			logger.debug({ user: id, new_values: values })
+	
+			/** Save notation */
 			const updateUser = await supabaseService
 				.from('user')
-				.update({ 
-					profile_pic_score: score,
-				})
+				.update(values)
 				.eq('id', id)
 				.select()
 			if (updateUser.error) {
