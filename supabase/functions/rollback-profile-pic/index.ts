@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 	/** User data */
 	const userDbResponse = await supabase
 		.from('user')
-		.select()
+		.select('*')
 		.eq('auth_id', authUser.id)
 	if (!userDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 	if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
@@ -40,6 +40,9 @@ Deno.serve(async (req) => {
 	
 	/** Check if already original */
 	const { profile_pic, profile_pic_original, profile_pic_score, profile_pic_score_original } = user
+	logger.debug({ user_id: user.id, profile_pic, profile_pic_original, profile_pic_score, profile_pic_score_original })
+	if (!profile_pic_original) return logger.fatalError(ErrorCodes.parameter_invalid, 'profile_pic_original is not defined.')
+	if (!profile_pic_score_original) return logger.fatalError(ErrorCodes.parameter_invalid, 'profile_pic_score_original is not defined.')
 	if (profile_pic === profile_pic_original && profile_pic_score === profile_pic_score_original ) return logger.fatalError(ErrorCodes.parameter_invalid, MSG_ALREADY_ORIGINAL)
 
 	/** Update user profile_pic */
@@ -48,14 +51,20 @@ Deno.serve(async (req) => {
 		.update({
 			profile_pic: profile_pic_original,
 			profile_pic_score: profile_pic_score_original,
+			profile_pic_moderation: 'approved'
 		})
 		.eq('id', user.id)
 		.select()
 	if (!userUpdateResponse) return logger.fatalError(ErrorCodes.db_update_failed, MSG_USER_NOT_FOUND)
 	if (userUpdateResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, userUpdateResponse.error)
 	if (!userUpdateResponse.data || userUpdateResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, MSG_USER_NOT_FOUND)
+	logger.debug({
+		user_id: userUpdateResponse.data[0].id,
+		profile_pic: userUpdateResponse.data[0].profile_pic,
+		profile_pic_score: userUpdateResponse.data[0].profile_pic_score
+	})
 
-	logger.success(`Rollback profile pic from user ${user.id} successful.`)
+	logger.success(`Rollback profile pic for user ${user.id} successful.`)
 
 	return new Response(
 		JSON.stringify('ok'),

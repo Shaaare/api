@@ -1,3 +1,4 @@
+import O from 'https://esm.sh/v135/@aws-crypto/supports-web-crypto@3.0.0/denonext/supports-web-crypto.mjs';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
@@ -60,9 +61,12 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			/** New score */
 			const values: UserUpdate = { profile_pic_score: score }
 			
-			/** Initialize original values */
-			if (!OLD.profile_pic_original) values.profile_pic_original = NEW.profile_pic
-			if (!OLD.profile_pic_score_original) values.profile_pic_score_original = NEW.profile_pic_score
+			/** Initialize original score */
+			if (
+				OLD.profile_pic === NEW.profile_pic &&
+				OLD.profile_pic_original === NEW.profile_pic_original &&
+				NEW.profile_pic === NEW.profile_pic_original
+			) values.profile_pic_score_original = score
 
 			logger.debug({ user: id, new_values: values })
 	
@@ -77,8 +81,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
 			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
-			logger.info(`Post ${id} profile pic score updated with ${score}.`)
-		}else{
+			logger.success(`Post ${id} profile pic score updated with ${score}.`)
+		} else {
 			logger.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
@@ -108,8 +112,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			}
 			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
       
-			logger.info(`Reset profile pic of user ${id}`)
+			logger.error(ErrorCodes.profile_pic_rejected, `Score ${score} less than ${NOTATION_SCORE_MIN}. Profile picture of user ${id} has been reset.`)
 		}
-
-	} else throw new Error(`User ${id} Profile picture notation canceled.`)
+	}
 }
