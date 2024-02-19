@@ -1,5 +1,20 @@
 {
   "reward": {
     "user-reward-success": "{{amount}} {{symbol}} reward received."
+  },
+  "sms-verification": {
+    "already-registered": "This phone number {{phoneNumber}} is already registered.",
+    "failed-to-send-sms": "Failed to send SMS.",
+    "invalid-phone-number": "Invalid phone number.",
+    "number-of-attempts-exceeded": "User {{id}} has exceeded the number of verification attempts."
+  },
+  "sms-confirmation": {
+    "invalid-code": "Invalid code.",
+    "session-not-initialized": "Session verification has not been initialized.",
+    "verification-failed": "SMS verification has failed."
+  },
+  "user": {
+    "auth-failed": "Authentication has failed.",
+    "user-not-found": "User not found."
   }
 }

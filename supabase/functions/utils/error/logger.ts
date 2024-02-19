@@ -96,7 +96,7 @@ export class Logger {
 		}
 	}
 
-	public fatalWarn(code: ErrorCodes, error: string | Error): Response {
+	public fatalWarn(code: ErrorCodes, error: string | Error | PostgrestError): Response {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
 			
@@ -145,8 +145,11 @@ export class Logger {
 			console.error(`🔴 ${tags} [${code}]`, error)
 		}
 
+		const data: { code: ErrorCodes, message?: string } = { code }
+		if (typeof error === 'string') data.message = error
+		else if (error instanceof Error) data.message = error.message
 		return new Response(
-			JSON.stringify(''),
+			JSON.stringify(data),
 			{ headers: { 'Content-Type': 'application/json' }, status: HttpErrorCodes[code] || 500 },
 		)
 	}

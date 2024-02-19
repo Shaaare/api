@@ -1,6 +1,6 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.2'
 import { Database } from '../database/types/database.types.ts'
-import { ErrorCodes } from '../error/codes.error.ts';
+import { ErrorCodes } from '../error/codes.error.ts'
 
 const EXPO_ACCESS_TOKEN = Deno.env.get('EXPO_ACCESS_TOKEN')
 
