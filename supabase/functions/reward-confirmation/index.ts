@@ -43,7 +43,7 @@ export interface IRewardWebhookRequest {
 Deno.serve(async (req) => {
 	const logger = new Logger()
 
-	logger.debug('Start `reward-webhook` EF')
+	logger.debug('Start `reward-confirmation` EF')
 	
 	try {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
