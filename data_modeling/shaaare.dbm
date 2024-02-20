@@ -3,7 +3,7 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,6" last-zoom="0.9" max-obj-count="13"
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="0.9" max-obj-count="13"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -49,7 +49,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1200" y="700"/>
+	<position x="1200" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -119,7 +119,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1480" y="660"/>
+	<position x="1500" y="680"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -168,7 +168,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="pin" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1420" y="460"/>
+	<position x="1440" y="460"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -206,7 +206,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<comment> <![CDATA[ℹ️ from https://github.com/disposable/disposable]]> </comment>
-	<position x="1140" y="40"/>
+	<position x="1180" y="60"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -243,7 +243,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="wallet" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="880" y="700"/>
+	<position x="880" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -289,10 +289,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="user_push_token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="6" z-value="0">
+<table name="user_push_token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1340" y="240"/>
+	<position x="1360" y="240"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -306,6 +306,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
+	<column name="logged_in" not-null="true">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
@@ -317,8 +321,8 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="upt_pk" type="pk-constr" table="public.user_push_token">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-	<constraint name="push_token_uniq" type="uq-constr" table="public.user_push_token">
-		<columns names="push_token" ref-type="src-columns"/>
+	<constraint name="push_token_logged_in_uniq" type="uq-constr" table="public.user_push_token">
+		<columns names="push_token,logged_in" ref-type="src-columns"/>
 	</constraint>
 </table>
 
@@ -485,7 +489,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="30" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="720" y="20"/>
@@ -526,7 +530,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="varchar" length="2048"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
+	<column name="profile_pic_original">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
 	<column name="profile_pic_score">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="profile_pic_score_original">
 		<type name="integer" length="0"/>
 		<comment> <![CDATA[check✅]]> </comment>
 	</column>
@@ -545,6 +557,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="mobile_phone" not-null="true">
 		<type name="varchar" length="35"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="sms_verification">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="email">
 		<type name="varchar" length="100"/>
@@ -599,6 +615,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="profile_pic_score_check" type="ck-constr" table="public.&quot;user&quot;">
 			<expression> <![CDATA[profile_pic_score >= 0 AND profile_pic_score <= 100]]> </expression>
 	</constraint>
+	<constraint name="profile_pic_score_original_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[profile_pic_score_original >= 0 AND profile_pic_score_original <= 100]]> </expression>
+	</constraint>
 	<constraint name="auth_id_uniq" type="uq-constr" table="public.&quot;user&quot;">
 		<columns names="auth_id" ref-type="src-columns"/>
 	</constraint>
@@ -638,7 +657,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="14" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="560" y="700"/>
+	<position x="560" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -707,7 +726,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user_report" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="60" y="660"/>
+	<position x="60" y="620"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -862,7 +881,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="tx_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-8.27909" y="-19.6952"/>
+		<position x="-68.2791" y="-29.9056"/>
 	</label>
 </relationship>
 
@@ -880,7 +899,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="post_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-11.4991" y="-7.86542"/>
+		<position x="-3.98323" y="-24.053"/>
 	</label>
 </relationship>
 
@@ -889,7 +908,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="report_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="31.9827" y="20.7481"/>
+		<position x="-78.2721" y="232.769"/>
 	</label>
 </relationship>
 
@@ -907,7 +926,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="reported_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="95.2277" y="-172.654"/>
+		<position x="64.2279" y="-278.615"/>
 	</label>
 </relationship>
 
