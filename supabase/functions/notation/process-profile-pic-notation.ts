@@ -1,4 +1,3 @@
-import O from 'https://esm.sh/v135/@aws-crypto/supports-web-crypto@3.0.0/denonext/supports-web-crypto.mjs';
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
