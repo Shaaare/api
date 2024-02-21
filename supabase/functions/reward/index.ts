@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
 					type: rewardType,
 					post_id,
 					chain_id,
-					hash: tx.hash,
+					hash: tx.hash.toLowerCase(),
 					status: 'pending',
 					contract_address: xko.address,
 					token_symbol,
