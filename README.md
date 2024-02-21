@@ -85,3 +85,50 @@ Project initialisation : [Nuclino](https://app.nuclino.com/Smartness/01-Ko-and-S
 
 ### View
 - [Script](https://github.com/Shaaare/api/tree/main/supabase/migrations/views)
+
+# RGPD
+
+## Sensitive data
+
+### Table `public`.`user`
+- birthdate
+- email
+- full_name
+- display_name
+- mobile_phone
+- presentation
+- profile_pic (user selfie)
+- sms_verification
+
+### Table `public`.`pin`
+- code
+
+### Table `public`.`user_push_token`
+- push_token
+
+### Table `public`.`kyc`
+- session_id
+- fingerprint
+- stripe_response
+
+### Table `auth`.`users`
+- Display Name
+- Email
+- Phone
+
+## Process list
+
+### Auhtentification
+This process is used to initialise the user's account. The sensitive data is stored in tables `auth`.`users`and `public`.`user`. Used by Supabase authentication : `Display Name`, `Email` and `Phone` from `auth`.`users`. Used Shaaare app : `email`, `display_name` and `mobile_phone` from `public`.`user` and `code` from `public`.`pin`.
+
+### User verification by sms
+When user change the phoneNumber, we send a sms to the new phoneNumber. The sensitive data is stored in `public`.`user`.`sms_verification`.
+
+### KYC
+KYC procedure for verifying the identity of users with Stripe. This process limit the exposure of our application's reward system to hacker attacks. The sensitive data is stored in : `full_name`, `birthdate` from `public`.`user` and `session_id`, `fingerprint`, `stripe_response` from `public`.`kyc`.
+
+### Mobile notification
+This process is used to send a notification to the user's mobile phone. The sensitive data is stored in `public`.`user_push_token`.`push_token`.
+
+### Wallet
+To access the wallet, the user must be authenticated an use her pin code to update this. The sensitive data is stored in `public`.`pin`.`code`.
