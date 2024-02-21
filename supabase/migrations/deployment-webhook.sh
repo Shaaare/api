@@ -60,6 +60,6 @@ find "$SCRIPT_DIR/webhooks" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🔁 $BASENAME" | sed 's/_/ /g'
+	echo "🔁 $BASENAME" | sed 's/-/ /g'
 	sed "s|API_URL|$API_URL|g" "$FILE" | PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB
 done
