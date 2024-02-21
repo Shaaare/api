@@ -28,24 +28,34 @@ if [ -z "$PASSWORD" ]; then
 fi
 
 if [ -z "$PASSWORD" ]; then
-		echo "Error: Password is not defined."
-		echo ""
-		exit 1
+	echo "Error: Password is not defined."
+	echo ""
+	exit 1
 fi
 
-echo "API url : "
-read API_URL
-
-# Check API url
-if [ -z "$API_URL" ]; then
-		echo "Error: API url is not defined."
-		echo ""
-		exit 1
-fi
-
-
+# Ask for project ref
 echo "Project ref :"
 read PROJECT_REF
+
+if [ -z "$PROJECT_REF" ]; then
+	echo "Error: PROJECT_REF is not defined."
+	echo ""
+	exit 1
+fi
+
+API_URL="https://$PROJECT_REF.supabase.co"
+
+
+# Ask service_role token
+echo "API service_role token :"
+read SERVICE_ROLE_TOKEN
+
+# Ask service_role token
+if [ -z $SERVICE_ROLE_TOKEN ]; then
+	echo "Error: API service_role is not defined."
+	echo ""
+	exit 1
+fi
 
 # Check project ref
 if [ -z "$PROJECT_REF" ]; then
@@ -57,5 +67,5 @@ else
 	# Deploy all script
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
 	"$SCRIPT_DIR/deployment-ef.sh" "$PROJECT_REF"
-	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL"
+	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"
 fi

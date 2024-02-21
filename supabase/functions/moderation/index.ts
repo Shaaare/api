@@ -104,6 +104,13 @@ Deno.serve(async (req) => {
 			if (NEW_USER.profile_pic === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
 			
+			/** Cannot start moderation if profile_pic reseted with original values */
+			if (
+				OLD_USER.profile_pic_original !== null &&
+				NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
+				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
+			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start moderation on reset profile picture from user ${NEW_USER.id}.`)
+
 			/** Reset old values from score and moderation */
 			await resetModeration(payload.table, NEW_USER.id, logger)
 			

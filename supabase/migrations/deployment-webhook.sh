@@ -5,6 +5,7 @@ SCRIPT_DIR=$(dirname "$0")
 DB_URL=$1
 PASSWORD=$2
 API_URL=$3
+SERVICE_ROLE_TOKEN=$4
 
 # Ask DB_URL if null
 if [ -z $DB_URL ]; then
@@ -30,6 +31,17 @@ if [ -z $API_URL ]; then
 	read API_URL
 fi
 
+# Ask service_role token
+if [ -z $SERVICE_ROLE_TOKEN ]; then
+	echo "API service_role token :"
+	read SERVICE_ROLE_TOKEN
+fi
+
+if [ -z $SERVICE_ROLE_TOKEN ]; then
+	echo "Error: API service_role is not defined."
+	echo ""
+	exit 1
+fi
 
 # Extract info from DB_URL
 PROTOCOL=$(echo $DB_URL | sed -e's,^\(.*\)://.*$,\1,g')
@@ -60,6 +72,6 @@ find "$SCRIPT_DIR/webhooks" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🔁 $BASENAME" | sed 's/_/ /g'
-	sed "s|API_URL|$API_URL|g" "$FILE" | PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB
+	echo "🔁 $BASENAME" | sed 's/-/ /g'
+	sed "s|API_URL|$API_URL|g" "$FILE" | sed "s|SERVICE_ROLE_TOKEN|$SERVICE_ROLE_TOKEN|g" | PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB
 done

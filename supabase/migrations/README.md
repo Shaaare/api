@@ -1,6 +1,12 @@
 # Database
 
 ## Deployment
+Requirements:
+- Database url (`postgres://[username]@[host]:[port]/[dbname]`)
+- Database password
+- API url (`https://[project-id].supabase.co`)
+- Project id
+
 For the prod environment, apply the script :
 ```bash
 deployment.sh
