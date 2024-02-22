@@ -9,7 +9,7 @@ import { TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-const BLOCKCHAIN_HOOK_REWARD = Deno.env.get('BLOCKCHAIN_HOOK_REWARD') || ''
+const BLOCKCHAIN_HOOK_ID = Deno.env.get('BLOCKCHAIN_HOOK_ID') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
 
 export interface IRewardWebhookRequest {
@@ -43,10 +43,11 @@ export interface IRewardWebhookRequest {
 Deno.serve(async (req) => {
 	const logger = new Logger()
 
-	logger.debug('Start `reward-webhook` EF')
+	logger.debug('Start `reward-confirmation` EF')
 	
 	try {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
+		logger.debug(`IP: ${ip}`)
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
 		const i18n = i18nInitializer()
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
 		if (!verifyHookWhitelisted(ip)) return logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
 
 		/** Check hook id */
-		if (request.webhookId !== BLOCKCHAIN_HOOK_REWARD) return logger.fatalError(ErrorCodes.unauthorized, `WebhookId not authorized: ${request.webhookId}`)
+		if (request.webhookId !== BLOCKCHAIN_HOOK_ID) return logger.fatalError(ErrorCodes.unauthorized, `WebhookId not authorized: ${request.webhookId}`)
 
 		/** Check hook type */
 		if (request.type !== 'MINED_TRANSACTION') return logger.fatalError(ErrorCodes.unauthorized, `Type not authorized: ${request.type}`)
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
 			updated_at: date,
 			completed_at: date,
 		}).match({
-			hash: request.event.transaction.hash,
+			hash: request.event.transaction.hash.toLowerCase(),
 		}).select()
 		if (error) return logger.fatalError(ErrorCodes.db_update_failed, error)
 		if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${request.event.transaction.hash}`)
@@ -103,7 +104,7 @@ Deno.serve(async (req) => {
 		if (status === 'success' && data) {
 			const { user_id, amount, token_symbol } = data[0]
 			const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
-			sendNotification({ user_id, body: message }, supabaseService)
+			sendNotification({ user_id, body: message }, supabaseService, logger)
 				.then((res) => {
 					logger.success(`Notification sent to user ${user_id}.`)
 					logger.debug({notification: res})

@@ -3,7 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
-import { UserRecord } from '../utils/types/common-types.ts'
+import { UserRecord, UserUpdate } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 
@@ -57,12 +57,22 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
-			/** Save natation */
+			/** New score */
+			const values: UserUpdate = { profile_pic_score: score }
+			
+			/** Initialize original score */
+			if (
+				OLD.profile_pic === NEW.profile_pic &&
+				OLD.profile_pic_original === NEW.profile_pic_original &&
+				NEW.profile_pic === NEW.profile_pic_original
+			) values.profile_pic_score_original = score
+
+			logger.debug({ user: id, new_values: values })
+	
+			/** Save notation */
 			const updateUser = await supabaseService
 				.from('user')
-				.update({ 
-					profile_pic_score: score,
-				})
+				.update(values)
 				.eq('id', id)
 				.select()
 			if (updateUser.error) {
@@ -70,8 +80,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
 			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
-			logger.info(`Post ${id} profile pic score updated with ${score}.`)
-		}else{
+			logger.success(`Post ${id} profile pic score updated with ${score}.`)
+		} else {
 			logger.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
@@ -101,8 +111,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			}
 			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
       
-			logger.info(`Reset profile pic of user ${id}`)
+			logger.error(ErrorCodes.profile_pic_rejected, `Score ${score} less than ${NOTATION_SCORE_MIN}. Profile picture of user ${id} has been reset.`)
 		}
-
-	} else throw new Error(`User ${id} Profile picture notation canceled.`)
+	}
 }
