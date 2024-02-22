@@ -3,6 +3,7 @@ BEGIN
   UPDATE public.user
     SET "deletion_time" = CURRENT_TIMESTAMP,
     "deletion_reason" = 'inactive'
+    "account_status" = 'deleted'
     FROM auth.users a
     WHERE "auth_id" = a."id"
     AND "deletion_time" IS NULL
