@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 			.from('user')
 			.select('*')
 			.eq('mobile_phone', phoneNumber)
-		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.parameter_invalid, MSG_ALREADY_REGISTERED)
+		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.parameter_invalid)
 		
 		/** Check number of aptempts */
 		const MSG_NB_ATTEMPTS_EXCEEDED = i18n.t('sms-verification.number-of-attempts-exceeded', { id: authUser.id })
