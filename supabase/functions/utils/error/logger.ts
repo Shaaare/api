@@ -150,7 +150,7 @@ export class Logger {
 		else if (error instanceof Error) data.message = error.message
 		return new Response(
 			JSON.stringify({ error: data }),
-			{ headers: { 'Content-Type': 'application/json' }, status: HttpErrorCodes[code] || 500 },
+			{ headers: { 'Content-Type': 'application/json' }},
 		)
 	}
 }
