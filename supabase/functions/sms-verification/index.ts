@@ -82,13 +82,12 @@ Deno.serve(async (req) => {
 		logger.debug({ sms_verification })
 
 		/** Check phoneNumber */
-		const MSG_ALREADY_REGISTERED = i18n.t('sms-verification.already-registered', { phoneNumber })
-		if (user.mobile_phone === phoneNumber) return logger.fatalError(ErrorCodes.parameter_invalid, MSG_ALREADY_REGISTERED)
+		if (user.mobile_phone === phoneNumber) return logger.fatalError(ErrorCodes.user_verification_phone_already_used)
 		const phoneAlreadyRegisteredResponse = await supabaseService
 			.from('user')
 			.select('*')
 			.eq('mobile_phone', phoneNumber)
-		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.parameter_invalid)
+		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.user_verification_phone_already_used)
 		
 		/** Check number of aptempts */
 		const MSG_NB_ATTEMPTS_EXCEEDED = i18n.t('sms-verification.number-of-attempts-exceeded', { id: authUser.id })
