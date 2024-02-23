@@ -1,36 +1,41 @@
 CREATE OR REPLACE FUNCTION account_deletion() RETURNS void AS $$
 DECLARE
   user_id_to_delete bigint;
+  user_auth_id_to_delete uuid;
 BEGIN
   FOR user_id_to_delete IN 
       SELECT id FROM public."user"
       WHERE deletion_time IS NOT NULL AND deletion_time < CURRENT_TIMESTAMP - INTERVAL '30 days'
   LOOP
-      -- Suppression des données liées dans la table 'kyc'
+      -- Get user auth_id
+      SELECT auth_id INTO user_auth_id_to_delete FROM public."user" WHERE id = user_id_to_delete;
+
+      -- Delete user kyc
       DELETE FROM public.kyc WHERE user_id = user_id_to_delete;
 
-      -- Suppression des données liées dans la table 'terms'
+      -- Delete user terms
       DELETE FROM public.terms WHERE user_id = user_id_to_delete;
 
-      -- Suppression des données liées dans la table 'pin'
+      -- Delete user pin
       DELETE FROM public.pin WHERE user_id = user_id_to_delete;
 
-      -- Suppression des données liées dans la table 'wallet'
+      -- Delete user wallet
       DELETE FROM public.wallet WHERE user_id = user_id_to_delete;
 
-      -- Suppression des données liées dans la table 'user_push_token'
+      -- Delete user push token
       DELETE FROM public.user_push_token WHERE user_id = user_id_to_delete;
 
-      -- Suppression des posts et des données liées
+      -- Delete user posts
       DELETE FROM public.post WHERE user_id = user_id_to_delete;
 
-      -- Suppression des rapports d'utilisateur
-      DELETE FROM public.user_report WHERE user_id = user_id_to_delete OR reported_user_id = user_id_to_delete;
+      -- Delete user report
+      --DELETE FROM public.user_report WHERE user_id = user_id_to_delete OR reported_user_id = user_id_to_delete;
 
-      -- Finalement, suppression de l'utilisateur
+      -- Delete user
       DELETE FROM public."user" WHERE id = user_id_to_delete;
-      
-      -- Note: Les transactions ne sont pas supprimées.
+
+      -- Delete auth user
+      DELETE FROM auth.users WHERE id = user_auth_id_to_delete;
   END LOOP;
 END;
 $$ LANGUAGE plpgsql;
