@@ -12,7 +12,7 @@ import { UpdatePayload } from '../utils/types/trigger-payload-types.ts'
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	
-	logger.debug('Start `media-deletion` EF')
+	logger.debug('Start `storage-folder-deletion` EF')
 
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
