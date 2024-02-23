@@ -45,13 +45,25 @@ Deno.serve(async (req) => {
 	if (!profile_pic_score_original) return logger.fatalError(ErrorCodes.parameter_invalid, 'profile_pic_score_original is not defined.')
 	if (profile_pic === profile_pic_original && profile_pic_score === profile_pic_score_original ) return logger.fatalError(ErrorCodes.parameter_invalid, MSG_ALREADY_ORIGINAL)
 
+	/** Check if user has already approved */
+	let has_user_approval = false
+	const userTransactionResponse = await supabaseService
+		.from('transaction')
+		.select('*')
+		.eq('user_id', user.id)
+		.eq('type', 'reward_profile_pic')
+		.in('status', ['success', 'pending'])
+	if (userTransactionResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userTransactionResponse.error)
+	if (userTransactionResponse.data.length >= 1) has_user_approval = true
+
 	/** Update user profile_pic */
 	const userUpdateResponse = await supabaseService
 		.from('user')
 		.update({
 			profile_pic: profile_pic_original,
 			profile_pic_score: profile_pic_score_original,
-			profile_pic_moderation: 'approved'
+			profile_pic_moderation: 'approved',
+			has_user_approval
 		})
 		.eq('id', user.id)
 		.select()
