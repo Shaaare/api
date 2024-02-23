@@ -206,7 +206,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<comment> <![CDATA[ℹ️ from https://github.com/disposable/disposable]]> </comment>
-	<position x="1180" y="60"/>
+	<position x="1180" y="40"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -300,7 +300,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="user_id" not-null="true">
 		<type name="bigint" length="0"/>
-		<comment> <![CDATA[check(fk)✅]]> </comment>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
 	</column>
 	<column name="push_token" not-null="true">
 		<type name="varchar" length="100"/>
@@ -308,7 +308,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="logged_in" not-null="true">
 		<type name="boolean" length="0"/>
-		<comment> <![CDATA[check(uniq)✅]]> </comment>
+		<comment> <![CDATA[check(idx)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
@@ -321,21 +321,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="upt_pk" type="pk-constr" table="public.user_push_token">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-	<constraint name="push_token_logged_in_uniq" type="uq-constr" table="public.user_push_token">
-		<columns names="push_token,logged_in" ref-type="src-columns"/>
+	<constraint name="user_id_push_token_uniq" type="uq-constr" table="public.user_push_token">
+		<columns names="user_id,push_token" ref-type="src-columns"/>
 	</constraint>
 </table>
-
-<index name="user_id_push_token_idx" table="public.user_push_token"
-	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
-	 index-type="btree" factor="0">
-		<idxelement use-sorting="false">
-			<column name="user_id"/>
-		</idxelement>
-		<idxelement use-sorting="false">
-			<column name="push_token"/>
-		</idxelement>
-</index>
 
 <usertype name="tx_network" configuration="enumeration">
 	<schema name="public"/>
@@ -764,6 +753,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
 </table>
+
+<index name="push_token_logged_in_uniq_idx" table="public.user_push_token"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="push_token"/>
+		</idxelement>
+	<predicate> <![CDATA[logged_in = true]]> </predicate>
+</index>
 
 <constraint name="kyc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.kyc">
