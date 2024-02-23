@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION account_inactive_start_deletion() RETURNS void AS $$
+CREATE OR REPLACE FUNCTION account_deletion() RETURNS void AS $$
 DECLARE
   user_id_to_delete bigint;
 BEGIN
