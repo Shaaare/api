@@ -5,15 +5,14 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 export const postHandler = async (currentPost: PostRecord, path: string, isUnique: boolean, newEntries: number[], logger: Logger) => {
 	
-	// logger.info(`Post ${currentPost.id} duplicate count: ${postDuplicateCount.data}`)
 	if (!isUnique) {
 		/** Delete vectors */
-		const deleteResponse = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
-		if (deleteResponse.error) logger.fatalError(ErrorCodes.db_delete_failed, deleteResponse.error.message)
-		if (deleteResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, deleteResponse.error)
-		if (!deleteResponse.data || deleteResponse.data.length === 0)
+		const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
+		if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
+		if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
+		if (!deletedVectors.data || deletedVectors.data.length === 0)
 			return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vector for post ${currentPost.id} failed.`)
-		if (deleteResponse.data)
+		if (deletedVectors.data)
 			logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
 
 		/** Delete image of storage */
@@ -36,13 +35,13 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 		if (!updatedPost.data || updatedPost.data.length === 0)
 			return logger.fatalError(
 				ErrorCodes.db_update_failed,
-				`Update post ${currentPost.id} failed with status rejected.`,
+				`Update post ${currentPost.id} failed.`,
 			)
 
 		/** Response */
 		logger.warn(
 			ErrorCodes.post_rejected,
-			`Moderation passed to duplicate for the post ${currentPost.id} of user ${currentPost.user_id}.`,
+			`Duplicate checks has rejected the post ${currentPost.id} of user ${currentPost.user_id}.`,
 		)
 		return new Response(JSON.stringify('ok'), { headers: { 'Content-Type': 'application/json' } })
 	}
