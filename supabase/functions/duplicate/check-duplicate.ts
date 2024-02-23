@@ -1,19 +1,9 @@
 import { Logger } from '../utils/error/logger.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { imageStorageToBase64String } from '../utils/functions/image-storage-to-base-64-string.ts'
+import { createVectors } from './create-vector.ts'
 
-const LAMBDA_FUNCTION_URL = Deno.env.get('LAMBDA_FUNCTION_URL') || ''
 const DUPLCATE_THRESHOLD = Deno.env.get('DUPLCATE_THRESHOLD') || '0.85'
-
-interface LambdaResponse {
-	statusCode: number
-	headers: {
-		[header: string]: string
-	}
-	body: string
-}
-
 interface checkIsDuplicateResponse {
 	isUnique: boolean
 	vectorsId: number[]
@@ -28,26 +18,11 @@ export const checkIsDuplicate = async (
 	const vectorsId = []
 	const isUnique = false
 
-	// Handle vectors creation
 	try {
-		const base64 = await imageStorageToBase64String(path, logger)
-		logger.debug({ base64 })
-		if (!base64) throw new Error(`No base64 found from ${path}`)
-
-		// Call lambda function to get the vector
-		const lambdaReadableResponse = await fetch(LAMBDA_FUNCTION_URL, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				body: base64,
-			}),
-		})
-		const lambdaResponse: LambdaResponse = await lambdaReadableResponse.json()
-
+		// Handle vectors creation
+		const vectorsArray: number[][] = await createVectors(path, logger)
+		
 		// Insert the vector in the database
-		const vectorsArray: number[][] = JSON.parse(lambdaResponse.body)
 		for (let i = 0; i < vectorsArray.length; i++) {
 			const vector = vectorsArray[i].toString()
 
