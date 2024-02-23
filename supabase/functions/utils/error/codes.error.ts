@@ -22,6 +22,7 @@ export enum ErrorCodes {
 	storage_error = 'storage/error', /** Storage error */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
+	user_verification_phone_already_used = 'phone-already-used', /** User verification failed: invalid mobile phone */
 }
 
 export const HttpErrorCodes: { [key: string]: number } = {
