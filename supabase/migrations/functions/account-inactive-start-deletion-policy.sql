@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION account_inactive_start_deletion() RETURNS BOOLEAN AS 
 BEGIN
   UPDATE public.user
     SET "deletion_time" = CURRENT_TIMESTAMP,
-    "deletion_reason" = 'inactive'
+    "deletion_reason" = 'user inactive'
     "account_status" = 'deleted'
     FROM auth.users a
     WHERE "auth_id" = a."id"

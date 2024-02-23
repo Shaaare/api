@@ -11,6 +11,8 @@ fi
 npx supabase functions delete reward-webhook --project-ref $PROJECT_REF
 
 # Deploy EF
+npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
+npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF
 npx supabase functions deploy notation --project-ref $PROJECT_REF
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy reward --project-ref $PROJECT_REF
