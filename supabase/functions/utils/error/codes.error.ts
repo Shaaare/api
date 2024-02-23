@@ -20,6 +20,7 @@ export enum ErrorCodes {
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
+	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */
