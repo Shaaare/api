@@ -1,0 +1,35 @@
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { fileList } from '../utils/functions/retrieve-media-path.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
+import { UpdatePayload } from '../utils/types/trigger-payload-types.ts'
+
+export const userFolderDeletionProcessing = async (data: UpdatePayload<UserRecord>, logger: Logger) => {
+	const { table, old_record } = data
+	const OLD_USER = old_record
+	logger.debug({
+		user_id: OLD_USER.id,
+		profile_pic: OLD_USER.profile_pic,
+		profile_pic_original: OLD_USER.profile_pic_original,
+	})
+
+	/** Delete user folder from global storage */
+	const files = OLD_USER.profile_pic ? await fileList(OLD_USER.profile_pic, table, supabaseService) : undefined
+	logger.debug({ files })
+	if (!files || files.length === 0) return logger.fatalWarn(ErrorCodes.storage_file_not_found, `Profile picture file(s) not found for user ${OLD_USER.id}.`)
+
+	// deno-lint-ignore no-explicit-any
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const promises: Promise<any>[] = []
+	for (const file of files) {
+		const p = supabaseService.storage.from('global').remove([file])
+		promises.push(p)
+	}
+	const results = await Promise.all(promises)
+	if (results) results.forEach(({ error, data }) => {
+		if (error) logger.warn(ErrorCodes.storage_error, error)
+		if (data) logger.debug(data)
+	})
+	logger.success(`User ${OLD_USER.id}: folder deletion finished.`)
+}

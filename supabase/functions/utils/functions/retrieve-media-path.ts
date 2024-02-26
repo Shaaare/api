@@ -24,7 +24,7 @@ export const retrieveMediaFolder = (url: string | null, table: string): string |
 export const fileList = async (url: string, table: string, supabase: SupabaseClient): Promise<string[]> => {
 	const files: string[] = []
 	const folder = retrieveMediaFolder(url, table)
-	const { data, error } = await supabase
+	const { data } = await supabase
 		.storage
 		.from('global')
 		.list(folder, {
@@ -32,10 +32,7 @@ export const fileList = async (url: string, table: string, supabase: SupabaseCli
 			offset: 0,
 			sortBy: { column: 'name', order: 'asc' },
 		})
-	console.debug({ data })
-	console.debug({ error })
 	if (data) data.forEach((file) => files.push(`${folder}/${file.name}`))
-	console.debug({ files })
 	return files
 }
 
