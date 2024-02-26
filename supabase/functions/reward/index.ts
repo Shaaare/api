@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** XKO Transfert */
-			const xko = new XKOContract()
+			const xko = new XKOContract(logger)
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
