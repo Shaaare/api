@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 			.select()
 		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, userDbResponse.error)
 		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, 'User not found')
-		logger.success('User deletion is cancelled.')
+		logger.success(`User ${userDbResponse.data[0].id} deletion is cancelled.`)
     
 		return new Response(
 			JSON.stringify('ok'),
