@@ -70,7 +70,7 @@ export async function prepareProfilePicReward({ type, table, record, old_record 
 	if (OLD_USER.has_user_approval === NEW_USER.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${id}.`)
 	if (!verifyUserRewardable(NEW_USER, logger)) throw new Error(`Profile picture not rewardable for user ${id}.`)
 
-	const userWallet = await getUserWallet(id, supabaseService)
+	const userWallet = await getUserWallet(id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
 
