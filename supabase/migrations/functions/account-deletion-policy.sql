@@ -21,7 +21,17 @@ BEGIN
   -- Delete auth user
   DELETE FROM auth.users WHERE id = (SELECT auth_id FROM public."user" WHERE id = user_id_to_delete);
 
-  -- Delete user
-  DELETE FROM public."user" WHERE id = user_id_to_delete;
+  -- Anonimize user
+  UPDATE public."user"
+    SET birthdate = null,
+      display_name = null,
+      email = null,
+      full_name = null,
+      mobile_phone = null,
+      presentation = null,
+      profile_pic = null,
+      profile_pic_original = null,
+      username = null
+    WHERE id = user_id_to_delete;
 END;
 $$ LANGUAGE plpgsql;
