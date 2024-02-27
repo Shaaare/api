@@ -11,6 +11,7 @@ const isUserDeletionProcessing = (data: UpdatePayload<UserRecord>) => {
 	const NEW_USER = record
 	const OLD_USER = old_record
 
+	/** User entry is anonymized, not deleted. */
 	if (table !== 'user') isProcessing = false
 	if (type !== 'UPDATE') isProcessing = false
 	
