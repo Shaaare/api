@@ -21,45 +21,24 @@ Deno.serve(async (req) => {
 		if (!reqData) return logger.fatalError(ErrorCodes.parameter_invalid, 'Invalid request.')
 		logger.debug(reqData)
 
-		/** Check type */
-		if (!reqData.type || reqData.type !== 'DELETE') {
-			logger.warn(ErrorCodes.parameter_invalid, 'Invalid type.')
-			return ErrorResponse(ErrorCodes.parameter_invalid)
-		}
-
-		/** Check records */
-		if (reqData.record) {
-			logger.warn(ErrorCodes.parameter_invalid, 'Invalid records.')
-			return ErrorResponse(ErrorCodes.parameter_invalid)
-		}
-		if (!reqData.old_record) {
-			logger.warn(ErrorCodes.parameter_invalid, 'Invalid records.')
-			return ErrorResponse(ErrorCodes.parameter_invalid)
-		}
-
 		/** Check schema */
 		if (!reqData.schema || reqData.schema !== 'public') {
 			logger.warn(ErrorCodes.parameter_invalid, 'Invalid schema.')
 			return ErrorResponse(ErrorCodes.parameter_invalid)
 		}
 
-		/** Delete post folder */
-		if (reqData.table === 'post') {
-			await postFolderDeletionProcessing(reqData as DeletePayload<PostRecord>, logger)
+		/** Processing on table type */
+		switch (reqData.table) {
+			case 'post':
+				/** Delete post folder */
+				return await postFolderDeletionProcessing(reqData as DeletePayload<PostRecord>, logger)
+			case 'user':
+				/** Delete user folder */
+				return await userFolderDeletionProcessing(reqData as UpdatePayload<UserRecord>, logger)
+			default:
+				/** Unsupported case */
+				return logger.fatalError(ErrorCodes.parameter_invalid, 'Invalid table.')
 		}
-
-		/** Delete user folder */
-		else if (reqData.table === 'user') {
-			await userFolderDeletionProcessing(reqData as UpdatePayload<UserRecord>, logger)
-		}
-
-		/** Unsupported case */
-		else return logger.fatalError(ErrorCodes.parameter_invalid, 'Invalid table.')
-  
-		return new Response(
-			JSON.stringify('ok'),
-			{ headers: { 'Content-Type': 'application/json' } },
-		)
 	} catch (e) {
 		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
