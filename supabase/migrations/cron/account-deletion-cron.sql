@@ -12,6 +12,6 @@ SELECT cron.schedule (
     'account-deletion-job',
     '30 3 * * *',
     $$
-        SELECT public.account_deletion();
+        SELECT public.account_deletion_loop();
     $$
 );
