@@ -62,7 +62,7 @@ export const checkIsDuplicate = async (
 			p_post_id: postId,
 			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
 		})
-		logger.info(`Media of post ${postId} have ${postDuplicateCount} duplicate vecotrs.`)
+		logger.info(`Media of post ${postId} have ${postDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
 	}
 	if (userId) {
@@ -70,7 +70,7 @@ export const checkIsDuplicate = async (
 			p_user_id: userId,
 			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
 		})
-		logger.info(`Media of user ${userId} have ${userDuplicateCount} duplicate vecotrs`)
+		logger.info(`Media of user ${userId} have ${userDuplicateCount} duplicate vectors`)
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
 	}
 	return { isUnique, vectorsId }

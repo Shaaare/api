@@ -7,14 +7,15 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 	
 	if (!isUnique) {
 		/** Delete vectors */
-		const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
-		if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
-		if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
-		if (!deletedVectors.data || deletedVectors.data.length === 0)
-			return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vector for post ${currentPost.id} failed.`)
-		if (deletedVectors.data)
-			logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
-
+		if(newEntries.length > 0) {
+			const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
+			if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
+			if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
+			if (!deletedVectors.data || deletedVectors.data.length === 0)
+				return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vectors ${newEntries} for post ${currentPost.id} failed.`)
+			if (deletedVectors.data)
+				logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
+		}
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
 		if (deletedMedia.error) logger.error(ErrorCodes.storage_error, deletedMedia.error)
