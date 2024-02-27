@@ -25,11 +25,10 @@ export const checkIsDuplicate = async (
 		// Insert the vector in the database
 		for (let i = 0; i < vectorsArray.length; i++) {
 			const vector = vectorsArray[i]
-			console.log(vector)
 			const insertResponse = await supabaseService
 				.from('media_vector')
 				.insert({
-					vector,
+					vector: JSON.stringify(vector),
 					post_id: postId,
 					user_id: userId,
 				})
