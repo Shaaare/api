@@ -3,7 +3,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createVectors } from './create-vector.ts'
 
-const DUPLCATE_THRESHOLD = Deno.env.get('DUPLCATE_THRESHOLD') || '0.85'
+const DUPLICATE_THRESHOLD = Deno.env.get('DUPLICATE_THRESHOLD') || '0.85'
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('DIHEDRAL_AMOUNT')) || 8
 interface checkIsDuplicateResponse {
 	isUnique: boolean
@@ -61,7 +61,7 @@ export const checkIsDuplicate = async (
 	if (postId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const postDuplicateCount = await supabaseService.rpc('get_post_duplicate_count', {
 			p_post_id: postId,
-			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
+			p_threshold: parseFloat(DUPLICATE_THRESHOLD),
 		})
 		logger.info(`Media of post ${postId} have ${postDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
@@ -69,7 +69,7 @@ export const checkIsDuplicate = async (
 	if (userId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const userDuplicateCount = await supabaseService.rpc('get_user_duplicate_count', {
 			p_user_id: userId,
-			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
+			p_threshold: parseFloat(DUPLICATE_THRESHOLD),
 		})
 		logger.info(`Media of user ${userId} have ${userDuplicateCount} duplicate vectors`)
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
