@@ -19,7 +19,6 @@ Deno.serve(async (req) => {
 
 		const reqData = await req.json()
 		if (!reqData) return logger.fatalError(ErrorCodes.parameter_invalid, 'Invalid request.')
-		logger.debug(reqData)
 
 		/** Check schema */
 		if (!reqData.schema || reqData.schema !== 'public') {
