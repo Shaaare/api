@@ -5,7 +5,7 @@ import { createVectors } from './create-vector.ts'
 
 const DUPLICATE_THRESHOLD = Deno.env.get('DUPLICATE_THRESHOLD') || '0.85'
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('DIHEDRAL_AMOUNT')) || 8
-interface checkIsDuplicateResponse {
+export interface CheckIsDuplicateResponse {
 	isUnique: boolean
 	vectorsId: number[]
 }
@@ -15,7 +15,7 @@ export const checkIsDuplicate = async (
 	logger: Logger,
 	postId?: number | null,
 	userId?: number | null,
-): Promise<checkIsDuplicateResponse> => {
+): Promise<CheckIsDuplicateResponse> => {
 	const vectorsId = []
 	const isUnique = false
 

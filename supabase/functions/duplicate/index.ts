@@ -5,7 +5,7 @@ import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
-import { checkIsDuplicate } from './check-duplicate.ts'
+import { CheckIsDuplicateResponse, checkIsDuplicate } from './check-duplicate.ts'
 import { postHandler } from './post-handler.ts'
 import { resetModeration } from '../utils/functions/reset-moderation.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
@@ -44,17 +44,17 @@ Deno.serve(async (req) => {
 
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
-
+			let duplicate: CheckIsDuplicateResponse
 			try {
-				const duplicate = await checkIsDuplicate(path, logger, NEW_POST.id, null)
+				duplicate = await checkIsDuplicate(path, logger, NEW_POST.id, null)
 				logger.debug({ duplicate })
-				const response = postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
-				
-				logger.debug(`Duplicate checks of post ${NEW_POST.id} finished.`)
-				if (typeof response !== 'boolean') return response
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
+			const response = postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
+				
+			logger.debug(`Duplicate checks of post ${NEW_POST.id} finished.`)
+			if (typeof response !== 'boolean') return response
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
@@ -80,18 +80,18 @@ Deno.serve(async (req) => {
 			
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
-			
+			let duplicate: CheckIsDuplicateResponse
 			try {
-				const duplicate = await checkIsDuplicate(path, logger, NEW_USER.id, null)
+				duplicate = await checkIsDuplicate(path, logger, NEW_USER.id, null)
 				logger.debug({ duplicate })
-				const response = userPictureHandler(NEW_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
-				logger.debug(`Duplicate checks of user ${NEW_USER.id} picture finished.`)
-				if (typeof response !== 'boolean') return response
+				
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
 
-			
+			const response = userPictureHandler(NEW_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			logger.debug(`Duplicate checks of user ${NEW_USER.id} picture finished.`)
+			if (typeof response !== 'boolean') return response
 		}
 	} catch (error) {
 		if (error instanceof StorageApiError) logger.fatalError(ErrorCodes.storage_error, error)
