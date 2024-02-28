@@ -4,6 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createVectors } from './create-vector.ts'
 
 const DUPLCATE_THRESHOLD = Deno.env.get('DUPLCATE_THRESHOLD') || '0.85'
+const DIHEDRAL_AMOUNT = Number(Deno.env.get('DIHEDRAL_AMOUNT')) || 8
 interface checkIsDuplicateResponse {
 	isUnique: boolean
 	vectorsId: number[]
@@ -21,27 +22,28 @@ export const checkIsDuplicate = async (
 	try {
 		// Handle vectors creation
 		const vectorsArray: number[][] = await createVectors(path, logger)
-		
-		// Insert the vector in the database
-		for (let i = 0; i < vectorsArray.length; i++) {
-			const vector = vectorsArray[i]
-			const insertResponse = await supabaseService
-				.from('media_vector')
-				.insert({
-					vector: JSON.stringify(vector),
-					post_id: postId,
-					user_id: userId,
-				})
-				.select()
+		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
+			// Insert the vector in the database
+			for (let i = 0; i < vectorsArray.length; i++) {
+				const vector = vectorsArray[i]
+				const insertResponse = await supabaseService
+					.from('media_vector')
+					.insert({
+						vector: JSON.stringify(vector),
+						post_id: postId,
+						user_id: userId,
+					})
+					.select()
 
-			/** Error response */
-			const { data, error } = insertResponse
-			if (error) {
-				logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
-				return { isUnique, vectorsId }
+				/** Error response */
+				const { data, error } = insertResponse
+				if (error) {
+					logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
+					return { isUnique, vectorsId }
+				}
+				logger.debug(`vector inserted in database with id ${data[0].id}`)
+				vectorsId.push(data[0].id)
 			}
-			logger.debug(`vector inserted in database with id ${data[0].id}`)
-			vectorsId.push(data[0].id)
 		}
 	} catch (error) {
 		logger.error(ErrorCodes.internal_server_error, `Error inserting vector in database: ${error}`)
@@ -56,7 +58,7 @@ export const checkIsDuplicate = async (
 		return { isUnique, vectorsId }
 	}
 
-	if (postId) {
+	if (postId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const postDuplicateCount = await supabaseService.rpc('get_post_duplicate_count', {
 			p_post_id: postId,
 			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
@@ -64,7 +66,7 @@ export const checkIsDuplicate = async (
 		logger.info(`Media of post ${postId} have ${postDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
 	}
-	if (userId) {
+	if (userId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const userDuplicateCount = await supabaseService.rpc('get_user_duplicate_count', {
 			p_user_id: userId,
 			p_threshold: parseFloat(DUPLCATE_THRESHOLD),
