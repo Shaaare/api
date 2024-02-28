@@ -6,27 +6,26 @@ import { PostRecord } from '../utils/types/common-types.ts'
 import { DeletePayload } from '../utils/types/trigger-payload-types.ts'
 
 const isPostDeletionProcessing = (data: DeletePayload<PostRecord>) => {
-	let isProcessing = false
+	let isProcessing = true
 	const { type, table, record, old_record } = data
 	const OLD_POST = old_record
 
 	if (table !== 'post') isProcessing = false
-	if (type !== 'DELETE') isProcessing = false
-	if (record) isProcessing = false
-
-	if (!OLD_POST.media_url) isProcessing = false
+	else if (type !== 'DELETE') isProcessing = false
+	else if (record) isProcessing = false
+	else if (!OLD_POST.media_url) isProcessing = false
 
 	return isProcessing
 }
 
 export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecord>, logger: Logger) => {
-	if (!isPostDeletionProcessing(data)) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid values.')
 	const { table, old_record } = data
 	const OLD_POST = old_record
 	logger.debug({
 		post_id: OLD_POST.id,
 		media_url: OLD_POST.media_url,
-	})
+	})	
+	if (!isPostDeletionProcessing(data)) return logger.fatalWarn(ErrorCodes.bad_request)
 
 	/** Delete post folder from global storage */
 	const files = OLD_POST.media_url ? await fileList(OLD_POST.media_url, table, supabaseService) : undefined

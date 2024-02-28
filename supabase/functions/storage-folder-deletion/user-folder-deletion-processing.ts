@@ -6,32 +6,34 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { UpdatePayload } from '../utils/types/trigger-payload-types.ts'
 
 const isUserDeletionProcessing = (data: UpdatePayload<UserRecord>) => {
-	let isProcessing = false
+	let isProcessing = true
 	const { type, table, record, old_record } = data
 	const NEW_USER = record
 	const OLD_USER = old_record
 
 	/** User entry is anonymized, not deleted. */
 	if (table !== 'user') isProcessing = false
-	if (type !== 'UPDATE') isProcessing = false
+	else if (type !== 'UPDATE') isProcessing = false
 	
-	if (NEW_USER.birthdate) isProcessing = false
-	if (NEW_USER.display_name) isProcessing = false
-	if (NEW_USER.email) isProcessing = false
-	if (NEW_USER.full_name) isProcessing = false
-	if (NEW_USER.mobile_phone) isProcessing = false
-	if (NEW_USER.presentation) isProcessing = false
-	if (NEW_USER.profile_pic) isProcessing = false
-	if (NEW_USER.profile_pic_original) isProcessing = false
-	if (NEW_USER.username) isProcessing = false
-
-	if (!OLD_USER.mobile_phone) isProcessing = false
+	/** Check NEW_USER data */
+	else if (NEW_USER.birthdate) isProcessing = false
+	else if (NEW_USER.display_name) isProcessing = false
+	else if (NEW_USER.email) isProcessing = false
+	else if (NEW_USER.full_name) isProcessing = false
+	else if (NEW_USER.mobile_phone) isProcessing = false
+	else if (NEW_USER.presentation) isProcessing = false
+	else if (NEW_USER.profile_pic) isProcessing = false
+	else if (NEW_USER.profile_pic_original) isProcessing = false
+	else if (NEW_USER.username) isProcessing = false
+	
+	/** Check OLD_USER data */
+	else if (!OLD_USER.mobile_phone) isProcessing = false
 
 	return isProcessing
 }
 
 export const userFolderDeletionProcessing = async (data: UpdatePayload<UserRecord>, logger: Logger) => {
-	if (!isUserDeletionProcessing(data)) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid values.')
+	if (!isUserDeletionProcessing(data)) return logger.fatalWarn(ErrorCodes.bad_request)
 	const { table, old_record } = data
 	const OLD_USER = old_record
 	logger.debug({
