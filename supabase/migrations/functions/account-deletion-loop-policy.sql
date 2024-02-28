@@ -10,7 +10,7 @@ BEGIN
       AND deletion_time < CURRENT_TIMESTAMP - INTERVAL '30 days'
   )
   LOOP
-    SELECT public.account_deletion(user_id_to_delete);
+    PERFORM public.account_deletion(user_id_to_delete);
   END LOOP;
 END;
 $$ LANGUAGE plpgsql;
