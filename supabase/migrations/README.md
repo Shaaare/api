@@ -28,7 +28,7 @@ _deployment.sh
 ⚠️ This script apply prod instructions before update for dev environment.
 
 ## File names
-
+Some examples:
 - Cron: `[table]-[field]-[action]-[…]-cron.sql`
 - Function: `[field]-[action]-[…]-policy.sql`
 - RLS: `[table]-[field]-[action]-[…]-rls.sql`

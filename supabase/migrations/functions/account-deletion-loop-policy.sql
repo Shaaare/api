@@ -9,8 +9,12 @@ BEGIN
       AND (mobile_phone IS NOT NULL OR email IS NOT NULL)
       AND deletion_time < CURRENT_TIMESTAMP - INTERVAL '30 days'
   LOOP
-    -- Delete the user
-    SELECT account_deletion(user_id_to_delete);
+    BEGIN
+      -- Delete the user
+      SELECT account_deletion(user_id_to_delete);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE NOTICE '%', SQLERRM;
+    END;
   END LOOP;
 END;
 $$ LANGUAGE plpgsql;
