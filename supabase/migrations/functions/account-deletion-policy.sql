@@ -33,6 +33,7 @@ BEGIN
       "profile_pic_score" = null,
       "profile_pic_original" = null,
       "profile_pic_score_original" = null,
+      "sms_verification" = null,
       "username" = user_id_to_delete::text || '_' || 'deleted'
   WHERE "id" = user_id_to_delete;
 END;
