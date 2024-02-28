@@ -56,7 +56,7 @@ find "$SCRIPT_DIR/extensions" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "📦 $BASENAME" | sed 's/_/ /g'
+	echo "📦 $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
@@ -68,7 +68,7 @@ find "$SCRIPT_DIR/views" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🖥️ $BASENAME" | sed 's/_/ /g'
+	echo "🖥️ $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
@@ -80,7 +80,7 @@ find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "📜 $BASENAME" | sed 's/_/ /g'
+	echo "📜 $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
@@ -93,7 +93,7 @@ find "$SCRIPT_DIR/rls" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🛡️ $BASENAME" | sed 's/_/ /g'
+	echo "🛡️ $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
@@ -105,7 +105,7 @@ find "$SCRIPT_DIR/triggers" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🔁 $BASENAME" | sed 's/_/ /g'
+	echo "🔁 $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
 
@@ -116,6 +116,6 @@ find "$SCRIPT_DIR/cron" -name '*.sql' -not -name '_*' | while read FILE
 do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
-	echo "🕐 $BASENAME" | sed 's/_/ /g'
+	echo "🕐 $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done

@@ -1,6 +1,7 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.2'
 import { Database } from '../database/types/database.types.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
+import { Logger } from '../error/logger.ts'
 
 const EXPO_ACCESS_TOKEN = Deno.env.get('EXPO_ACCESS_TOKEN')
 
@@ -9,7 +10,7 @@ interface ISendNotificationRequest {
 		body: string;
 }
 
-export const sendNotification = async ({ user_id, body }: ISendNotificationRequest, supabase: SupabaseClient<Database>): Promise<void> => {
+export const sendNotification = async ({ user_id, body }: ISendNotificationRequest, supabase: SupabaseClient<Database>, logger: Logger): Promise<void> => {
 	if (!user_id) throw new Error('Missing user_id.')
 	if (!EXPO_ACCESS_TOKEN || EXPO_ACCESS_TOKEN === '') throw new Error('Missing EXPO_ACCESS_TOKEN.')
 
@@ -36,12 +37,11 @@ export const sendNotification = async ({ user_id, body }: ISendNotificationReque
 			body,
 		}),
 	})
-		.then((res) => {
-			console.info(`Notification sent to user ${user_id}.`)
-			const data = res ? res.json() : null
-			if (data) console.info(data)
+		.then(async (res) => {
+			const data = res ? await res.json() : null
+			if (data) logger.info(data)
 		})
 		.catch((err) => {
-			console.error(`${ErrorCodes.notification_failed}: ${err.message}`)
+			logger.error(ErrorCodes.notification_failed, err)
 		})
 }

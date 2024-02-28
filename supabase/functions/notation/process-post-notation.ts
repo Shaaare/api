@@ -62,7 +62,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
-			/** Save natation */
+			/** Save notation */
 			const updatedPost = await supabaseService
 				.from('post')
 				.update({

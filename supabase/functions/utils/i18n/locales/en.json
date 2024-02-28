@@ -2,6 +2,9 @@
   "reward": {
     "user-reward-success": "{{amount}} {{symbol}} reward received."
   },
+  "rollback-profile-pic": {
+    "already-original": "Profile picture is already original."
+  },
   "sms-verification": {
     "already-registered": "This phone number {{phoneNumber}} is already registered.",
     "failed-to-send-sms": "Failed to send SMS.",

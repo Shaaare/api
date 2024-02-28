@@ -3,7 +3,8 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="0.9" max-obj-count="13"
+<dbmodel pgmodeler-ver="1.1.0" use-changelog="false" max-obj-count="15"
+	 last-position="0,0" last-zoom="0.75" scene-rect="0,0,1999.31,1287.92"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -49,7 +50,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1200" y="720"/>
+	<position x="1420" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -111,15 +112,16 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <usertype name="media_moderation" configuration="enumeration">
 	<schema name="public"/>
 	<role name="postgres"/>
+	<enumeration label="unique"/>
+	<enumeration label="duplicate"/>
 	<enumeration label="approved"/>
 	<enumeration label="rejected"/>
-	<enumeration label="duplicate"/>
 </usertype>
 
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1500" y="680"/>
+	<position x="1280" y="20"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -168,7 +170,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="pin" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1440" y="460"/>
+	<position x="1740" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -206,7 +208,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<comment> <![CDATA[ℹ️ from https://github.com/disposable/disposable]]> </comment>
-	<position x="1180" y="60"/>
+	<position x="1560" y="340"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -243,7 +245,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="wallet" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="880" y="720"/>
+	<position x="1080" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -292,7 +294,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user_push_token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1360" y="240"/>
+	<position x="1520" y="120"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -300,7 +302,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="user_id" not-null="true">
 		<type name="bigint" length="0"/>
-		<comment> <![CDATA[check(fk)✅]]> </comment>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
 	</column>
 	<column name="push_token" not-null="true">
 		<type name="varchar" length="100"/>
@@ -308,7 +310,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="logged_in" not-null="true">
 		<type name="boolean" length="0"/>
-		<comment> <![CDATA[check(uniq)✅]]> </comment>
+		<comment> <![CDATA[check(idx)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamp" length="0"/>
@@ -321,21 +323,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<constraint name="upt_pk" type="pk-constr" table="public.user_push_token">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-	<constraint name="push_token_logged_in_uniq" type="uq-constr" table="public.user_push_token">
-		<columns names="push_token,logged_in" ref-type="src-columns"/>
+	<constraint name="user_id_push_token_uniq" type="uq-constr" table="public.user_push_token">
+		<columns names="user_id,push_token" ref-type="src-columns"/>
 	</constraint>
 </table>
-
-<index name="user_id_push_token_idx" table="public.user_push_token"
-	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
-	 index-type="btree" factor="0">
-		<idxelement use-sorting="false">
-			<column name="user_id"/>
-		</idxelement>
-		<idxelement use-sorting="false">
-			<column name="push_token"/>
-		</idxelement>
-</index>
 
 <usertype name="tx_network" configuration="enumeration">
 	<schema name="public"/>
@@ -370,7 +361,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="60" y="20"/>
+	<position x="20" y="20"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -657,7 +648,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="14" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="560" y="720"/>
+	<position x="760" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -726,7 +717,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user_report" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="60" y="620"/>
+	<position x="40" y="720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -762,6 +753,61 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<constraint name="report_pk" type="pk-constr" table="public.user_report">
 		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="push_token_logged_in_uniq_idx" table="public.user_push_token"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="push_token"/>
+		</idxelement>
+	<predicate> <![CDATA[logged_in = true]]> </predicate>
+</index>
+
+<table name="media_vector" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[⚠️ Custom SQL code injected 👍]]> </comment>
+	<appended-sql> <![CDATA[ALTER TABLE public.media_vector
+ALTER COLUMN vector
+SET DATA TYPE vector (256) USING (CASE
+    WHEN vector = '' THEN '[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector(256)
+    ELSE vector::vector(256)
+END);
+
+]]> </appended-sql>
+	<position x="340" y="1000"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="post_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="user_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="vector" not-null="true">
+		<type name="varchar" length="256"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamp" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="media_vector_pk" type="pk-constr" table="public.media_vector">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="media_vector_vector_uniq" type="uq-constr" table="public.media_vector">
+		<columns names="vector" ref-type="src-columns"/>
 	</constraint>
 </table>
 
@@ -820,7 +866,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 </constraint>
 
 <constraint name="reported_post_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.post" table="public.user_report">
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.post" table="public.user_report">
 	<columns names="reported_post_id" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
@@ -828,6 +874,18 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <constraint name="reported_user_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_report">
 	<columns names="reported_user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="media_vector_post_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.post" table="public.media_vector">
+	<columns names="post_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="media_vector_user_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.media_vector">
+	<columns names="user_id" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
@@ -881,7 +939,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="tx_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-68.2791" y="-29.9056"/>
+		<position x="72.2209" y="-10.9425"/>
 	</label>
 </relationship>
 
@@ -908,7 +966,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="report_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-78.2721" y="232.769"/>
+		<position x="-28.6184" y="251.834"/>
 	</label>
 </relationship>
 
@@ -917,7 +975,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.post" reference-fk="reported_post_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="2.22794" y="-40.1982"/>
+		<position x="-87.2721" y="-37.4753"/>
 	</label>
 </relationship>
 
@@ -926,7 +984,25 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	 dst-table="public.&quot;user&quot;" reference-fk="reported_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="64.2279" y="-278.615"/>
+		<position x="179.076" y="-217.81"/>
+	</label>
+</relationship>
+
+<relationship name="rel_media_vector_post" type="relfk" layers="0"
+	 src-table="public.media_vector"
+	 dst-table="public.post" reference-fk="media_vector_post_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-3.20415" y="-24.5938"/>
+	</label>
+</relationship>
+
+<relationship name="rel_media_vector_user" type="relfk" layers="0"
+	 src-table="public.media_vector"
+	 dst-table="public.&quot;user&quot;" reference-fk="media_vector_user_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-84.1694" y="73.847"/>
 	</label>
 </relationship>
 

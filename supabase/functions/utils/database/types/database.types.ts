@@ -1,0 +1,726 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      disposable_email_domain: {
+        Row: {
+          created_at: string
+          domain: string
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: never
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: never
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kyc: {
+        Row: {
+          created_at: string
+          fingerprint: string | null
+          id: number
+          last_error: string | null
+          retries: number
+          session_id: string
+          status: Database["public"]["Enums"]["kyc_status"]
+          stripe_response: Json | null
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at?: string
+          fingerprint?: string | null
+          id?: never
+          last_error?: string | null
+          retries: number
+          session_id: string
+          status: Database["public"]["Enums"]["kyc_status"]
+          stripe_response?: Json | null
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string | null
+          id?: never
+          last_error?: string | null
+          retries?: number
+          session_id?: string
+          status?: Database["public"]["Enums"]["kyc_status"]
+          stripe_response?: Json | null
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kyc_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      pin: {
+        Row: {
+          ask_level: Database["public"]["Enums"]["pin_level"]
+          code: string
+          created_at: string
+          id: number
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          ask_level: Database["public"]["Enums"]["pin_level"]
+          code: string
+          created_at?: string
+          id?: never
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          ask_level?: Database["public"]["Enums"]["pin_level"]
+          code?: string
+          created_at?: string
+          id?: never
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pin_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pin_fk"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      post: {
+        Row: {
+          created_at: string
+          has_user_approval: boolean
+          id: number
+          media_url: string | null
+          moderation: Database["public"]["Enums"]["media_moderation"] | null
+          openai_response: Json | null
+          rekognition_response: Json | null
+          score: number | null
+          status: Database["public"]["Enums"]["post_status"]
+          updated_at: string
+          user_id: number
+          video_poster_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          has_user_approval?: boolean
+          id?: never
+          media_url?: string | null
+          moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          openai_response?: Json | null
+          rekognition_response?: Json | null
+          score?: number | null
+          status?: Database["public"]["Enums"]["post_status"]
+          updated_at?: string
+          user_id: number
+          video_poster_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          has_user_approval?: boolean
+          id?: never
+          media_url?: string | null
+          moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          openai_response?: Json | null
+          rekognition_response?: Json | null
+          score?: number | null
+          status?: Database["public"]["Enums"]["post_status"]
+          updated_at?: string
+          user_id?: number
+          video_poster_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      terms: {
+        Row: {
+          created_at: string
+          doc: string
+          id: number
+          is_accepted: boolean
+          timestamp: string
+          updated_at: string
+          user_id: number
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          doc: string
+          id?: never
+          is_accepted: boolean
+          timestamp: string
+          updated_at?: string
+          user_id: number
+          version: string
+        }
+        Update: {
+          created_at?: string
+          doc?: string
+          id?: never
+          is_accepted?: boolean
+          timestamp?: string
+          updated_at?: string
+          user_id?: number
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terms_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "terms_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      transaction: {
+        Row: {
+          amount: number
+          chain_id: number
+          completed_at: string | null
+          contract_address: string
+          created_at: string
+          fees: number | null
+          from: string
+          hash: string | null
+          id: number
+          network_name: Database["public"]["Enums"]["tx_network"]
+          post_id: number | null
+          private_note_receiver: string | null
+          private_note_sender: string | null
+          reaction_id: number | null
+          sent_at: string
+          status: Database["public"]["Enums"]["tx_status"]
+          to: string
+          token_symbol: string
+          transfer_message: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          amount: number
+          chain_id: number
+          completed_at?: string | null
+          contract_address: string
+          created_at?: string
+          fees?: number | null
+          from: string
+          hash?: string | null
+          id?: never
+          network_name: Database["public"]["Enums"]["tx_network"]
+          post_id?: number | null
+          private_note_receiver?: string | null
+          private_note_sender?: string | null
+          reaction_id?: number | null
+          sent_at: string
+          status: Database["public"]["Enums"]["tx_status"]
+          to: string
+          token_symbol: string
+          transfer_message?: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          amount?: number
+          chain_id?: number
+          completed_at?: string | null
+          contract_address?: string
+          created_at?: string
+          fees?: number | null
+          from?: string
+          hash?: string | null
+          id?: never
+          network_name?: Database["public"]["Enums"]["tx_network"]
+          post_id?: number | null
+          private_note_receiver?: string | null
+          private_note_sender?: string | null
+          reaction_id?: number | null
+          sent_at?: string
+          status?: Database["public"]["Enums"]["tx_status"]
+          to?: string
+          token_symbol?: string
+          transfer_message?: string | null
+          type?: Database["public"]["Enums"]["tx_type"]
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tx_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tx_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tx_post_fk"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "post"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      user: {
+        Row: {
+          account_status: Database["public"]["Enums"]["user_account_status"]
+          auth_id: string
+          birthdate: string | null
+          created_at: string
+          deletion_reason: string | null
+          deletion_time: string | null
+          display_name: string | null
+          email: string | null
+          full_name: string | null
+          has_user_approval: boolean
+          id: number
+          is_email_verified: boolean | null
+          locale: string | null
+          mobile_phone: string
+          ob_step: Database["public"]["Enums"]["user_ob_step"]
+          presentation: string | null
+          profile_pic: string | null
+          profile_pic_moderation:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
+          profile_pic_original: string | null
+          profile_pic_score: number | null
+          profile_pic_score_original: number | null
+          settings: Json
+          sms_verification: Json | null
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          account_status?: Database["public"]["Enums"]["user_account_status"]
+          auth_id: string
+          birthdate?: string | null
+          created_at?: string
+          deletion_reason?: string | null
+          deletion_time?: string | null
+          display_name?: string | null
+          email?: string | null
+          full_name?: string | null
+          has_user_approval?: boolean
+          id?: never
+          is_email_verified?: boolean | null
+          locale?: string | null
+          mobile_phone: string
+          ob_step?: Database["public"]["Enums"]["user_ob_step"]
+          presentation?: string | null
+          profile_pic?: string | null
+          profile_pic_moderation?:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
+          profile_pic_original?: string | null
+          profile_pic_score?: number | null
+          profile_pic_score_original?: number | null
+          settings?: Json
+          sms_verification?: Json | null
+          updated_at?: string
+          username?: string
+        }
+        Update: {
+          account_status?: Database["public"]["Enums"]["user_account_status"]
+          auth_id?: string
+          birthdate?: string | null
+          created_at?: string
+          deletion_reason?: string | null
+          deletion_time?: string | null
+          display_name?: string | null
+          email?: string | null
+          full_name?: string | null
+          has_user_approval?: boolean
+          id?: never
+          is_email_verified?: boolean | null
+          locale?: string | null
+          mobile_phone?: string
+          ob_step?: Database["public"]["Enums"]["user_ob_step"]
+          presentation?: string | null
+          profile_pic?: string | null
+          profile_pic_moderation?:
+            | Database["public"]["Enums"]["media_moderation"]
+            | null
+          profile_pic_original?: string | null
+          profile_pic_score?: number | null
+          profile_pic_score_original?: number | null
+          settings?: Json
+          sms_verification?: Json | null
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      user_push_token: {
+        Row: {
+          created_at: string
+          id: number
+          logged_in: boolean
+          push_token: string
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          logged_in: boolean
+          push_token: string
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          logged_in?: boolean
+          push_token?: string
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upt_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "upt_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      user_report: {
+        Row: {
+          created_at: string
+          id: number
+          reason: string
+          reported_post_id: number | null
+          reported_user_id: number | null
+          status: Database["public"]["Enums"]["user_report_status"]
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          reason: string
+          reported_post_id?: number | null
+          reported_user_id?: number | null
+          status?: Database["public"]["Enums"]["user_report_status"]
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          reason?: string
+          reported_post_id?: number | null
+          reported_user_id?: number | null
+          status?: Database["public"]["Enums"]["user_report_status"]
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_post_id_fk"
+            columns: ["reported_post_id"]
+            isOneToOne: false
+            referencedRelation: "post"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_user_id_fk"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_user_id_fk"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      wallet: {
+        Row: {
+          address: string
+          created_at: string
+          id: number
+          is_backuped_seed: boolean | null
+          is_backuped_seed_time: string | null
+          updated_at: string
+          user_id: number
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          id?: never
+          is_backuped_seed?: boolean | null
+          is_backuped_seed_time?: string | null
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: never
+          is_backuped_seed?: boolean | null
+          is_backuped_seed_time?: string | null
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_fk"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+    }
+    Views: {
+      safe_user_view: {
+        Row: {
+          display_name: string | null
+          id: number | null
+          presentation: string | null
+          profile_pic: string | null
+          settings: Json | null
+        }
+        Insert: {
+          display_name?: string | null
+          id?: number | null
+          presentation?: string | null
+          profile_pic?: string | null
+          settings?: Json | null
+        }
+        Update: {
+          display_name?: string | null
+          id?: number | null
+          presentation?: string | null
+          profile_pic?: string | null
+          settings?: Json | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      check_ob_step_all_done: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+    }
+    Enums: {
+      kyc_status:
+        | "requires_input"
+        | "processing"
+        | "verified"
+        | "redacted"
+        | "duplicate"
+        | "bad_user_input"
+      media_moderation: "approved" | "rejected" | "duplicate"
+      pin_level: "app" | "transaction"
+      post_status: "unpublished" | "published"
+      tx_network: "polygon" | "ethereum"
+      tx_status: "pending" | "success" | "failed"
+      tx_type:
+        | "transfer"
+        | "donation"
+        | "reward_profile_pic"
+        | "reward_post"
+        | "reward_kyc"
+      user_account_status: "active" | "paused" | "deleted"
+      user_ob_step:
+        | "username"
+        | "dob"
+        | "profile_pic"
+        | "share"
+        | "kyc"
+        | "all_done"
+      user_report_status: "open" | "in_progress" | "resolved"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+export type Tables<
+  PublicTableNameOrOptions extends
+    | keyof (Database["public"]["Tables"] & Database["public"]["Views"])
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
+        Database[PublicTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
+      Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : PublicTableNameOrOptions extends keyof (Database["public"]["Tables"] &
+      Database["public"]["Views"])
+  ? (Database["public"]["Tables"] &
+      Database["public"]["Views"])[PublicTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  PublicTableNameOrOptions extends
+    | keyof Database["public"]["Tables"]
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : PublicTableNameOrOptions extends keyof Database["public"]["Tables"]
+  ? Database["public"]["Tables"][PublicTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  PublicTableNameOrOptions extends
+    | keyof Database["public"]["Tables"]
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : PublicTableNameOrOptions extends keyof Database["public"]["Tables"]
+  ? Database["public"]["Tables"][PublicTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  PublicEnumNameOrOptions extends
+    | keyof Database["public"]["Enums"]
+    | { schema: keyof Database },
+  EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = PublicEnumNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : PublicEnumNameOrOptions extends keyof Database["public"]["Enums"]
+  ? Database["public"]["Enums"][PublicEnumNameOrOptions]
+  : never
