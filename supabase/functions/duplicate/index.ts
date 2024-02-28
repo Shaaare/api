@@ -71,8 +71,8 @@ Deno.serve(async (req) => {
 			/** Cannot start duplicate checks if profile_pic reseted with original values */
 			if (
 				OLD_USER.profile_pic_original !== null &&
-					NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
-					NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
+				NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
+				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
 			/** Reset old values from score and moderation */

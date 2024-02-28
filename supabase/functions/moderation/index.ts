@@ -24,7 +24,6 @@ const resetModeration = async (table: 'post' | 'user', id: number, logger: Logge
 		const postResponse = await supabaseService
 			.from('post')
 			.update({
-				moderation: null,
 				score: null,
 				has_user_approval: false,
 			})
@@ -40,7 +39,6 @@ const resetModeration = async (table: 'post' | 'user', id: number, logger: Logge
 		const userResponse = await supabaseService
 			.from('user')
 			.update({
-				profile_pic_moderation: null,
 				profile_pic_score: null,
 				has_user_approval: false,
 			})
