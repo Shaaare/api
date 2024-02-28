@@ -166,4 +166,4 @@ This process is used to send a notification to the user's mobile phone. The sens
 To access the wallet, the user must be authenticated an use her pin code to update this. The sensitive data is stored in `public`.`pin`.`code`.
 
 ### Acount deletion
-For the account deletion processing, post (with post files), wallet, kyc, terms, pin, user_push_token and auth.users rows are deleted from the user id. `birthdate`, `display_name`, `email`, `full_name`, `mobile_phone`, `presentation`, `profile_pic`, `profile_pic_original` and `username` from user table are set null for anonimize user.
+For the account deletion processing, post (with post files), wallet, kyc, terms, pin, user_push_token and auth.users rows are deleted from the user id. From user table the values `birthdate`, `display_name`, `email`, `full_name`, `presentation`, `profile_pic`, `profile_pic_original` and `sms_verification` are set null for anonimize user. `username` and `mobile_phone` cannot be null and it's set with value `{{user_id}}_deleted`.
