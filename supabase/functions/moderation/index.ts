@@ -66,9 +66,13 @@ Deno.serve(async (req) => {
 			const NEW_POST = payload.record as PostRecord
 			const OLD_POST = payload.old_record as PostRecord
 
+			// Verify if the post media is marked as unique
+			if (NEW_POST.moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_POST.id}.`)
+			else if (NEW_POST.moderation === OLD_POST.moderation){
+				logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD_POST.id} moderation status not changed.`)
+			}
 			// Verify if the post has an updated media
 			if (NEW_POST.media_url === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
-			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 			
 			/** Require has_user_approval === false */
 			if (NEW_POST.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${NEW_POST.id} already rewarded.`)
@@ -95,6 +99,12 @@ Deno.serve(async (req) => {
 			const NEW_USER = payload.record as UserRecord
 			const OLD_USER = payload.old_record as UserRecord
 
+			// Verify if the post media is marked as unique
+			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_USER.id}.`)
+			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation){
+				logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
+			}
+			
 			/** Require has_user_approval === false */
 			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
 

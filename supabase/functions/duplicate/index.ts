@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			let duplicate: CheckIsDuplicateResponse
 			try {
-				duplicate = await checkIsDuplicate(path, logger, NEW_USER.id, null)
+				duplicate = await checkIsDuplicate(path, logger, null, NEW_USER.id)
 				logger.debug({ duplicate })
 				
 			} catch (error) {
