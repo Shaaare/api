@@ -31,6 +31,8 @@ export const checkIsDuplicate = async (
 				if(foundedVector.data && foundedVector.data[0].user_id === userId){
 					logger.info(`New original media of user ${userId} vector already exists in database`)
 					return { isUnique: true, vectorsId: [] }
+				}else{
+					return { isUnique: false, vectorsId: [] }
 				}
 			}
 
