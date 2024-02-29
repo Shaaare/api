@@ -151,7 +151,7 @@ Json body request example:
 ## Process list
 
 ### Auhtentification
-This process is used to initialise the user's account. The sensitive data is stored in tables `auth`.`users`and `public`.`user`. Used by Supabase authentication : `Display Name`, `Email` and `Phone` from `auth`.`users`. Used Shaaare app : `email`, `display_name` and `mobile_phone` from `public`.`user` and `code` from `public`.`pin`.
+This process is used to initialize the user's account. The sensitive data is stored in tables `auth`.`users`and `public`.`user`. Used by Supabase authentication : `Display Name`, `Email` and `Phone` from `auth`.`users`. Used Shaaare app : `email`, `display_name` and `mobile_phone` from `public`.`user` and `code` from `public`.`pin`.
 
 ### User verification by sms
 When user change the phoneNumber, we send a sms to the new phoneNumber. The sensitive data is stored in `public`.`user`.`sms_verification`.

@@ -27,14 +27,14 @@ BEGIN
       "display_name" = null,
       "email" = null,
       "full_name" = null,
-      "mobile_phone" = user_id_to_delete::text || '_' || 'deleted',
+      "mobile_phone" = user_id_to_delete::text || '_deleted',
       "presentation" = null,
       "profile_pic" = null,
       "profile_pic_score" = null,
       "profile_pic_original" = null,
       "profile_pic_score_original" = null,
       "sms_verification" = null,
-      "username" = user_id_to_delete::text || '_' || 'deleted'
+      "username" = user_id_to_delete::text || '_deleted'
   WHERE "id" = user_id_to_delete;
 END;
 $$ LANGUAGE plpgsql;

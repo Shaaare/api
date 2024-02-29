@@ -5,7 +5,7 @@ import { fileList } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { DeletePayload } from '../utils/types/trigger-payload-types.ts'
 
-const isPostDeletionProcessing = (data: DeletePayload<PostRecord>) => {
+const isProcessable = (data: DeletePayload<PostRecord>) => {
 	let isProcessing = true
 	const { type, table, record, old_record } = data
 	const OLD_POST = old_record
@@ -19,13 +19,13 @@ const isPostDeletionProcessing = (data: DeletePayload<PostRecord>) => {
 }
 
 export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecord>, logger: Logger) => {
+	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request)
 	const { table, old_record } = data
 	const OLD_POST = old_record
 	logger.debug({
 		post_id: OLD_POST.id,
 		media_url: OLD_POST.media_url,
 	})	
-	if (!isPostDeletionProcessing(data)) return logger.fatalWarn(ErrorCodes.bad_request)
 
 	/** Delete post folder from global storage */
 	const files = OLD_POST.media_url ? await fileList(OLD_POST.media_url, table, supabaseService) : undefined
@@ -39,10 +39,9 @@ export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecor
 		const p = supabaseService.storage.from('global').remove([file])
 		promises.push(p)
 	}
-	const results = await Promise.all(promises)
-	if (results) results.forEach(({ error, data }) => {
-		if (error) logger.warn(ErrorCodes.storage_error, error)
-		if (data) logger.debug(data)
+	const results = await Promise.allSettled(promises)
+	if (results) results.forEach((result) => {
+		if (result) logger.debug(result)
 	})
 
 	logger.success(`Post ${OLD_POST.id}: folder deletion finished.`)
