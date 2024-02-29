@@ -23,6 +23,17 @@ export const checkIsDuplicate = async (
 		// Handle vectors creation
 		const vectorsArray: number[][] = await createVectors(path, logger)
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
+
+			// Check if the vector of original image is already in the database
+			if(userId){
+				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
+				if(foundedVector.error) logger.fatalError(ErrorCodes.db_select_failed, foundedVector.error.message)
+				if(foundedVector.data && foundedVector.data[0].user_id === userId){
+					logger.info(`New original media of user ${userId} vector already exists in database`)
+					return { isUnique: true, vectorsId: [] }
+				}
+			}
+
 			// Insert the vector in the database
 			for (let i = 0; i < vectorsArray.length; i++) {
 				const vector = vectorsArray[i]
