@@ -19,7 +19,7 @@ const isProcessable = (data: DeletePayload<PostRecord>) => {
 }
 
 export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecord>, logger: Logger) => {
-	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request)
+	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request, 'Cannot start post folder deletion.')
 	const { table, old_record } = data
 	const OLD_POST = old_record
 	logger.debug({

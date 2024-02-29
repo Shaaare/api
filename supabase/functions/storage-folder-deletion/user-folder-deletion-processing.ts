@@ -36,7 +36,7 @@ const isProcessable = (data: UpdatePayload<UserRecord>) => {
 }
 
 export const userFolderDeletionProcessing = async (data: UpdatePayload<UserRecord>, logger: Logger) => {
-	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request)
+	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request, 'Cannot start user folder deletion.')
 	const { table, old_record } = data
 	const OLD_USER = old_record
 	logger.debug({
