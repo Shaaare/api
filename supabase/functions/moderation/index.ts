@@ -65,9 +65,8 @@ Deno.serve(async (req) => {
 
 			// Verify if the post media is marked as unique
 			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_USER.id}.`)
-			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation){
-				logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
-			}
+			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
+				return logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
 			
 			/** Require has_user_approval === false */
 			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
