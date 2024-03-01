@@ -4,7 +4,7 @@
 Requirements:
 - Database url (`postgres://[username]@[host]:[port]/[dbname]`)
 - Database password
-- API url (`https://[project-id].supabase.co`)
+- API url (`https://[project-id].supabase.co`) or custom url (ex: `https://api.shaaa.re`)
 - Project id
 
 For the prod environment, apply the script :

@@ -5,7 +5,6 @@ SCRIPT_DIR=$(dirname "$0")
 echo "Database URL :"
 read DB_URL
 
-
 # Extract info from DB_URL
 PROTOCOL=$(echo $DB_URL | sed -e's,^\(.*\)://.*$,\1,g')
 USER=$(echo $DB_URL | sed -e's,^.*://\(.*\)@.*$,\1,g')
@@ -43,8 +42,15 @@ if [ -z "$PROJECT_REF" ]; then
 	exit 1
 fi
 
-API_URL="https://$PROJECT_REF.supabase.co"
+# Get API_URL from calling script arguments
+echo "API url : "
+read API_URL
 
+if [ -z "$API_URL" ]; then
+	echo "Error: API_URL is not defined."
+	echo ""
+	exit 1
+fi
 
 # Ask service_role token
 echo "API service_role token :"
