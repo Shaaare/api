@@ -71,7 +71,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
 	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
 
-	const userWallet = await getUserWallet(user_id, supabaseService)
+	const userWallet = await getUserWallet(user_id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
 

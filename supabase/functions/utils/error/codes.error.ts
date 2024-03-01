@@ -1,5 +1,6 @@
 export enum ErrorCodes {
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
+	bad_request = 'bad-request', /** Api request bad */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
 	blockchain_unauthorized = 'blockchain/unauthorized', /** Blockchain transaction: unauthorized */
@@ -20,7 +21,11 @@ export enum ErrorCodes {
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
+	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
+	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
+	user_email_not_found = 'user/email-not-found', /** User email not found */
+	user_email_sent_failed = 'user/email-sent-failed', /** User email sent failed */
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
 	user_verification_phone_already_used = 'phone-already-used', /** User verification failed: invalid mobile phone */
 }

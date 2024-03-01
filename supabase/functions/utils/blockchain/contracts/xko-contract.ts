@@ -3,21 +3,24 @@ import { XKOPolygon } from '../types/smart-contracts/index.ts'
 import ERC20Artifact from '../artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { isAddress } from 'npm:ethers@6.9.1'
 import { GasStation } from '../../functions/gas-station.ts'
+import { Logger } from '../../error/logger.ts'
 
 const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
 export class XKOContract {
+	private logger: Logger | undefined
 	private contract: XKOPolygon
 	private provider: JsonRpcProvider
 	public readonly address: string = BLOCKCHAIN_CONTRACT_ADDRESS
-	constructor(){
+	constructor(logger?: Logger){
 		this.provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
 		this.contract = new Contract(
 			BLOCKCHAIN_CONTRACT_ADDRESS,
 			ERC20Artifact.abi,
 			this.provider,
 		) as unknown as XKOPolygon
+		if (logger) this.logger = logger
 	}
 
 	name(): Promise<string> {
@@ -57,7 +60,7 @@ export class XKOContract {
 			maxFeePerGas = estimatedGas
 			maxPriorityFeePerGas = estimatedGas
 		}
-		console.info({ from: from.address, to, amount, maxFeePerGas, maxPriorityFeePerGas })
+		if (this.logger) this.logger.debug({ from: from.address, to, amount, maxFeePerGas, maxPriorityFeePerGas })
 
 		/** Transfer */
 		return this.contract.connect(from).transfer(to, amount, {

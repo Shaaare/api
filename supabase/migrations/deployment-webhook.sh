@@ -51,22 +51,6 @@ HOST=$(echo $hostport | cut -d: -f1)
 PORT=$(echo $hostport | cut -d: -f2)
 DB=$(echo $DB_URL | sed -e's,^.*/\(.*\)$,\1,g')
 
-# Show values
-echo ">> Values"
-echo "--------------"
-echo "Host:      $HOST"
-echo "Database:  $DB"
-echo "Port:      $PORT"
-echo "Protocole: $PROTOCOL"
-echo "User:      $USER"
-echo "API URL:   $API_URL"
-if [ -z "$PASSWORD" ]; then
-		echo "Password:  is empty ❗"
-else
-		echo "Password:  ********"
-fi
-echo ""
-
 # Execute SQL files
 find "$SCRIPT_DIR/webhooks" -name '*.sql' -not -name '_*' | while read FILE
 do

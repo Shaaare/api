@@ -4,7 +4,7 @@
 Requirements:
 - Database url (`postgres://[username]@[host]:[port]/[dbname]`)
 - Database password
-- API url (`https://[project-id].supabase.co`)
+- API url (`https://[project-id].supabase.co`) or custom url (ex: `https://api.shaaa.re`)
 - Project id
 
 For the prod environment, apply the script :
@@ -28,7 +28,7 @@ _deployment.sh
 ⚠️ This script apply prod instructions before update for dev environment.
 
 ## File names
-
+Some examples:
 - Cron: `[table]-[field]-[action]-[…]-cron.sql`
 - Function: `[field]-[action]-[…]-policy.sql`
 - RLS: `[table]-[field]-[action]-[…]-rls.sql`
