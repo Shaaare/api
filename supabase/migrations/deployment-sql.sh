@@ -26,21 +26,6 @@ if [ -z "$PASSWORD" ]; then
 	read -s PASSWORD
 fi
 
-# Show values
-echo ">> Values"
-echo "--------------"
-echo "Host:      $HOST"
-echo "Database:  $DB"
-echo "Port:      $PORT"
-echo "Protocole: $PROTOCOL"
-echo "User:      $USER"
-if [ -z "$PASSWORD" ]; then
-		echo "Password:  is empty ❗"
-else
-		echo "Password:  ********"
-fi
-echo ""
-
 # Check for missing components and display an error message
 if [ -z "$USER" ] || [ -z "$HOST" ] || [ -z "$PORT" ] || [ -z "$DB" ] || [ -z "$PASSWORD" ]; then
 		echo "Error: URL must be 'protocol://username:password@host:port/dbname'"

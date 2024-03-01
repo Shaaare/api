@@ -9,3 +9,7 @@ export type UserUpdate = Database['public']['Tables']['user']['Update']
 /** Enums */
 export type TxStatus = Database['public']['Enums']['tx_status']
 export type TxType = Database['public']['Enums']['tx_type']
+export enum DeletionReason {
+  user_inactive = 'user inactive',
+  user_request = 'user request',
+}

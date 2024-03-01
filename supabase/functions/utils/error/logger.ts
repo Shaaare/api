@@ -81,7 +81,7 @@ export class Logger {
 		console.log(`🟢 ${tags}`, value)
 	}
 
-	public warn(code: ErrorCodes, error: string | Error) {
+	public warn(code: ErrorCodes, error?: string | Error) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
 			
@@ -92,11 +92,12 @@ export class Logger {
 			/** Time */
 			tags = `${tags} (time: ${Date.now() - this.start}ms)`
 
-			console.log(`⚠️ ${tags} [${code}]`, error)
+			if (error) console.log(`⚠️ ${tags} [${code}]`, error)
+			else console.log(`⚠️ ${tags} [${code}]`)
 		}
 	}
 
-	public fatalWarn(code: ErrorCodes, error: string | Error | PostgrestError): Response {
+	public fatalWarn(code: ErrorCodes, error?: string | Error | PostgrestError): Response {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
 			
@@ -107,7 +108,8 @@ export class Logger {
 			/** Time */
 			tags = `${tags} (time: ${Date.now() - this.start}ms)`
 
-			console.log(`⚠️ ${tags} [${code}]`, error)
+			if (error) console.log(`⚠️ ${tags} [${code}]`, error)
+			else console.log(`⚠️ ${tags} [${code}]`)
 		}
 
 		return new Response(
