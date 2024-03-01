@@ -40,7 +40,11 @@ Deno.serve(async (req) => {
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 			
 			/** Reset old values from score and moderation */
-			await resetPostModeration(NEW_POST.id, logger)
+			if (
+				OLD_POST.moderation || 
+				OLD_POST.score ||
+				OLD_POST.has_user_approval
+			)  await resetPostModeration(NEW_POST.id, logger)
 
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
@@ -70,7 +74,11 @@ Deno.serve(async (req) => {
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
 			/** Reset old values from score and moderation */
-			await resetUserModeration(NEW_USER.id, logger)
+			if (
+				OLD_USER.profile_pic_moderation ||
+				OLD_USER.profile_pic_score ||
+				OLD_USER.has_user_approval
+			) await resetUserModeration(NEW_USER.id, logger)
 			
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
