@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
 
-			return await userPictureHandler(NEW_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await userPictureHandler(NEW_USER, OLD_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
 	} catch (error) {
 		if (error instanceof StorageApiError) logger.fatalError(ErrorCodes.storage_error, error)

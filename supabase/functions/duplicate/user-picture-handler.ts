@@ -5,13 +5,16 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,
-	path: string, isUnique: boolean, newEntries: number[], logger: Logger
+	userOldRecord: UserRecord,
+	path: string,
+	isUnique: boolean,
+	newEntries: number[],
+	logger: Logger
 ): Promise<Response> => {
 	if (!isUnique) {
 	/** Delete vectors */
 		const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
-		if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
-		if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
+		if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error)
 		if (!deletedVectors.data || deletedVectors.data.length === 0)
 			return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vector for picture of user ${userRecord.id} failed.`)
 		if (deletedVectors.data)
@@ -27,8 +30,8 @@ export const userPictureHandler = async (
 		const updatedUser = await supabaseService
 			.from('user')
 			.update({
-				profile_pic: userRecord.profile_pic_original, // Revert to original ?
-				profile_pic_score: userRecord.profile_pic_score_original, // Revert to original ?
+				profile_pic: userOldRecord.profile_pic, // Rollback to old value
+				profile_pic_score: userOldRecord.profile_pic_score, // Rollback to old value
 				profile_pic_moderation: 'duplicate',
 			})
 			.eq('id', userRecord.id)
