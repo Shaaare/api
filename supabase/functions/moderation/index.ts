@@ -35,9 +35,8 @@ Deno.serve(async (req) => {
 
 			// Verify if the post media is marked as unique
 			if (NEW_POST.moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_POST.id}.`)
-			else if (NEW_POST.moderation === OLD_POST.moderation){
-				logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD_POST.id} moderation status not changed.`)
-			}
+			else if (NEW_POST.moderation === OLD_POST.moderation) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${OLD_POST.id} moderation status not changed.`)
+
 			// Verify if the post has an updated media
 			if (NEW_POST.media_url === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			
