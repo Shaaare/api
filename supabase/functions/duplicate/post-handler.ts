@@ -40,7 +40,7 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 			)
 
 		/** Response */
-		logger.warn(
+		logger.error(
 			ErrorCodes.post_rejected,
 			`Duplicate checks has rejected the post ${currentPost.id} of user ${currentPost.user_id}.`,
 		)
