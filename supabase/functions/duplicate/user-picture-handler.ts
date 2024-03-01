@@ -8,18 +8,23 @@ export const userPictureHandler = async (
 	userOldRecord: UserRecord,
 	path: string,
 	isUnique: boolean,
-	newEntries: number[],
+	newVectorIds: number[],
 	logger: Logger
 ): Promise<Response> => {
 	if (!isUnique) {
-	/** Delete vectors */
-		const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
-		if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error)
-		if (!deletedVectors.data || deletedVectors.data.length === 0)
-			return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vector for picture of user ${userRecord.id} failed.`)
-		if (deletedVectors.data)
-			logger.info(`Vectors ${newEntries} of user ${userRecord.id} has been deleted from media_vectors table.`)
-
+		if (newVectorIds && newVectorIds.length > 0) {
+			/** Delete vectors */
+			const deletedVectors = await supabaseService
+				.from('media_vector')
+				.delete()
+				.in('id', newVectorIds)
+				.select()
+			if (deletedVectors.error) logger.error(ErrorCodes.db_delete_failed, deletedVectors.error)
+			if (!deletedVectors.data || deletedVectors.data.length === 0)
+				logger.warn(ErrorCodes.db_delete_failed, `No vector for picture of user ${userRecord.id} was deleted.`)
+			if (deletedVectors.data)
+				logger.info(`Vectors ${newVectorIds} of user ${userRecord.id} has been deleted from media_vectors table.`)
+		}
 
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
@@ -40,11 +45,7 @@ export const userPictureHandler = async (
 		if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
 
 		/** Response */
-		logger.warn(ErrorCodes.profile_pic_rejected, `Duplicate checks has rejected the profile picture of user ${userRecord.id}.`)
-		return new Response(
-			JSON.stringify('ok'),
-			{ headers: { 'Content-Type': 'application/json' } },
-		)
+		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Duplicate checks has rejected the profile picture of user ${userRecord.id}.`)
 	}
 
 	/** Profile picture approved */
