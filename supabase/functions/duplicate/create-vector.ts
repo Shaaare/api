@@ -9,7 +9,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 const AWS_REGION = Deno.env.get('AWS_REGION') || ''
 const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
 const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
-const AWS_LAMBDA_FUNCTION_NAME = Deno.env.get('AWS_LAMBDA_FUNCTION_NAME') || ''
+const AWS_LAMBDA_FUNCTION_NAME = Deno.env.get('PDQHASH_AWS_LAMBDA') || ''
 
 interface LambdaResponse {
 	statusCode: number
