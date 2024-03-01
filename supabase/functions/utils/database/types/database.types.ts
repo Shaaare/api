@@ -84,6 +84,55 @@ export type Database = {
           }
         ]
       }
+      media_vector: {
+        Row: {
+          created_at: string
+          id: number
+          post_id: number | null
+          updated_at: string
+          user_id: number | null
+          vector: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          post_id?: number | null
+          updated_at?: string
+          user_id?: number | null
+          vector: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          post_id?: number | null
+          updated_at?: string
+          user_id?: number | null
+          vector?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_vector_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "post"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_vector_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "safe_user_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_vector_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       pin: {
         Row: {
           ask_level: Database["public"]["Enums"]["pin_level"]
@@ -609,6 +658,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      get_post_duplicate_count: {
+        Args: {
+          p_post_id: number
+          p_threshold: number
+        }
+        Returns: number
+      }
+      get_user_duplicate_count: {
+        Args: {
+          p_user_id: number
+          p_threshold: number
+        }
+        Returns: number
+      }
     }
     Enums: {
       kyc_status:
@@ -618,7 +681,7 @@ export type Database = {
         | "redacted"
         | "duplicate"
         | "bad_user_input"
-      media_moderation: "approved" | "rejected" | "duplicate"
+      media_moderation: "approved" | "rejected" | "duplicate" | "unique"
       pin_level: "app" | "transaction"
       post_status: "unpublished" | "published"
       tx_network: "polygon" | "ethereum"

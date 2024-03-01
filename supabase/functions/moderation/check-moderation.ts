@@ -8,9 +8,9 @@ import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-const REKO_REGION = Deno.env.get('REKO_REGION') || 'us-east-1'
-const REKO_ACCESS_KEY_ID = Deno.env.get('REKO_ACCESS_KEY_ID') || ''
-const REKO_SECRET_ACCESS_KEY = Deno.env.get('REKO_SECRET_ACCESS_KEY') || ''
+const AWS_REGION = Deno.env.get('AWS_REGION') || 'us-east-1'
+const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
+const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 
 const secondLevelValidation: Record<string, boolean> = {
@@ -72,10 +72,10 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
-		region: REKO_REGION,
+		region: AWS_REGION,
 		credentials: {
-			accessKeyId: REKO_ACCESS_KEY_ID,
-			secretAccessKey: REKO_SECRET_ACCESS_KEY,
+			accessKeyId: AWS_ACCESS_KEY_ID,
+			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 		},
 	})
 	if (!client) throw new Error(`RekognitionClient not initialized from ${path}`)
