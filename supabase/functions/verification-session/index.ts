@@ -17,6 +17,7 @@ Deno.serve(async (req) => {
 	const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
 	const MSG_KYC_SESSION_REDACTED = i18n.t('kyc.session-redacted')
 	const MSG_KYC_SESSION_DUPLICATE = i18n.t('kyc.session-duplicate')
+	const MSG_KYC_INSERT_FAILED = i18n.t('kyc.insert-failed')
 	const MSG_USER_WALLET_NOT_FOUND = i18n.t('wallet.user-wallet-not-found')
 	try {
 		/** Authenticate user */
@@ -38,7 +39,6 @@ Deno.serve(async (req) => {
 		const user = userDbResponse.data[0]
 		/** KYC data */
 		const kycDbResponse = await supabase.from('kyc').select().eq('user_id', user.id)
-		console.log({ kycDbResponse })
 		if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error)
 		if (!kycDbResponse.data || kycDbResponse.data.length === 0) {
 			/** USE_CASE_1 User do not have KYC entry */
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
 			}
 			// Get the user wallet
 			const userWalletResponse = await supabase.from('wallet').select().eq('user_id', user.id)
-			if (!userWalletResponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Wallet not found')
+			if (!userWalletResponse) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_WALLET_NOT_FOUND)
 			if (userWalletResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userWalletResponse.error)
 			if (!userWalletResponse.data || userWalletResponse.data.length === 0)
 				return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_WALLET_NOT_FOUND)
@@ -76,10 +76,15 @@ Deno.serve(async (req) => {
 				})
 				.eq('user_id', user.id)
 				.select()
-			if (!insertResponse) logger.error(ErrorCodes.db_update_failed, `Failed to create kyc entry for user ${user.id}.`)
-			else if (insertResponse.error) logger.error(ErrorCodes.db_update_failed, insertResponse.error)
+			if (!insertResponse) {
+				logger.error(ErrorCodes.db_update_failed, `Failed to create kyc entry for user ${user.id}.`)
+				return logger.fatalError(ErrorCodes.db_update_failed, MSG_KYC_INSERT_FAILED)
+			}
+			else if (insertResponse.error) {
+				logger.error(ErrorCodes.db_update_failed, insertResponse.error)
+				return logger.fatalError(ErrorCodes.db_update_failed, MSG_KYC_INSERT_FAILED)
+			}
 			else logger.success(`User ${user.id} kyc entry have been created.`)
-			console.log({ OKOK: insertResponse.data })
 
 			/** Create ephemeralKey */
 			const ephemeralKey = await createEphemeralKey(createdVerificationSessionId, user.id, logger)

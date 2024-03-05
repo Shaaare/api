@@ -21,6 +21,7 @@
     "user-not-found": "User not found."
   },
   "kyc": {
+    "insert-failed": "Failed to create kyc entry.",
     "session-redacted": "User session is redacted.",
     "session-duplicate": "User session is a duplicate."
   },
