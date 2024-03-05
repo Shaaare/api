@@ -11,7 +11,8 @@ export const postHandler = async (
 	logger: Logger,
 ): Promise<Response> => {
 	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
-	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id}: moderation label(s): ${labels}`)
+	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels.length || 0} moderation label(s)`)
+	if (labels) logger.debug({ labels })
 	
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */ 
@@ -33,11 +34,7 @@ export const postHandler = async (
 		if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Update post ${currentPost.id} failed with status rejected.`)
 
 		/** Response */
-		logger.warn(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
-		return new Response(
-			JSON.stringify('ok'),
-			{ headers: { 'Content-Type': 'application/json' } },
-		)
+		return logger.fatalError(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
 
 	/** Post approved */
