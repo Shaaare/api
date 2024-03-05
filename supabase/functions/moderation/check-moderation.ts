@@ -55,7 +55,10 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 	// Init Rekognition Client
 	const client = new RekognitionClient({
 		region: AWS_REGION,
+		region: AWS_REGION,
 		credentials: {
+			accessKeyId: AWS_ACCESS_KEY_ID,
+			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 			accessKeyId: AWS_ACCESS_KEY_ID,
 			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 		},

@@ -4,6 +4,9 @@ ON "public"."transaction"
 AS PERMISSIVE FOR SELECT
 TO authenticated
 USING (
-  user_id = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+  (
+    "public"."transaction"."user_id" = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+    OR "public"."transaction"."type" = 'donation'
+  )
   AND check_ob_step_all_done()
 )
