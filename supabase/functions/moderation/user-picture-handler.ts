@@ -11,7 +11,9 @@ export const userPictureHandler = async (
 	logger: Logger
 ): Promise<Response> => {
 	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
-	logger.info(`User ${userRecord.id} profile picture: moderation label(s): ${labels}`)
+	logger.info(`User ${userRecord.id} profile picture have ${labels.length || 0} moderation label(s)`)
+	if (labels) logger.debug({ labels })
+
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])

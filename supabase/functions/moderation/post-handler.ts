@@ -11,7 +11,8 @@ export const postHandler = async (
 	logger: Logger,
 ): Promise<Response> => {
 	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
-	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id}: moderation label(s): ${labels}`)
+	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels.length || 0} moderation label(s)`)
+	if (labels) logger.debug({ labels })
 	
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */ 
