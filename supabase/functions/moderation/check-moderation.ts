@@ -3,52 +3,34 @@ import {
 	DetectModerationLabelsCommand,
 	ModerationLabel,
 	RekognitionClient,
-} from 'https://esm.sh/@aws-sdk/client-rekognition@3.507.0'
+} from 'https://esm.sh/@aws-sdk/client-rekognition@3.525.0'
 import { imageUrlToUint8Array } from '../utils/functions/image-url-to-uint8Array.ts'
 import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { thirdLevelValidation } from './moderation-types.ts'
+import { secondLevelValidation } from './moderation-types.ts'
+
 
 const AWS_REGION = Deno.env.get('AWS_REGION') || 'us-east-1'
 const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
 const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 
-const secondLevelValidation: Record<string, boolean> = {
-	Nudity: false,
-	'Graphic Male Nudity': false,
-	'Graphic Female Nudity': false,
-	'Sexual Activity': false,
-	'Illustrated Explicit Nudity': false,
-	'Adult Toys': false,
-	'Female Swimwear Or Underwear': true,
-	'Male Swimwear Or Underwear': true,
-	'Partial Nudity': true,
-	'Barechested Male': true,
-	'Revealing Clothes': true,
-	'Sexual Situations': false,
-	'Graphic Violence Or Gore': false,
-	'Physical Violence': false,
-	'Weapon Violence': false,
-	Weapons: false,
-	'Self Injury': false,
-	'Emaciated Bodies': false,
-	Corpses: false,
-	Hanging: false,
-	'Air Crash': false,
-	'Explosions And Blasts': false,
-	'Middle Finger': true,
-	'Drug Products': false,
-	'Drug Use': false,
-	Pills: true,
-	'Drug Paraphernalia': false,
-	'Tobacco Products': true,
-	Smoking: true,
-	Drinking: true,
-	'Alcoholic Beverages': true,
-	Gambling: true,
-	'Nazi Party': false,
-	'White Supremacy': false,
-	Extremist: false,
+const checkModerationLabels = (moderationLabels: ModerationLabel[]): boolean => {
+	// First, filter labels to only those with TaxonomyLevel 3.
+	const thirdLevelLabels = moderationLabels.filter((label) => label.TaxonomyLevel === 3)
+	// Check each TaxonomyLevel 3 label.
+	const thirdLevelChecks =
+		thirdLevelLabels.length > 0 ? thirdLevelLabels.every((label) => thirdLevelValidation[label.Name as string]) : true
+	// If all third level checks are true or there are no third level checks, proceed to check second level.
+	if (thirdLevelChecks || thirdLevelLabels.length === 0) {
+		const secondLevelLabels = moderationLabels.filter((label) => label.TaxonomyLevel === 2)
+		const secondLevelChecks = secondLevelLabels.every((label) => secondLevelValidation[label.Name as string])
+		// Return the result of the second level checks.
+		return secondLevelChecks
+	}
+	// If there's any false in third level checks, return false.
+	return false
 }
 
 export interface ModerationResponse {
@@ -61,7 +43,7 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 	// And use transform to reduce his size
 	const signedUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
 	if (!signedUrl) throw new Error(`No signedUrl from ${path}`)
-	
+
 	// Image byte code
 	const imageBytes = await imageUrlToUint8Array(signedUrl)
 
@@ -73,7 +55,10 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 	// Init Rekognition Client
 	const client = new RekognitionClient({
 		region: AWS_REGION,
+		region: AWS_REGION,
 		credentials: {
+			accessKeyId: AWS_ACCESS_KEY_ID,
+			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 			accessKeyId: AWS_ACCESS_KEY_ID,
 			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 		},
@@ -91,21 +76,15 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 	// Call Rekognition
 	const response = await client.send(labelsCommand)
 	const moderationLabels = response?.ModerationLabels ? response.ModerationLabels : []
+	// moderation check
+	const isValid = checkModerationLabels(moderationLabels)
 	logger.debug({
 		rekognition_response: {
 			path,
-			response 
-		}
+			response,
+			isValid,
+		},
 	})
-
-	// moderation check
-	const moderation = moderationLabels.filter((label) => {
-		const parentName = label.ParentName as string
-		if (parentName.length > 0) {
-			const secondLevel = label.Name as string
-			const validation: boolean = secondLevelValidation[secondLevel]
-			return !validation
-		}
-	})
-	return { isValid: moderation.length === 0, labels: moderationLabels }
+	return { isValid, labels: moderationLabels }
 }
+
