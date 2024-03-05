@@ -53,10 +53,7 @@ Deno.serve(async (req) => {
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			const response = await postHandler(NEW_POST, moderation, path, logger)
-			
-			logger.debug(`Post ${NEW_POST.id} moderation process finished.`)
-			if (typeof response !== 'boolean') return response
+			return await postHandler(NEW_POST, moderation, path, logger)
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
@@ -84,10 +81,7 @@ Deno.serve(async (req) => {
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			const response = await userPictureHandler(NEW_USER, moderation, path, logger)
-
-			logger.debug(`User ${NEW_USER.id} profile picture moderation process finished.`)
-			if (typeof response !== 'boolean') return response
+			return await userPictureHandler(NEW_USER, moderation, path, logger)
 		}
 	} catch (error) {
 		if (error instanceof StorageApiError) logger.fatalError(ErrorCodes.storage_error, error)
