@@ -34,7 +34,7 @@ export const postHandler = async (
 		if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Update post ${currentPost.id} failed with status rejected.`)
 
 		/** Response */
-		return logger.fatalWarn(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
+		return logger.fatalError(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
 
 	/** Post approved */
