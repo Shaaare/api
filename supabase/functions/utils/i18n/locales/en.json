@@ -19,5 +19,12 @@
   "user": {
     "auth-failed": "Authentication has failed.",
     "user-not-found": "User not found."
+  },
+  "kyc": {
+    "session-redacted": "User session is redacted.",
+    "session-duplicate": "User session is a duplicate."
+  },
+  "wallet": {
+    "user-wallet-not-found": "User wallet not found."
   }
 }

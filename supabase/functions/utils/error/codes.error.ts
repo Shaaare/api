@@ -12,6 +12,8 @@ export enum ErrorCodes {
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
 	notification_failed = 'notification/failed', /** Notification: failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
+	kyc_status_redeacted = 'kyc/status-redacted', /** KYC status: redacted */
+	kyc_status_duplicated = 'kyc/status-duplicated', /** KYC status: duplicated */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
