@@ -13,3 +13,4 @@ export enum DeletionReason {
   user_inactive = 'user inactive',
   user_request = 'user request',
 }
+export type KycStatus = Database['public']['Enums']['kyc_status']

@@ -3,7 +3,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { User } from 'npm:@supabase/supabase-js@2.39.2'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-import { createFingerprint } from './fingerprint.ts'
+import { createFingerprintFromRecord } from './fingerprint.ts'
 import { createEphemeralKey, createStripeSession } from './stripe.ts'
 
 Deno.serve(async (req) => {
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 		if (!kycDbResponse.data || kycDbResponse.data.length === 0) {
 			/** USE_CASE_1 User do not have KYC entry */
 			// Create user fingerprint
-			const fingerprint = await createFingerprint(user, logger)
+			const fingerprint = await createFingerprintFromRecord(user, logger)
 			// Check if user fingerprint is a duplicate
 			const foundedSimilarFingerprint = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
 			if (foundedSimilarFingerprint.error)
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 		const userKyc = kycDbResponse.data[0]
 		logger.debug(`User ${user.id} KYC: ${JSON.stringify(userKyc)}`)
 
-		if (userKyc.status === 'redacted') return logger.fatalError(ErrorCodes.kyc_status_redeacted, MSG_KYC_SESSION_REDACTED)
+		if (userKyc.status === 'redacted') return logger.fatalError(ErrorCodes.kyc_status_redacted, MSG_KYC_SESSION_REDACTED)
 		if (userKyc.status === 'duplicate') return logger.fatalError(ErrorCodes.kyc_status_duplicated, MSG_KYC_SESSION_DUPLICATE)
 		if (userKyc.status === 'verified') {
 			/** Return empty ephemeralKey */
