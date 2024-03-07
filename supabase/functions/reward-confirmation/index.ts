@@ -1,4 +1,4 @@
-import { formatEther } from 'npm:ethers@6.9.1'
+import { formatEther } from 'npm:ethers@6.11.1'
 import { verifySignature } from '../utils/functions/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'

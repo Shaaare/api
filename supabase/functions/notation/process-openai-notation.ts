@@ -1,4 +1,4 @@
-import OpenAI from 'npm:openai@^4.25.0'
+import OpenAI from 'npm:openai@^4.28.4'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
