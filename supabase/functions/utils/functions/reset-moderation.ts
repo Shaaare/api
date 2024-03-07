@@ -7,8 +7,6 @@ export const resetPostModeration = async (id: number, logger: Logger) => {
 		.from('post')
 		.update({
 			moderation: null,
-			score: null,
-			has_user_approval: false,
 		})
 		.eq('id', id)
 		.select()
@@ -22,8 +20,6 @@ export const resetUserModeration = async (id: number, logger: Logger) => {
 		.from('user')
 		.update({
 			profile_pic_moderation: null,
-			profile_pic_score: null,
-			has_user_approval: false,
 		})
 		.eq('id', id)
 		.select()

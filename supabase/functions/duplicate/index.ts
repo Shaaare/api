@@ -19,7 +19,6 @@ interface WebhookPayload {
 }
 
 Deno.serve(async (req) => {
-
 	const logger = new Logger()
 	logger.debug('Start `duplicate` EF')
 
@@ -38,12 +37,11 @@ Deno.serve(async (req) => {
 			// Verify if the post has an updated media
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
-			
-			/** Reset old values from score and moderation */
+
+			/** Reset old value moderation (handle trigger) */
 			if (
-				OLD_POST.moderation || 
-				OLD_POST.score ||
-				OLD_POST.has_user_approval
+				OLD_POST.moderation === 'duplicate' ||
+				OLD_POST.moderation === 'unique'
 			)  await resetPostModeration(NEW_POST.id, logger)
 
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
@@ -65,7 +63,7 @@ Deno.serve(async (req) => {
 			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null || NEW_USER.profile_pic === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
-			
+
 			/** Cannot start duplicate checks if profile_pic reseted with original values */
 			if (
 				OLD_USER.profile_pic_original !== null &&
@@ -73,20 +71,18 @@ Deno.serve(async (req) => {
 				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
-			/** Reset old values from score and moderation */
+			/** Reset old value moderation (handle trigger) */
 			if (
-				OLD_USER.profile_pic_moderation ||
-				OLD_USER.profile_pic_score ||
-				OLD_USER.has_user_approval
+				OLD_USER.profile_pic_moderation === 'duplicate' ||
+				OLD_USER.profile_pic_moderation === 'unique'
 			) await resetUserModeration(NEW_USER.id, logger)
-			
+
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			let duplicate: CheckIsDuplicateResponse
 			try {
 				duplicate = await checkIsDuplicate(path, logger, null, NEW_USER.id)
 				logger.debug({ duplicate })
-				
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
@@ -103,4 +99,3 @@ Deno.serve(async (req) => {
 		headers: { 'Content-Type': 'application/json' },
 	})
 })
-

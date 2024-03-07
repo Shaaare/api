@@ -28,6 +28,7 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 				moderation: 'duplicate',
 				media_url: null,
 				score: null,
+				has_user_approval: false,
 			})
 			.eq('id', currentPost.id)
 			.select()
