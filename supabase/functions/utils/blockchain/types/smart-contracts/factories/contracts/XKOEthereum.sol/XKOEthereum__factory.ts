@@ -6,8 +6,8 @@ import {
   ContractFactory,
   ContractTransactionResponse,
   Interface,
-} from "npm:ethers@6.9.1";
-import type { Signer, ContractDeployTransaction, ContractRunner } from "npm:ethers@6.9.1";
+} from "npm:ethers@6.11.1";
+import type { Signer, ContractDeployTransaction, ContractRunner } from "npm:ethers@6.11.1";
 import type { NonPayableOverrides } from "../../../common.ts";
 import type {
   XKOEthereum,
