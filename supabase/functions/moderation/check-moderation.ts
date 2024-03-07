@@ -1,4 +1,3 @@
-import { imageSize } from 'npm:image-size@1.1.1'
 import {
 	DetectModerationLabelsCommand,
 	ModerationLabel,
@@ -46,11 +45,6 @@ export const checkModeration = async (path: string, logger: Logger): Promise<Mod
 
 	// Image byte code
 	const imageBytes = await imageUrlToUint8Array(signedUrl)
-
-	// Check image size
-	const img = imageSize(imageBytes)
-	if (!img.height) throw new Error(`Image ${signedUrl} height is too big.`)
-	if (img.height && img.height > IMAGE_RESIZE_HEIGHT_MAX) throw new Error(`Image resizing as failed from ${signedUrl}`)
 
 	// Init Rekognition Client
 	const client = new RekognitionClient({
