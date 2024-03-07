@@ -52,14 +52,12 @@ export const checkIsDuplicate = async (
 
 			// Error response
 			const { data, error } = insertResponse
+			if (data && data.length > 0) data.forEach((vector) => vectorsId.push(vector.id))
 			if (error) {
 				logger.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
 				return { isUnique, vectorsId }
 			}
 			logger.debug(`${data.length} vectors inserted in database.`)
-			data.forEach((vector) => {
-				vectorsId.push(vector.id)
-			})
 		}
 	} catch (error) {
 		logger.error(ErrorCodes.internal_server_error, `Error inserting vector in database: ${error}`)
