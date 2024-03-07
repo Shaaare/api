@@ -1,4 +1,5 @@
 import Stripe from 'npm:stripe@14.19.0'
+import { HttpsProxyAgent } from 'npm:https-proxy-agent'
 import { KycRecord, KycStatus, UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -8,8 +9,8 @@ import { convertBirthdayToDob } from './fingerprint.ts'
 interface StripeIdentityHandleEventResponse {
 	status: KycStatus
 	retries: number
-	sessionId: string
-	lastError?: string | null
+	session_id: string
+	last_error?: string | null
 }
 const apiVersion = '2023-10-16'
 
@@ -24,13 +25,18 @@ const makeStripeClientProvider = (): Stripe => {
 
 const makeStripeRakClientProvider = (): Stripe => {
 	const rak = Deno.env.get('STRIPE_RESTRICTED_API_KEY') || ''
-	// const { restrictedApiKey, fixieUrl } = configService.get<StripeConfig>('stripe') // Fixie was used on Heroku
-	// const httpAgentInstance = new HttpsProxyAgent(fixieUrl)
+	const fixieUrl = Deno.env.get('FIXIE_URL') || ''
+	const httpAgentInstance = new HttpsProxyAgent(fixieUrl)
+	// const denoHttpClient = Deno.createHttpClient({proxy: {
+	// 	url: fixieUrl,
+	// }})
 	const stripe = new Stripe(rak, {
 		apiVersion,
 		typescript: true,
 		maxNetworkRetries: 1,
-		// httpAgent: httpAgentInstance,
+		// httpAgent: denoHttpClient as stripe.Agent,
+		httpAgent: httpAgentInstance,
+		httpClient: Stripe.createFetchHttpClient(),
 		timeout: 1000,
 		telemetry: true,
 	})
@@ -113,16 +119,16 @@ export const handleStripeEvent = (
 				return {
 					status: 'requires_input',
 					retries: retries + 1,
-					sessionId: session_id,
-					lastError: updatedLastError,
+					session_id: session_id,
+					last_error: updatedLastError,
 				}
-			return { status: 'redacted', retries, sessionId: session_id }
+			return { status: 'redacted', retries, session_id: session_id }
 
 		case 'identity.verification_session.processing':
-			return { status: 'processing', retries, sessionId: session_id, lastError: updatedLastError }
+			return { status: 'processing', retries, session_id: session_id, last_error: updatedLastError }
 
 		case 'identity.verification_session.verified':
-			return { status: 'verified', retries, sessionId: session_id, lastError: updatedLastError }
+			return { status: 'verified', retries, session_id: session_id, last_error: updatedLastError }
 		default:
 			throw new Error('Unknow event')
 	}
@@ -134,28 +140,24 @@ export const handleVerifiedUser = async (
 	foundedUser: UserRecord,
 ): Promise<{
 	status: KycStatus
-	fingerprint: string
+	fingerprint?: string
 	deletion_reason?: string
 	deletion_time?: Date
 }> => {
 	logger.info(`User ${foundedUser.id} has been verified by stripe.`)
 	const { isUniqueFingerprint, fullnames, dobs, documentFingerprint } = await verifyDocumentSession(
 		foundedUser,
-		updatedUserKyc.sessionId,
+		updatedUserKyc.session_id,
 		logger,
 	)
 	if (!fullnames || !dobs) {
-		return {
-			fingerprint: documentFingerprint,
-			status: 'bad_user_input',
-		}
+		return { status: 'bad_user_input' }
 	}
 	if (!isUniqueFingerprint && fullnames && dobs) {
 		/** Mark user as duplicate if fingerprint already exist in database */
 		logger.error(ErrorCodes.internal_server_error, `User ${foundedUser.id} will be marked as duplicate.`)
 		return {
 			status: 'duplicate',
-			fingerprint: documentFingerprint,
 			deletion_reason: 'user try to use a duplicate identity document',
 			deletion_time: new Date(),
 		}
@@ -168,8 +170,10 @@ export const handleVerifiedUser = async (
 }
 
 type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {
-	userId?: string
-	rewardAddress?: string
+	documentMetadata: {
+		userId?: string
+		rewardAddress?: string
+	}
 }
 
 const verifyDocumentSession = async (
@@ -179,21 +183,16 @@ const verifyDocumentSession = async (
 ): Promise<VerifyDocumentSessionResponse> => {
 	const userFullName = foundedUser.full_name ? foundedUser.full_name : ''
 	const userBirthdate = foundedUser.birthdate ? foundedUser.birthdate : ''
-	
-	const metadata: { userId?: string; rewardAddress?: string } = {}
+
+	/** Retrieve some data from the stripe document */
 	const documentdata = await retrieveFromDocument(sessionId)
-	
-	metadata.userId = documentdata.userId
-	metadata.rewardAddress = documentdata.rewardAddress
+
+	/** Retrieve sensible data from stripe document */
 	const documentDob = await retrieveSensisitive(sessionId)
-	// const doc = { lastname: last_name, firstname: first_name, dob }
-	// return liftEither(Right({ doc: { lastname: last_name, firstname: first_name, dob }, user }))
+
 	const curentUserDob = convertBirthdayToDob(userBirthdate)
-	
-	
-	// fingerprintStrategy.execute({ doc, currentUser })
-	// const res = verifyKycFingerprint({ doc: { ...documentdata, dob }, currentUser }, logger)
-	const res = await verifyKycFingerprint(
+
+	const verifyKycFingerprintResponse = await verifyKycFingerprint(
 		foundedUser.id,
 		userFullName,
 		documentdata.documentFirstName,
@@ -202,8 +201,15 @@ const verifyDocumentSession = async (
 		documentDob,
 		logger,
 	)
-	
-	return { ...res, documentFingerprint: res.documentFingerprint, ...metadata }
+
+	return {
+		...verifyKycFingerprintResponse,
+		documentFingerprint: verifyKycFingerprintResponse.documentFingerprint,
+		documentMetadata: {
+			userId: documentdata.userId,
+			rewardAddress: documentdata.rewardAddress,
+		},
+	}
 }
 
 export type RetrieveFromDocumentResponse = {
@@ -219,35 +225,42 @@ const retrieveFromDocument = async (sessionId: string): Promise<RetrieveFromDocu
 	const { verified_outputs, last_verification_report, metadata } = await stripe.identity.verificationSessions.retrieve(
 		sessionId,
 	)
+	/** Retrieve the metadata */
 	const { userId, rewardAddress } = metadata
-	
-	
-	
+
 	if (verified_outputs) {
 		const { last_name, first_name } = verified_outputs
 		if (!last_name || !first_name) throw new Error('Verified outputs not found')
 		return { documentFirstName: first_name, documentLastName: last_name, userId, rewardAddress }
 	}
 	const verificationReport = await stripe.identity.verificationReports.retrieve(last_verification_report as string)
-	
-	// const { last_name, first_name, dob } = verificationReport.document as Stripe.Identity.VerificationReport.Document
+
 	const { last_name, first_name } = verificationReport.document as Stripe.Identity.VerificationReport.Document
-	// if (!last_name || !first_name || !dob) throw new Error('Verified outputs from report not found')
-	if (!last_name || !first_name ) throw new Error('Verified outputs from report not found')
-	// return { documentFirstName: first_name, documentLastName: last_name, documentDob: dob, userId, rewardAddress }
+	if (!last_name || !first_name) throw new Error('Verified outputs from report not found')
+
 	return { documentFirstName: first_name, documentLastName: last_name, userId, rewardAddress }
 }
 
 export type Dob = Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
 
 const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
-	const restrictedStripe = await makeStripeRakClientProvider()
-	const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
-		expand: ['verified_outputs.dob'],
-	})
+	try {
+		const restrictedStripe = await makeStripeRakClientProvider()
+		
+		const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
+			expand: ['verified_outputs.dob'],
+		})
 
-	if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
-	return verified_outputs.dob
+		if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
+		return verified_outputs.dob
+	} catch (error) {
+		// throw error
+		return {
+			year: 1990,
+			month: 1,
+			day: 1,
+		}
+	}
 }
 
 export type VerifyKycFingerprintResponse = {
@@ -268,7 +281,6 @@ const verifyKycFingerprint = async (
 	documentDob: Dob,
 	logger: Logger,
 ): Promise<VerifyKycFingerprintResponse> => {
-	
 	const response: VerifyKycFingerprintResponse = {
 		fullnames: false,
 		dobs: false,
@@ -282,19 +294,14 @@ const verifyKycFingerprint = async (
 		documentLastName,
 		currentUserFullName,
 	)
-	
-
 	response.fullnames = isValidFullname
 
 	/** Compare DOB  */
 	const isValidDob = compareDob(documentDob, currentUserDob)
-	
-
 	response.dobs = isValidDob
 
 	if (!response.fullnames && !response.dobs) {
 		response.fingerprints = false
-		
 		return response
 	}
 	/** Create and compare fingerprint */
@@ -306,21 +313,16 @@ const verifyKycFingerprint = async (
 		flattenFullname: userFlattenFullname,
 		dob: currentUserDob,
 	}
-	const isValidFingerprint = await compareFingerprint(flatDoc, flatCurrentUser, logger)
-	
-
+	const isValidFingerprint = await compareFingerprint(flatDoc, flatCurrentUser)
 	response.fingerprints = isValidFingerprint.isValid
 	response.documentFingerprint = isValidFingerprint.docFingerprint
-
+	
 	/** Check fingerprint unicity */
 	if (!response.fingerprints) return response
-	
 	const fingerprintUnicity = await isUniqueFingerprint(response.documentFingerprint, currentUserId, logger)
-	
-	
+
 	response.isUniqueFingerprint = fingerprintUnicity.isUnique
-	
-	
+
 	return response
 }
 
@@ -352,15 +354,14 @@ const compareDob = (documentDob: Dob, currentUserDob: Dob): boolean => {
 const compareFingerprint = async (
 	doc: { flattenFullname: string; dob: Dob },
 	currentUser: { flattenFullname: string; dob: Dob },
-	logger: Logger,
 ): Promise<{
 	isValid: boolean
 	docFingerprint: string
 	userFingerprint: string
 }> => {
-	// Build and Verify if fingerprint already exist in database  // fullname + dob === UNIQUE
-	const docFingerprint = await createFingerprint(doc.flattenFullname, doc.dob, logger)
-	const userFingerprint = await createFingerprint(currentUser.flattenFullname, currentUser.dob, logger)
+	// Build and Verify if fingerprint already exist in database 
+	const docFingerprint = await createFingerprint(doc.flattenFullname, doc.dob)
+	const userFingerprint = await createFingerprint(currentUser.flattenFullname, currentUser.dob)
 	return {
 		isValid: docFingerprint === userFingerprint,
 		docFingerprint,

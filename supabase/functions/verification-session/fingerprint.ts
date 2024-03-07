@@ -40,7 +40,7 @@ export const flatenFullname = (fullName: string): string => {
 	return withoutSpecialCharacter
 }
 
-export const createFingerprint = async (flattenfullname: string, dob: Dob, logger: Logger): Promise<string> => {
+export const createFingerprint = async (flattenfullname: string, dob: Dob): Promise<string> => {
 	try {
 		// concat firstname, lastname, dob
 		const clearFingerprint = `${flattenfullname}${dob.day}${dob.month}${dob.year}`.toLowerCase()
@@ -55,8 +55,7 @@ export const createFingerprint = async (flattenfullname: string, dob: Dob, logge
 
 		return fingerprint
 	} catch (error) {
-		// logger.error(ErrorCodes.internal_server_error,`Fail to create fingerprint of user ${user.id} with: ${JSON.stringify(error)}`)
-		throw new Error('Fail to create fingerprint.')
+		throw new Error('Fail to create fingerprint.', error)
 	}
 }
 
@@ -65,27 +64,20 @@ export const isUniqueFingerprint = async (
 	currentUserId: number,
 	logger: Logger,
 ): Promise<{ isUnique: boolean }> => {
-	// Try catch
-	// logger.info('User %s verify unicity of this fingerprint : %s', currentUserId, fingerprint) // -> KEEP
-	// const foundedUsersByFingerprint = await supabaseService.findByFingerprint(fingerprint)
-	const kycDbResponse = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
-	// if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error) // -> KEEP
-	// if (!kycDbResponse.data || kycDbResponse.data.length === 0)
-	// 	return logger.fatalError(ErrorCodes.bad_request, `User ${currentUserId} do not start the validation process`)
-	const foundedUsersByFingerprint = kycDbResponse.data?.length === 1 ? kycDbResponse.data : []
-	// if (foundedUsersByFingerprint) // -> KEEP
-	// this.logger
-	// 	.tag(KycFingerprintStrategy.name)
-	// 	.info('%s user(s) has been found with this fingerprint %s', foundedUsersByFingerprint.length, fingerprint) // -> KEEP
+	logger.debug(`User ${currentUserId} verify unicity of this fingerprint :${fingerprint}`)
+	const fingerprintDbResponse = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
+	if (fingerprintDbResponse.error) logger.error(ErrorCodes.db_select_failed, fingerprintDbResponse.error)
 
-	const isCurrentUserFingerprint = foundedUsersByFingerprint.find((u) => u.user_id === currentUserId)
+	if(fingerprintDbResponse.data && fingerprintDbResponse.data?.length > 0) {
+		const isCurrentUserFingerprint = fingerprintDbResponse.data.find((u) => u.user_id === currentUserId)
 
-	if (isCurrentUserFingerprint && foundedUsersByFingerprint.length === 1) {
-		// 	logger.info('User %s owns this fingerprint: %s', currentUserId, fingerprint)
-		return { isUnique: !!isCurrentUserFingerprint }
+		if (isCurrentUserFingerprint) {
+			logger.debug(`User ${currentUserId} owns this fingerprint: ${fingerprint}`)
+			return { isUnique: !!isCurrentUserFingerprint }
+		}
+		return { isUnique: fingerprintDbResponse.data.length === 0 }
 	}
-
-	return { isUnique: foundedUsersByFingerprint.length === 0 }
+	return { isUnique: true}
 }
 
 export const convertBirthdayToDob = (dateStr: string): Dob => {

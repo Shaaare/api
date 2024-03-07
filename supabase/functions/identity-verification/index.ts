@@ -20,21 +20,19 @@ Deno.serve(async (req: Request) => {
 		const eventResponse = await validateEvent(rawBody, signature, logger)
 		if(eventResponse instanceof Response) return eventResponse
 		const extractedSession = eventResponse.data.object as Stripe.Identity.VerificationSession
+		// Get user id from the event
 		const { userId } = extractedSession.metadata // we can access to rewardAddress too
 		const lastError = extractedSession.last_error
-		console.log('extractedSession 😃🤣', extractedSession)
 
 		/** Verify the user */
-
-		// Get user id from the event
 		const userDbResponse = await supabaseService.from('user').select().eq('id', userId)
 		if (!userDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
 		if (!userDbResponse.data || userDbResponse.data.length === 0)
 			return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 		const foundedUser = userDbResponse.data[0]
-		console.log('foundedUser 😃', foundedUser)
-		// Get the kyc entry of the user
+
+		/** Get the KYC entry of the user*/
 		const kycDbResponse = await supabaseService.from('kyc').select().eq('user_id', foundedUser.id)
 		if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error)
 		if (!kycDbResponse.data || kycDbResponse.data.length === 0) return logger.fatalError(
@@ -43,16 +41,17 @@ Deno.serve(async (req: Request) => {
 		)
 		const foundedKyc = kycDbResponse.data[0]
 
-		/** Handle the event */
-		const updatedUserKyc = handleStripeEvent(eventResponse, foundedKyc, lastError)
-		if (updatedUserKyc.status === 'verified') {
-			const handleVerifiedUserResponse = await handleVerifiedUser(logger, updatedUserKyc, foundedUser )
+		/** Handle the STripe event */
+		const handleStripeEventResponse = handleStripeEvent(eventResponse, foundedKyc, lastError)
+		if (handleStripeEventResponse.status === 'verified') {
+			const handleVerifiedUserResponse = await handleVerifiedUser(logger, handleStripeEventResponse, foundedUser )
+			
 			// 1 Update KYC 
 			const kycUpdateDbReponse = await supabaseService.from('kyc').update({
-				...updatedUserKyc,
+				...handleStripeEventResponse,
 				status: handleVerifiedUserResponse.status,
-				fingerprint: handleVerifiedUserResponse.fingerprint,
-			}).eq('id', foundedUser.id).select()
+				// fingerprint: handleVerifiedUserResponse.fingerprint,
+			}).eq('user_id', foundedUser.id).select()
 			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
 			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbReponse.error)
 			if (kycUpdateDbReponse.data && kycUpdateDbReponse.data.length === 1)
@@ -67,26 +66,38 @@ Deno.serve(async (req: Request) => {
 				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
 				if (userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userUpdateDbResponse.error)
 				if (userUpdateDbResponse.data && userUpdateDbResponse.data.length === 1)
-					return logger.fatalError(ErrorCodes.kyc_status_duplicated,`User ${foundedUser.id} KYC has been marked as duplicate with status ${handleVerifiedUserResponse.status}`)
+					return logger.fatalWarn(ErrorCodes.kyc_status_duplicated,`User ${foundedUser.id} KYC has been marked as duplicate with status ${handleVerifiedUserResponse.status}`)
 			}
-
+			logger.info(`User ${foundedUser.id} has been updated with status ${handleVerifiedUserResponse.status}`)
 			// Success
-			logger.success(`User ${foundedUser.id} is verified.`)
+			if (handleVerifiedUserResponse.status === 'verified') {
+				logger.success(`User ${foundedUser.id} is verified.`)
+			}
 		}
 
-		if(updatedUserKyc.status === 'redacted'){
+		if(handleStripeEventResponse.status === 'redacted'){
 			/** Handle redact */
 			logger.warn(ErrorCodes.kyc_status_redacted, `User ${foundedUser.id} will be redact.`)
-			await handleRedactedUser(updatedUserKyc.sessionId)
+			await handleRedactedUser(handleStripeEventResponse.session_id)
 			// Update KYC 
 			const kycUpdateDbReponse = await supabaseService.from('kyc').update({
-				...updatedUserKyc,
+				...handleStripeEventResponse,
 			}).eq('id', foundedUser.id).select()
 			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
 			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbReponse.error)
 			if (kycUpdateDbReponse.data && kycUpdateDbReponse.data.length === 1)
-				return logger.fatalWarn(ErrorCodes.kyc_status_duplicated,`Successfull update KYC of user ${foundedUser.id} with status ${updatedUserKyc.status}`)
+				return logger.fatalWarn(ErrorCodes.kyc_status_duplicated,`Successfull update KYC of user ${foundedUser.id} with status ${handleStripeEventResponse.status}`)
 
+		}else{
+			// 1 Update KYC 
+			const kycUpdateDbReponse = await supabaseService.from('kyc').update({
+				...handleStripeEventResponse,
+				status: handleStripeEventResponse.status,
+			}).eq('user_id', foundedUser.id).select()
+			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
+			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbReponse.error)
+			if (kycUpdateDbReponse.data && kycUpdateDbReponse.data.length === 1)
+				logger.info(`Update KYC of user ${foundedUser.id} with status ${handleStripeEventResponse.status}`)
 		}
 		return new Response(JSON.stringify('data'), { headers: { 'Content-Type': 'application/json' } })
 	} catch (e) {
