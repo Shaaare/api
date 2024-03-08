@@ -14,6 +14,7 @@ export enum ErrorCodes {
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	kyc_status_redacted = 'kyc/status-redacted', /** KYC status: redacted */
 	kyc_status_duplicated = 'kyc/status-duplicated', /** KYC status: duplicated */
+	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
