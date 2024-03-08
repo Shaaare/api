@@ -1,10 +1,11 @@
 import Stripe from 'npm:stripe@14.19.0'
-import { HttpsProxyAgent } from 'npm:https-proxy-agent'
 import { KycRecord, KycStatus, UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createFingerprint, flatenFullname, isUniqueFingerprint } from './fingerprint.ts'
 import { convertBirthdayToDob } from './fingerprint.ts'
+import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
+import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 
 interface StripeIdentityHandleEventResponse {
 	status: KycStatus
@@ -21,25 +22,6 @@ const makeStripeClientProvider = (): Stripe => {
 		typescript: true,
 	})
 	return stripe
-}
-
-const makeStripeRakClientProvider = (): Stripe => {
-	const rak = Deno.env.get('STRIPE_RESTRICTED_API_KEY') || ''
-	const fixieUrl = Deno.env.get('FIXIE_URL') || ''
-	const httpAgentInstance = new HttpsProxyAgent(fixieUrl)
-	
-	const stripe = new Stripe(rak, {
-		apiVersion,
-		typescript: true,
-		maxNetworkRetries: 1,
-		httpAgent: httpAgentInstance,
-		httpClient: Stripe.createFetchHttpClient(),
-		timeout: 1000,
-		telemetry: true,
-	})
-
-	return stripe
-	
 }
 
 export const createStripeSession = async (
@@ -148,7 +130,7 @@ export const handleVerifiedUser = async (
 		logger,
 	)
 	if (!fullnames || !dobs) {
-		return { status: 'bad_user_input', fingerprint: documentFingerprint, }
+		return { status: 'bad_user_input', fingerprint: documentFingerprint }
 	}
 	if (!isUniqueFingerprint && fullnames && dobs) {
 		/** Mark user as duplicate if fingerprint already exist in database */
@@ -236,21 +218,51 @@ const retrieveFromDocument = async (sessionId: string): Promise<RetrieveFromDocu
 
 export type Dob = Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
 
-const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
-	// return {
-	// 	year: 1990,
-	// 	month: 1,
-	// 	day: 1,
-	// }
-	/** Will be replace by AWS Call */
-	const restrictedStripe = await makeStripeRakClientProvider()
+interface LambdaResponse {
+	statusCode: number
+	headers: {
+		[header: string]: string
+	}
+	body: string
+}
 
-	const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
-		expand: ['verified_outputs.dob'],
-	})
-	
-	if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
-	return verified_outputs.dob
+const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
+	const AWS_REGION = Deno.env.get('AWS_REGION') || ''
+	const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
+	const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
+	const AWS_LAMBDA_FUNCTION_NAME = Deno.env.get('STRIPE_RESTRICTED_AWS_LAMBDA') || ''
+
+	try {
+		const lambdaClient = new LambdaClient({
+			region: AWS_REGION,
+			credentials: {
+				accessKeyId: AWS_ACCESS_KEY_ID,
+				secretAccessKey: AWS_SECRET_ACCESS_KEY,
+			},
+		})
+
+		const invokeCommand = new InvokeCommand({
+			FunctionName: AWS_LAMBDA_FUNCTION_NAME,
+			Payload: JSON.stringify({ sessionId }),
+		})
+
+		const lambdaResponseClient = await lambdaClient.send(invokeCommand)
+
+		if (lambdaResponseClient.Payload != undefined) {
+			console.log('1')
+			const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
+			console.log('2', lambdaReadableResponse)
+
+			const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
+			console.log('3', lambdaResponse)
+
+			return JSON.parse(lambdaResponse.body) as Dob
+		} else {
+			throw new Error('Payload from lambda response is undefined')
+		}
+	} catch (error) {
+		throw new Error(error)
+	}
 }
 
 export type VerifyKycFingerprintResponse = {
