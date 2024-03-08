@@ -1,7 +1,7 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { handleRedactedUser, handleStripeEvent, handleVerifiedUser, validateEvent } from '../verification-session/stripe.ts'
+import { handleRedactedUser, handleStripeEvent, handleVerifiedUser, validateEvent } from '../kyc-verification-session/stripe.ts'
 import Stripe from 'npm:stripe@14.19.0'
 import MSG from '../utils/i18n/locales/en.json' with { type: 'json' }
 
