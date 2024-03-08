@@ -9,7 +9,7 @@ import { createEphemeralKey, createStripeSession } from './stripe.ts'
 Deno.serve(async (req) => {
 	const logger = new Logger()
 
-	logger.debug('Start `verification-session` EF')
+	logger.debug('Start `kyc-verification-session` EF')
 
 	/** Translations */
 	const i18n = i18nInitializer()

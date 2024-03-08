@@ -152,7 +152,7 @@ export const handleVerifiedUser = async (
 	}
 	if (!isUniqueFingerprint && fullnames && dobs) {
 		/** Mark user as duplicate if fingerprint already exist in database */
-		logger.error(ErrorCodes.internal_server_error, `User ${foundedUser.id} will be marked as duplicate.`)
+		logger.error(ErrorCodes.kyc_status_duplicated, `User ${foundedUser.id} will be marked as duplicate.`)
 		return { status: 'duplicate' }
 	}
 	/** add fingerprint to user KYC */
@@ -169,7 +169,7 @@ type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {
 	}
 }
 
-const verifyDocumentSession = async (
+export const verifyDocumentSession = async (
 	foundedUser: UserRecord,
 	sessionId: string,
 	logger: Logger,

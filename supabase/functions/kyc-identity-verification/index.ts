@@ -7,7 +7,7 @@ import MSG from '../utils/i18n/locales/en.json' with { type: 'json' }
 
 Deno.serve(async (req: Request) => {
 	const logger = new Logger()
-	logger.debug('Start `identity-verification` EF')
+	logger.debug('Start `kyc-identity-verification` EF')
 	
 	const MSG_USER_NOT_FOUND = MSG.user['user-not-found']
 	try {
@@ -48,15 +48,15 @@ Deno.serve(async (req: Request) => {
 			const handleVerifiedUserResponse = await handleVerifiedUser(logger, handleStripeEventResponse.session_id, foundedUser )
 			
 			// 1 Update KYC 
-			const kycUpdateDbReponse = await supabaseService.from('kyc').update({
+			const kycUpdateDbResponse = await supabaseService.from('kyc').update({
 				status: handleVerifiedUserResponse.status,
 				fingerprint: handleVerifiedUserResponse.fingerprint,
 				retries: handleStripeEventResponse.retries,
 				last_error: handleStripeEventResponse.last_error,
 			}).eq('user_id', foundedUser.id).select()
-			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
-			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbReponse.error)
-			if (kycUpdateDbReponse.data && kycUpdateDbReponse.data.length === 1)
+			if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
+			if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbResponse.error)
+			if (kycUpdateDbResponse.data && kycUpdateDbResponse.data.length === 1)
 				logger.info(`Successfull update KYC of user ${foundedUser.id} with status ${handleVerifiedUserResponse.status}`)
 
 			// 2 Update user if duplicate
