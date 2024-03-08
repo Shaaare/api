@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
 					if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, `Failed to update kyc of user ${record.id}.`)
 					if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbResponse.error)
 					if (kycUpdateDbResponse.data && kycUpdateDbResponse.data.length === 1)
-						logger.info(`Successfull update KYC of user ${record.id} with status verified.`)
+						logger.success(`Successfull update KYC of user ${record.id} with status verified.`)
 				} else{
 					return logger.fatalWarn(ErrorCodes.kyc_bad_user_input, `User ${record.id} KYC failed to verify fingerprint.`)
 				}

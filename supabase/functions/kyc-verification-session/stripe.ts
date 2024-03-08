@@ -237,7 +237,12 @@ const retrieveFromDocument = async (sessionId: string): Promise<RetrieveFromDocu
 export type Dob = Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
 
 const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
-	// try {
+	// return {
+	// 	year: 1990,
+	// 	month: 1,
+	// 	day: 1,
+	// }
+	/** Will be replace by AWS Call */
 	const restrictedStripe = await makeStripeRakClientProvider()
 
 	const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
@@ -246,14 +251,6 @@ const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
 	
 	if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
 	return verified_outputs.dob
-	// } catch (error) {
-	// 	// throw error
-	// 	return {
-	// 		year: 1990,
-	// 		month: 1,
-	// 		day: 1,
-	// 	}
-	// }
 }
 
 export type VerifyKycFingerprintResponse = {
