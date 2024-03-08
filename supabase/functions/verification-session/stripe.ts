@@ -27,20 +27,19 @@ const makeStripeRakClientProvider = (): Stripe => {
 	const rak = Deno.env.get('STRIPE_RESTRICTED_API_KEY') || ''
 	const fixieUrl = Deno.env.get('FIXIE_URL') || ''
 	const httpAgentInstance = new HttpsProxyAgent(fixieUrl)
-	// const denoHttpClient = Deno.createHttpClient({proxy: {
-	// 	url: fixieUrl,
-	// }})
+	
 	const stripe = new Stripe(rak, {
 		apiVersion,
 		typescript: true,
 		maxNetworkRetries: 1,
-		// httpAgent: denoHttpClient as stripe.Agent,
 		httpAgent: httpAgentInstance,
 		httpClient: Stripe.createFetchHttpClient(),
 		timeout: 1000,
 		telemetry: true,
 	})
+
 	return stripe
+	
 }
 
 export const createStripeSession = async (
@@ -136,31 +135,25 @@ export const handleStripeEvent = (
 
 export const handleVerifiedUser = async (
 	logger: Logger,
-	updatedUserKyc: StripeIdentityHandleEventResponse,
+	sessionId: string,
 	foundedUser: UserRecord,
 ): Promise<{
 	status: KycStatus
 	fingerprint?: string
-	deletion_reason?: string
-	deletion_time?: Date
 }> => {
 	logger.info(`User ${foundedUser.id} has been verified by stripe.`)
 	const { isUniqueFingerprint, fullnames, dobs, documentFingerprint } = await verifyDocumentSession(
 		foundedUser,
-		updatedUserKyc.session_id,
+		sessionId,
 		logger,
 	)
 	if (!fullnames || !dobs) {
-		return { status: 'bad_user_input' }
+		return { status: 'bad_user_input', fingerprint: documentFingerprint, }
 	}
 	if (!isUniqueFingerprint && fullnames && dobs) {
 		/** Mark user as duplicate if fingerprint already exist in database */
 		logger.error(ErrorCodes.internal_server_error, `User ${foundedUser.id} will be marked as duplicate.`)
-		return {
-			status: 'duplicate',
-			deletion_reason: 'user try to use a duplicate identity document',
-			deletion_time: new Date(),
-		}
+		return { status: 'duplicate' }
 	}
 	/** add fingerprint to user KYC */
 	return {
@@ -244,23 +237,23 @@ const retrieveFromDocument = async (sessionId: string): Promise<RetrieveFromDocu
 export type Dob = Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
 
 const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
-	try {
-		const restrictedStripe = await makeStripeRakClientProvider()
-		
-		const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
-			expand: ['verified_outputs.dob'],
-		})
+	// try {
+	const restrictedStripe = await makeStripeRakClientProvider()
 
-		if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
-		return verified_outputs.dob
-	} catch (error) {
-		// throw error
-		return {
-			year: 1990,
-			month: 1,
-			day: 1,
-		}
-	}
+	const { verified_outputs } = await restrictedStripe.identity.verificationSessions.retrieve(sessionId, {
+		expand: ['verified_outputs.dob'],
+	})
+	
+	if (verified_outputs === null || verified_outputs.dob === null) throw new Error('Verified outputs not found')
+	return verified_outputs.dob
+	// } catch (error) {
+	// 	// throw error
+	// 	return {
+	// 		year: 1990,
+	// 		month: 1,
+	// 		day: 1,
+	// 	}
+	// }
 }
 
 export type VerifyKycFingerprintResponse = {
@@ -316,7 +309,7 @@ const verifyKycFingerprint = async (
 	const isValidFingerprint = await compareFingerprint(flatDoc, flatCurrentUser)
 	response.fingerprints = isValidFingerprint.isValid
 	response.documentFingerprint = isValidFingerprint.docFingerprint
-	
+
 	/** Check fingerprint unicity */
 	if (!response.fingerprints) return response
 	const fingerprintUnicity = await isUniqueFingerprint(response.documentFingerprint, currentUserId, logger)
@@ -359,7 +352,7 @@ const compareFingerprint = async (
 	docFingerprint: string
 	userFingerprint: string
 }> => {
-	// Build and Verify if fingerprint already exist in database 
+	// Build and Verify if fingerprint already exist in database
 	const docFingerprint = await createFingerprint(doc.flattenFullname, doc.dob)
 	const userFingerprint = await createFingerprint(currentUser.flattenFullname, currentUser.dob)
 	return {
