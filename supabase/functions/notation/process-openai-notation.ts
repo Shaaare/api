@@ -3,6 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { imageUrlToBase64 } from '../utils/functions/url-to-base64.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
@@ -14,7 +15,11 @@ interface IOpenAINotationRequest {
 	detail: OpenAIDetail
 }
 
-const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationRequest): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
+const prepareRequest = ({
+	media_base64,
+	profile_pic_base64,
+	detail,
+}: { media_base64: string; profile_pic_base64?: string | null | undefined; detail: OpenAIDetail }): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
 	/** Prepare request */
 	const request: OpenAI.Chat.Completions.ChatCompletionMessageParam = {
 		role: 'user',
@@ -29,11 +34,11 @@ const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationReque
 	/** Prepare content from request */
 	const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
 	// Add profile_pic content if exist
-	if (profile_pic) {
+	if (profile_pic_base64) {
 		content.push({
 			type: 'image_url',
 			image_url: {
-				url: profile_pic,
+				url: profile_pic_base64,
 				detail,
 			},
 		})	
@@ -42,7 +47,7 @@ const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationReque
 	content.push({
 		type: 'image_url',
 		image_url: {
-			url: media_url,
+			url: media_base64,
 			detail,
 		},
 	})
@@ -80,8 +85,13 @@ const formatResponse = (
 export const processOpenAINotation = async ({ media_url, profile_pic, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 
+	if (!media_url) throw new Error('Missing media_url.')
 	try {
-		const request = prepareRequest({ media_url, profile_pic, detail })
+		const media_base64 = 'data:image/jpeg;base64,' + await imageUrlToBase64(media_url)
+		let profile_pic_base64: string | undefined
+		if (profile_pic) profile_pic_base64 = 'data:image/jpeg;base64,' + await imageUrlToBase64(profile_pic)
+
+		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
 
 		/** Send request */
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
