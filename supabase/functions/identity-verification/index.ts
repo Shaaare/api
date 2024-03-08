@@ -62,6 +62,7 @@ Deno.serve(async (req: Request) => {
 				const userUpdateDbResponse = await supabaseService.from('user').update({
 					deletion_time: handleVerifiedUserResponse.deletion_time.toString(),
 					deletion_reason: handleVerifiedUserResponse.deletion_reason,
+					account_status: 'deleted'
 				}).eq('id', foundedUser.id).select()
 				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Failed to update kyc.')
 				if (userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userUpdateDbResponse.error)

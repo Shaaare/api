@@ -7,10 +7,11 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 export const createFingerprintFromRecord = async (user: UserRecord, logger: Logger): Promise<string> => {
 	try {
 		const { full_name, birthdate } = user
+		if(!birthdate) throw new Error('User has no birthdate')
 		const flatFullname = flatenFullname(full_name as string)
-
+		const dob = convertBirthdayToDob(birthdate)
 		// concat firstname, lastname, dob
-		const clearFingerprint = `${flatFullname}${birthdate}`.toLowerCase()
+		const clearFingerprint = `${flatFullname}${dob}`.toLowerCase()
 		const encoder = new TextEncoder()
 		const data = encoder.encode(clearFingerprint)
 		// Create the hash sha256
