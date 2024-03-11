@@ -111,21 +111,21 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "media_vector_post_id_fkey"
+            foreignKeyName: "media_vector_post_id_fk"
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "post"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "media_vector_user_id_fkey"
+            foreignKeyName: "media_vector_user_id_fk"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "safe_user_view"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "media_vector_user_id_fkey"
+            foreignKeyName: "media_vector_user_id_fk"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
@@ -654,6 +654,20 @@ export type Database = {
       }
     }
     Functions: {
+      account_deletion: {
+        Args: {
+          user_id_to_delete: number
+        }
+        Returns: undefined
+      }
+      account_deletion_loop: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      account_inactive_start_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       check_ob_step_all_done: {
         Args: Record<PropertyKey, never>
         Returns: boolean
