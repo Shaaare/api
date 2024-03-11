@@ -44,7 +44,7 @@ export const genFingerprint = async (fullName: string, dob: Dob): Promise<string
 	}
 }
 
-export const genFingerprintFromRecord = async (user: UserRecord, logger: Logger): Promise<string> => {
+export const genFingerprintFromRecord = (user: UserRecord, logger: Logger): Promise<string> => {
 	try {
 		const { full_name, birthdate } = user
 		if (!full_name) throw new Error('User has no fullname.')
@@ -57,23 +57,23 @@ export const genFingerprintFromRecord = async (user: UserRecord, logger: Logger)
 	}
 }
 
-export const isUniqueFingerprint = async (
+export const checkUniqueFingerprint = async (
 	fingerprint: string,
 	currentUserId: number,
 	logger: Logger,
 ): Promise<{ isUnique: boolean }> => {
-	const fingerprintDbResponse = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
-	if (!fingerprintDbResponse || fingerprintDbResponse.data.length === 0) logger.error(ErrorCodes.db_select_failed, `User ${currentUserId} has no fingerprint in database.`)
-	if (fingerprintDbResponse.error) logger.error(ErrorCodes.db_select_failed, fingerprintDbResponse.error)
+	const kycResponse = await supabaseService.from('kyc').select('*').eq('fingerprint', fingerprint)
+	if (!kycResponse || kycResponse.data?.length === 0) logger.error(ErrorCodes.db_select_failed, `User ${currentUserId} has no fingerprint in database.`)
+	if (kycResponse.error) logger.error(ErrorCodes.db_select_failed, kycResponse.error)
 
-	if(fingerprintDbResponse.data && fingerprintDbResponse.data?.length > 0) {
-		const isCurrentUserFingerprint = fingerprintDbResponse.data.find((u) => u.user_id === currentUserId)
+	if(kycResponse && kycResponse.data && kycResponse.data.length > 0) {
+		const isCurrentUserFingerprint = kycResponse.data.find((u) => u.user_id === currentUserId)
 
 		if (isCurrentUserFingerprint) {
 			logger.debug(`User ${currentUserId} owns this fingerprint: ${fingerprint}`)
 			return { isUnique: !!isCurrentUserFingerprint }
 		}
-		return { isUnique: fingerprintDbResponse.data.length === 0 }
+		return { isUnique: kycResponse.data.length === 0 }
 	}
 	return { isUnique: true}
 }
