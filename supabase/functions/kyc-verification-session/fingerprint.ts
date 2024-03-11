@@ -10,24 +10,10 @@ export const createFingerprintFromRecord = async (user: UserRecord, logger: Logg
 		if(!birthdate) throw new Error('User has no birthdate')
 		const flatFullname = flatenFullname(full_name as string)
 		const dob = convertBirthdayToDob(birthdate)
-		// concat firstname, lastname, dob
-		const clearFingerprint = `${flatFullname}${dob}`.toLowerCase()
-		const encoder = new TextEncoder()
-		const data = encoder.encode(clearFingerprint)
-		// Create the hash sha256
-		const hashBuffer = await crypto.subtle.digest('SHA-256', data)
-
-		// Convert the hash to hexadecimal
-		const hashArray = Array.from(new Uint8Array(hashBuffer))
-		const fingerprint = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
-
-		return fingerprint
-	} catch (error) {
-		logger.error(
-			ErrorCodes.internal_server_error,
-			`Fail to create fingerprint of user ${user.id} with: ${JSON.stringify(error)}`,
-		)
-		throw new Error('Fail to create fingerprint.')
+		return createFingerprint(flatFullname, dob)		
+	} catch (e) {
+		logger.debug(e)
+		throw new Error(`Fail to create fingerprint of user ${user.id}.`)
 	}
 }
 
@@ -37,8 +23,7 @@ export const flatenFullname = (fullName: string): string => {
 	// remove accent
 	const withoutAccent = withoutSpace.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 	// remove special character
-	const withoutSpecialCharacter = withoutAccent.replace(/[^a-zA-Z0-9]/g, '')
-	return withoutSpecialCharacter
+	return withoutAccent.replace(/[^a-zA-Z0-9]/g, '')
 }
 
 export const createFingerprint = async (flattenfullname: string, dob: Dob): Promise<string> => {
@@ -52,9 +37,7 @@ export const createFingerprint = async (flattenfullname: string, dob: Dob): Prom
 
 		// Convert the hash to hexadecimal
 		const hashArray = Array.from(new Uint8Array(hashBuffer))
-		const fingerprint = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
-
-		return fingerprint
+		return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
 	} catch (error) {
 		throw new Error('Fail to create fingerprint.', error)
 	}
