@@ -7,9 +7,6 @@ if [ -z $PROJECT_REF ]; then
   read PROJECT_REF
 fi
 
-# Remove old EF
-npx supabase functions delete reward-webhook --project-ref $PROJECT_REF
-
 # Deploy EF
 npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF

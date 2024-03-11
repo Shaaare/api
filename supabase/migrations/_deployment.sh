@@ -40,13 +40,16 @@ if [ -z "$PASSWORD" ]; then
 fi
 
 # Apply SQL files dev only
-echo ""
-echo ""
-echo "⚠️ Dev ⚠️"
-echo "--------------"
 
 # OB Step for dev environment
 # Dev users (+33600000000, +33611111111, ...) not impacted by "check ob step update" restrictions
-echo "⚠️ OB Step for dev environment"
+echo ""
+echo "📜 OB Step for dev environment"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_ob_step-all_done-policy.sql"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_ob_step-update-policy.sql"
-PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/triggers/_ob_step-update-trigger.sql"
+
+# No create post limit for test users in dev environment
+# Dev users (+33600000000, +33611111111, ...) not impacted by "3 post/day" restrictions
+echo ""
+echo "🛡️ No create post limit for test users"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/rls/_post-insert-rls.sql"
