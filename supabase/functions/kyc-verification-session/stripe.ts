@@ -367,6 +367,5 @@ const compareFingerprint = async (
 
 export const handleRedactedUser = async (sessionId: string): Promise<Stripe.Identity.VerificationSession> => {
 	const stripe = await makeStripeClientProvider()
-	const createdVerificationSession = await stripe.identity.verificationSessions.redact(sessionId)
-	return createdVerificationSession
+	return await stripe.identity.verificationSessions.redact(sessionId)
 }
