@@ -57,9 +57,9 @@ Deno.serve(async (req) => {
 			/** IF KYC === bad_user_input */
 			if (foundedKyc.status === 'bad_user_input') {
 				//  Verify fingerprint
-				const { isUniqueFingerprint, fullnames, dobs, documentFingerprint } = await verifyDocumentSession(record, foundedKyc.session_id, logger)
+				const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = await verifyDocumentSession(record, foundedKyc.session_id, logger)
 			
-				if (isUniqueFingerprint && fullnames && dobs) {
+				if (isUniqueFingerprint && isTrueFullname && isTrueDob) {
 					// Update KYC status to verified
 					const kycUpdateDbResponse = await supabaseService.from('kyc').update({
 						status: 'verified',

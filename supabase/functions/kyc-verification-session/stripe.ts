@@ -124,15 +124,15 @@ export const handleVerifiedUser = async (
 	fingerprint?: string
 }> => {
 	logger.info(`User ${foundedUser.id} has been verified by stripe.`)
-	const { isUniqueFingerprint, fullnames, dobs, documentFingerprint } = await verifyDocumentSession(
+	const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = await verifyDocumentSession(
 		foundedUser,
 		sessionId,
 		logger,
 	)
-	if (!fullnames || !dobs) {
+	if (!isTrueFullname || !isTrueDob) {
 		return { status: 'bad_user_input', fingerprint: documentFingerprint }
 	}
-	if (!isUniqueFingerprint && fullnames && dobs) {
+	if (!isUniqueFingerprint && isTrueFullname && isTrueDob) {
 		/** Mark user as duplicate if fingerprint already exist in database */
 		logger.error(ErrorCodes.kyc_status_duplicated, `User ${foundedUser.id} will be marked as duplicate.`)
 		return { status: 'duplicate' }
@@ -266,9 +266,9 @@ const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
 }
 
 export type VerifyKycFingerprintResponse = {
-	fullnames: boolean
-	dobs: boolean
-	fingerprints: boolean
+	isTrueFullname: boolean
+	isTrueDob: boolean
+	isTrueFingerprint: boolean
 	documentFingerprint: string
 	isUniqueFingerprint: boolean
 }
@@ -284,9 +284,9 @@ const verifyKycFingerprint = async (
 	logger: Logger,
 ): Promise<VerifyKycFingerprintResponse> => {
 	const response: VerifyKycFingerprintResponse = {
-		fullnames: false,
-		dobs: false,
-		fingerprints: false,
+		isTrueFullname: false,
+		isTrueDob: false,
+		isTrueFingerprint: false,
 		documentFingerprint: '',
 		isUniqueFingerprint: false,
 	}
@@ -296,14 +296,14 @@ const verifyKycFingerprint = async (
 		documentLastName,
 		currentUserFullName,
 	)
-	response.fullnames = isValidFullname
+	response.isTrueFullname = isValidFullname
 
 	/** Compare DOB  */
 	const isValidDob = compareDob(documentDob, currentUserDob)
-	response.dobs = isValidDob
+	response.isTrueDob = isValidDob
 
-	if (!response.fullnames && !response.dobs) {
-		response.fingerprints = false
+	if (!response.isTrueFullname && !response.isTrueDob) {
+		response.isTrueFingerprint = false
 		return response
 	}
 	/** Create and compare fingerprint */
@@ -316,11 +316,11 @@ const verifyKycFingerprint = async (
 		dob: currentUserDob,
 	}
 	const isValidFingerprint = await compareFingerprint(flatDoc, flatCurrentUser)
-	response.fingerprints = isValidFingerprint.isValid
+	response.isTrueFingerprint = isValidFingerprint.isValid
 	response.documentFingerprint = isValidFingerprint.docFingerprint
 
 	/** Check fingerprint unicity */
-	if (!response.fingerprints) return response
+	if (!response.isTrueFingerprint) return response
 	const fingerprintUnicity = await isUniqueFingerprint(response.documentFingerprint, currentUserId, logger)
 
 	response.isUniqueFingerprint = fingerprintUnicity.isUnique
