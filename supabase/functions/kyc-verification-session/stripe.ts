@@ -2,7 +2,7 @@ import Stripe from 'npm:stripe@14.19.0'
 import { KycRecord, KycStatus, UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { createFingerprint, flatenFullname, isUniqueFingerprint } from './fingerprint.ts'
+import { genFingerprint, flatenFullname, isUniqueFingerprint } from './fingerprint.ts'
 import { convertBirthdayToDob } from './fingerprint.ts'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
 import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
@@ -356,8 +356,8 @@ const compareFingerprint = async (
 	userFingerprint: string
 }> => {
 	// Build and Verify if fingerprint already exist in database
-	const docFingerprint = await createFingerprint(doc.flattenFullname, doc.dob)
-	const userFingerprint = await createFingerprint(currentUser.flattenFullname, currentUser.dob)
+	const docFingerprint = await genFingerprint(doc.flattenFullname, doc.dob)
+	const userFingerprint = await genFingerprint(currentUser.flattenFullname, currentUser.dob)
 	return {
 		isValid: docFingerprint === userFingerprint,
 		docFingerprint,

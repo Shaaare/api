@@ -3,7 +3,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { User } from 'npm:@supabase/supabase-js@2.39.2'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-import { createFingerprintFromRecord } from './fingerprint.ts'
+import { genFingerprintFromRecord } from './fingerprint.ts'
 import { createEphemeralKey, createStripeSession } from './stripe.ts'
 
 Deno.serve(async (req) => {
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 		if (!kycDbResponse.data || kycDbResponse.data.length === 0) {
 			/** USE_CASE_1 User do not have KYC entry */
 			// Create user fingerprint
-			const fingerprint = await createFingerprintFromRecord(user, logger)
+			const fingerprint = await genFingerprintFromRecord(user, logger)
 			// Check if user fingerprint is a duplicate
 			const foundedSimilarFingerprint = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
 			if (foundedSimilarFingerprint.error)

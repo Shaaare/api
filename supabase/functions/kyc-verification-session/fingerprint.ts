@@ -4,16 +4,16 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Dob } from './stripe.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 
-export const createFingerprintFromRecord = async (user: UserRecord, logger: Logger): Promise<string> => {
-	try {
-		const { full_name, birthdate } = user
-		if(!birthdate) throw new Error('User has no birthdate')
-		const flatFullname = flatenFullname(full_name as string)
-		const dob = convertBirthdayToDob(birthdate)
-		return createFingerprint(flatFullname, dob)		
-	} catch (e) {
-		logger.debug(e)
-		throw new Error(`Fail to create fingerprint of user ${user.id}.`)
+export const convertBirthdayToDob = (dateStr: string): Dob => {
+	// Split the date string into its components
+	const parts = dateStr.split('-')
+	// Convert each part to a number and destructure it into the respective variables
+	const [year, month, day] = parts.map((part) => parseInt(part, 10))
+	// Return the object with the year, month, and day
+	return {
+		year,
+		month,
+		day,
 	}
 }
 
@@ -26,9 +26,10 @@ export const flatenFullname = (fullName: string): string => {
 	return withoutAccent.replace(/[^a-zA-Z0-9]/g, '')
 }
 
-export const createFingerprint = async (flattenfullname: string, dob: Dob): Promise<string> => {
+export const genFingerprint = async (fullName: string, dob: Dob): Promise<string> => {
 	try {
 		// concat firstname, lastname, dob
+		const flattenfullname = flatenFullname(fullName)
 		const clearFingerprint = `${flattenfullname}${dob.day}${dob.month}${dob.year}`.toLowerCase()
 		const encoder = new TextEncoder()
 		const data = encoder.encode(clearFingerprint)
@@ -43,13 +44,26 @@ export const createFingerprint = async (flattenfullname: string, dob: Dob): Prom
 	}
 }
 
+export const genFingerprintFromRecord = async (user: UserRecord, logger: Logger): Promise<string> => {
+	try {
+		const { full_name, birthdate } = user
+		if (!full_name) throw new Error('User has no fullname.')
+		if(!birthdate) throw new Error('User has no birthdate.')
+		const dob = convertBirthdayToDob(birthdate)
+		return genFingerprint(full_name, dob)		
+	} catch (e) {
+		logger.debug(e)
+		throw new Error(`Fail to create fingerprint of user ${user.id}.`)
+	}
+}
+
 export const isUniqueFingerprint = async (
 	fingerprint: string,
 	currentUserId: number,
 	logger: Logger,
 ): Promise<{ isUnique: boolean }> => {
-	logger.debug(`User ${currentUserId} verify unicity of this fingerprint :${fingerprint}`)
 	const fingerprintDbResponse = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
+	if (!fingerprintDbResponse || fingerprintDbResponse.data.length === 0) logger.error(ErrorCodes.db_select_failed, `User ${currentUserId} has no fingerprint in database.`)
 	if (fingerprintDbResponse.error) logger.error(ErrorCodes.db_select_failed, fingerprintDbResponse.error)
 
 	if(fingerprintDbResponse.data && fingerprintDbResponse.data?.length > 0) {
@@ -62,17 +76,4 @@ export const isUniqueFingerprint = async (
 		return { isUnique: fingerprintDbResponse.data.length === 0 }
 	}
 	return { isUnique: true}
-}
-
-export const convertBirthdayToDob = (dateStr: string): Dob => {
-	// Split the date string into its components
-	const parts = dateStr.split('-')
-	// Convert each part to a number and destructure it into the respective variables
-	const [year, month, day] = parts.map((part) => parseInt(part, 10))
-	// Return the object with the year, month, and day
-	return {
-		year,
-		month,
-		day,
-	}
 }
