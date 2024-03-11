@@ -4,7 +4,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationCheckResponse, TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-import { User } from 'npm:@supabase/supabase-js@2.39.2'
+import { User } from 'npm:@supabase/supabase-js@2.39.7'
 
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''
