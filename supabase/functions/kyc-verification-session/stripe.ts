@@ -74,16 +74,10 @@ export const createEphemeralKey = async (
 export const validateEvent = async (
 	payload: string,
 	signature: string,
-	logger: Logger,
-): Promise<Stripe.Event | Response> => {
-	try {
-		const endpointSecret = Deno.env.get('STRIPE_IDENTITY_WEBHOOK_SECRET') || ''
-		const stripe = await makeStripeClientProvider()
-		const eventValidation = await stripe.webhooks.constructEventAsync(payload, signature, endpointSecret)
-		return eventValidation
-	} catch (error) {
-		return logger.fatalError(ErrorCodes.internal_server_error, `Fail to validate stripe event with: ${error}`)
-	}
+): Promise<Stripe.Event> => {
+	const endpointSecret = Deno.env.get('STRIPE_IDENTITY_WEBHOOK_SECRET') || ''
+	const stripe = await makeStripeClientProvider()
+	return await stripe.webhooks.constructEventAsync(payload, signature, endpointSecret)
 }
 
 export const handleStripeEvent = (
