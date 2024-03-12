@@ -14,9 +14,11 @@ export enum ErrorCodes {
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	kyc_already_exists = 'kyc/already-exists', /** KYC status: already exists */
 	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */
-	kyc_duplicated = 'kyc/duplicated', /** KYC status: duplicated */
+	kyc_duplicate = 'kyc/duplicate', /** KYC status: duplicate */
 	kyc_not_found = 'kyc/not-found', /** KYC of user not found */
 	kyc_redacted = 'kyc/redacted', /** KYC status: redacted */
+	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
+	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
@@ -33,8 +35,11 @@ export enum ErrorCodes {
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */
 	user_email_sent_failed = 'user/email-sent-failed', /** User email sent failed */
+	user_not_found = 'user/not-found', /** User not found */
+	user_update_failed = 'user/update-failed', /** User update: execution as faild */
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
 	user_verification_phone_already_used = 'phone-already-used', /** User verification failed: invalid mobile phone */
+	wallet_not_found = 'wallet/not-found', /** Wallet not found */
 }
 
 export const HttpErrorCodes: { [key: string]: number } = {
