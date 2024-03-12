@@ -32,12 +32,9 @@ export const createStripeSession = async (
 			},
 		})
 		return createdVerificationSession
-	} catch (error) {
-		logger.error(
-			ErrorCodes.internal_server_error,
-			`Fail to create verification session of user ${userId} with: ${JSON.stringify(error)}`,
-		)
-		throw new Error('Fail to create session.')
+	} catch (e) {
+		logger.error(ErrorCodes.stripe_create_session_failed, e)
+		throw new Error(`Fail to create stripe session for user ${userId}.`)
 	}
 }
 
@@ -69,7 +66,7 @@ export const validateEvent = async (
 	return await stripe.webhooks.constructEventAsync(payload, signature, endpointSecret)
 }
 
-type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {
+export type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {
 	documentMetadata: {
 		userId?: string
 		rewardAddress?: string
@@ -85,34 +82,52 @@ export const verifyDocumentSession = async (
 	const userBirthdate = foundedUser.birthdate ? foundedUser.birthdate : ''
 
 	/** Retrieve some data from the stripe document */
-	const documentdata = await retrieveFromDocument(sessionId)
+	let documentData: DocumentData
+	try {
+		documentData = await retrieveFromDocument(sessionId)
+	} catch (e) {
+		logger.error(ErrorCodes.stripe_retrieve_data_failed, e)
+		throw new Error(`Fail to retrieve data from stripe document for user ${foundedUser.id}.`)
+	}
 
 	/** Retrieve sensible data from stripe document */
-	const documentDob = await retrieveSensisitive(sessionId)
+	let documentDob: Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
+	try {
+		documentDob = await retrieveSensisitive(sessionId, logger)
+	} catch (e) {
+		logger.error(ErrorCodes.stripe_retrieve_sensitive_data_failed, e)
+		throw new Error(`Fail to retrieve sensitive data from stripe document for user ${foundedUser.id}.`)
+	}
 
 	const curentUserDob = convertBirthdayToDob(userBirthdate)
 
-	const verifyKycFingerprintResponse = await verifyKycFingerprint(
-		foundedUser.id,
-		userFullName,
-		documentdata.documentFirstName,
-		documentdata.documentLastName,
-		curentUserDob,
-		documentDob,
-		logger,
-	)
+	let fingerprintData: VerifyKycFingerprintResponse
+	try {
+		fingerprintData = await verifyKycFingerprint(
+			foundedUser.id,
+			userFullName,
+			documentData.documentFirstName,
+			documentData.documentLastName,
+			curentUserDob,
+			documentDob,
+			logger,
+		)
+	} catch (e) {
+		logger.error(ErrorCodes.stripe_verify_fingerprint_failed, e)
+		throw new Error(`Fail to verify fingerprint for user ${foundedUser.id}.`)
+	}
 
 	return {
-		...verifyKycFingerprintResponse,
-		documentFingerprint: verifyKycFingerprintResponse.documentFingerprint,
+		...fingerprintData,
+		documentFingerprint: fingerprintData.documentFingerprint,
 		documentMetadata: {
-			userId: documentdata.userId,
-			rewardAddress: documentdata.rewardAddress,
+			userId: documentData.userId,
+			rewardAddress: documentData.rewardAddress,
 		},
 	}
 }
 
-export type RetrieveFromDocumentResponse = {
+export type DocumentData = {
 	userId: string
 	rewardAddress: string
 	documentLastName: string
@@ -120,7 +135,7 @@ export type RetrieveFromDocumentResponse = {
 	// documentDob: Dob | null
 }
 
-const retrieveFromDocument = async (sessionId: string): Promise<RetrieveFromDocumentResponse> => {
+const retrieveFromDocument = async (sessionId: string): Promise<DocumentData> => {
 	const stripe = await makeStripeClientProvider()
 	const { verified_outputs, last_verification_report, metadata } = await stripe.identity.verificationSessions.retrieve(
 		sessionId,
@@ -151,42 +166,34 @@ interface LambdaResponse {
 	body: string
 }
 
-const retrieveSensisitive = async (sessionId: string): Promise<Dob> => {
+const retrieveSensisitive = async (sessionId: string, logger: Logger): Promise<Dob> => {
 	const AWS_REGION = Deno.env.get('AWS_REGION') || ''
 	const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
 	const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
 	const AWS_LAMBDA_FUNCTION_NAME = Deno.env.get('STRIPE_RESTRICTED_AWS_LAMBDA') || ''
 
-	try {
-		const lambdaClient = new LambdaClient({
-			region: AWS_REGION,
-			credentials: {
-				accessKeyId: AWS_ACCESS_KEY_ID,
-				secretAccessKey: AWS_SECRET_ACCESS_KEY,
-			},
-		})
+	const lambdaClient = new LambdaClient({
+		region: AWS_REGION,
+		credentials: {
+			accessKeyId: AWS_ACCESS_KEY_ID,
+			secretAccessKey: AWS_SECRET_ACCESS_KEY,
+		},
+	})
 
-		const invokeCommand = new InvokeCommand({
-			FunctionName: AWS_LAMBDA_FUNCTION_NAME,
-			Payload: JSON.stringify({ sessionId }),
-		})
+	const invokeCommand = new InvokeCommand({
+		FunctionName: AWS_LAMBDA_FUNCTION_NAME,
+		Payload: JSON.stringify({ sessionId }),
+	})
 
-		const lambdaResponseClient = await lambdaClient.send(invokeCommand)
+	const lambdaResponseClient = await lambdaClient.send(invokeCommand)
 
-		if (lambdaResponseClient.Payload != undefined) {
-			console.log('1')
-			const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
-			console.log('2', lambdaReadableResponse)
-
-			const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
-			console.log('3', lambdaResponse)
-
-			return JSON.parse(lambdaResponse.body) as Dob
-		} else {
-			throw new Error('Payload from lambda response is undefined')
-		}
-	} catch (error) {
-		throw new Error(error)
+	if (lambdaResponseClient.Payload != undefined) {
+		const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
+		const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
+		logger.debug({ lambdaResponse })
+		return JSON.parse(lambdaResponse.body) as Dob
+	} else {
+		throw new Error('Payload from lambda response is undefined')
 	}
 }
 

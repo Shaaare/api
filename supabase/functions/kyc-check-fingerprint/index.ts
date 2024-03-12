@@ -1,3 +1,4 @@
+import { VerifyDocumentSessionResponse } from '../kyc-verification-session/stripe.ts'
 import { verifyDocumentSession } from '../kyc-verification-session/stripe.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -56,8 +57,14 @@ Deno.serve(async (req) => {
 			const foundedKyc = kycResponse.data[0]
 			if (foundedKyc.status === 'bad_user_input') {
 				//  Verify fingerprint
-				const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = await verifyDocumentSession(record, foundedKyc.session_id, logger)
-			
+				let verifyData: VerifyDocumentSessionResponse
+				try {
+					verifyData = await verifyDocumentSession(record, foundedKyc.session_id, logger)
+				} catch (e) {
+					return logger.fatalError(ErrorCodes.stripe_verify_document_failed, e)
+				}
+				const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = verifyData
+
 				if (isUniqueFingerprint && isTrueFullname && isTrueDob) {
 					// Update KYC status to verified
 					const kycUpdateDbResponse = await supabaseService.from('kyc').update({
