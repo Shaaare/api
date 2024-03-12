@@ -63,9 +63,20 @@ if [ -z $SERVICE_ROLE_TOKEN ]; then
 	exit 1
 fi
 
+# Ask for LAMBDA_NAME
+echo "Lambda name:"
+read LAMBDA_NAME
+if [ -z $LAMBDA_NAME ]; then
+	echo "Error: LAMBDA_NAME is not defined."
+	echo ""
+	exit 1
+fi
+
 # Show values
 echo ">> Values"
 echo "--------------"
+echo "Lambda name:  $LAMBDA_NAME"
+echo "Project ref:  $PROJECT_REF"
 echo "API Url:      $API_URL"
 echo "DB Host:      $HOST"
 echo "DB Name:      $DB"
@@ -94,5 +105,6 @@ else
 	# Deploy all script
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
 	"$SCRIPT_DIR/deployment-ef.sh" "$PROJECT_REF"
-	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"
+	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"	
+	"$SCRIPT_DIR/../../aws-lambda/deployment.sh" "$LAMBDA_NAME"
 fi
