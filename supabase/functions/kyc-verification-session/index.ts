@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
 			logger.success(`User ${user.id} kyc entry have been created.`)
 
 			/** Create ephemeralKey */
-			const ephemeralKey = await createEphemeralKey(session_id, user.id, stripe, logger)
+			const ephemeralKey = await createEphemeralKey(session_id, stripe, logger)
 			logger.info(`Generate ephemeral key of user ${user.id}`)
 			return new Response(
 				JSON.stringify({
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
 		}
 	
 		/** USE_CASE_3 User have a KYC with status 'requires_input' or 'processing' or 'bad_user_input' */
-		const ephemeralKey = await createEphemeralKey(userKyc.session_id, user.id, stripe, logger)
+		const ephemeralKey = await createEphemeralKey(userKyc.session_id, stripe, logger)
 		logger.info(`Generate ephemeral key of user ${user.id}`)
 
 		/** Return ephemeral key */

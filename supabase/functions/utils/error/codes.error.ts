@@ -29,8 +29,9 @@ export enum ErrorCodes {
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
 	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
-	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
+	stripe_create_ephemeral_key_failed = 'stripe/create-ephemeral-key-failed', /** Stripe create ephemeral key failed */
 	stripe_redact_failed = 'stripe/redact-failed', /** Stripe redact failed */
+	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */

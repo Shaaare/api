@@ -43,7 +43,6 @@ export const createStripeSession = async (
 
 export const createEphemeralKey = async (
 	sessionId: string,
-	userId: number,
 	stripe: Stripe,
 	logger: Logger,
 ): Promise<Stripe.EphemeralKey> => {
@@ -55,12 +54,9 @@ export const createEphemeralKey = async (
 			},
 		)
 		return ephemeralKey
-	} catch (error) {
-		logger.error(
-			ErrorCodes.internal_server_error,
-			`Fail to create ephemeral key of user ${userId} with: ${JSON.stringify(error)}`,
-		)
-		throw new Error('Fail to create session.')
+	} catch (e) {
+		logger.error(ErrorCodes.stripe_create_ephemeral_key_failed, e)
+		throw new Error('Fail to create stripe ephemeral key.')
 	}
 }
 
