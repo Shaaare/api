@@ -1,4 +1,4 @@
-import { PostgrestError } from 'npm:@supabase/supabase-js@2.39.2'
+import { PostgrestError } from 'npm:@supabase/supabase-js@2.39.7'
 import { customAlphabet } from 'npm:nanoid@5.0.5'
 import { ErrorCodes, HttpErrorCodes } from './codes.error.ts'
 
@@ -148,8 +148,8 @@ export class Logger {
 		}
 
 		const data: { code: ErrorCodes, message?: string } = { code }
-		if (typeof error === 'string') data.message = error
-		else if (error instanceof Error) data.message = error.message
+		// if (typeof error === 'string') data.message = error
+		// else if (error instanceof Error) data.message = error.message
 		return new Response(
 			JSON.stringify({ error: data }),
 			{ headers: { 'Content-Type': 'application/json' }},

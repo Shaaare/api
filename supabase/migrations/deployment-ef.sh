@@ -11,6 +11,10 @@ fi
 npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF
 npx supabase functions deploy account-reactivation --project-ref $PROJECT_REF
+npx supabase functions deploy duplicate --project-ref $PROJECT_REF
+npx supabase functions deploy kyc-check-fingerprint --project-ref $PROJECT_REF
+npx supabase functions deploy kyc-identity-verification --project-ref $PROJECT_REF --no-verify-jwt
+npx supabase functions deploy kyc-verification-session --project-ref $PROJECT_REF
 npx supabase functions deploy notation --project-ref $PROJECT_REF
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy reward --project-ref $PROJECT_REF
@@ -19,4 +23,3 @@ npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF
 npx supabase functions deploy sms-confirmation --project-ref $PROJECT_REF
 npx supabase functions deploy sms-verification --project-ref $PROJECT_REF
 npx supabase functions deploy storage-folder-deletion --project-ref $PROJECT_REF
-npx supabase functions deploy duplicate --project-ref $PROJECT_REF
