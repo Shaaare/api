@@ -1,5 +1,5 @@
 import Stripe from 'npm:stripe@14.19.0'
-import { KycRecord, KycStatus, UserRecord } from '../utils/types/common-types.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { genFingerprint, flatenFullname, checkUniqueFingerprint } from './fingerprint.ts'
@@ -7,30 +7,23 @@ import { convertBirthdayToDob } from './fingerprint.ts'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
 import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 
-interface StripeIdentityHandleEventResponse {
-	status: KycStatus
-	retries: number
-	session_id: string
-	last_error?: string | null
-}
 const apiVersion = '2023-10-16'
 
-const makeStripeClientProvider = (): Stripe => {
+export const makeStripeClientProvider = (): Stripe => {
 	const apiKey = Deno.env.get('STRIPE_API_KEY') || ''
-	const stripe = new Stripe(apiKey, {
+	return new Stripe(apiKey, {
 		apiVersion,
 		typescript: true,
 	})
-	return stripe
 }
 
 export const createStripeSession = async (
 	userId: number,
 	walletAddress: string,
+	stripe: Stripe,
 	logger: Logger,
 ): Promise<Stripe.Identity.VerificationSession> => {
 	try {
-		const stripe = await makeStripeClientProvider()
 		const createdVerificationSession = await stripe.identity.verificationSessions.create({
 			type: 'document',
 			metadata: {
@@ -51,10 +44,10 @@ export const createStripeSession = async (
 export const createEphemeralKey = async (
 	sessionId: string,
 	userId: number,
+	stripe: Stripe,
 	logger: Logger,
 ): Promise<Stripe.EphemeralKey> => {
 	try {
-		const stripe = await makeStripeClientProvider()
 		const ephemeralKey = await stripe.ephemeralKeys.create(
 			{ verification_session: sessionId },
 			{
@@ -74,68 +67,10 @@ export const createEphemeralKey = async (
 export const validateEvent = async (
 	payload: string,
 	signature: string,
+	stripe: Stripe,
 ): Promise<Stripe.Event> => {
 	const endpointSecret = Deno.env.get('STRIPE_IDENTITY_WEBHOOK_SECRET') || ''
-	const stripe = await makeStripeClientProvider()
 	return await stripe.webhooks.constructEventAsync(payload, signature, endpointSecret)
-}
-
-export const handleStripeEvent = (
-	event: Stripe.Event,
-	currentUserKyc: KycRecord,
-	receivedLastError: Stripe.Identity.VerificationSession.LastError | null,
-): StripeIdentityHandleEventResponse => {
-	const limitKycRetries = Number(Deno.env.get('KYC_RETRIES_LIMIT')) || 3
-	const { retries, session_id, last_error } = currentUserKyc
-	const updatedLastError = receivedLastError ? receivedLastError.code : last_error || ''
-	switch (event.type) {
-		case 'identity.verification_session.requires_input':
-			if (retries < limitKycRetries)
-				return {
-					status: 'requires_input',
-					retries: retries + 1,
-					session_id: session_id,
-					last_error: updatedLastError,
-				}
-			return { status: 'redacted', retries, session_id: session_id }
-
-		case 'identity.verification_session.processing':
-			return { status: 'processing', retries, session_id: session_id, last_error: updatedLastError }
-
-		case 'identity.verification_session.verified':
-			return { status: 'verified', retries, session_id: session_id, last_error: updatedLastError }
-		default:
-			throw new Error('Unknow event')
-	}
-}
-
-export const handleVerifiedUser = async (
-	logger: Logger,
-	sessionId: string,
-	foundedUser: UserRecord,
-): Promise<{
-	status: KycStatus
-	fingerprint?: string
-}> => {
-	logger.info(`User ${foundedUser.id} has been verified by stripe.`)
-	const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = await verifyDocumentSession(
-		foundedUser,
-		sessionId,
-		logger,
-	)
-	if (!isTrueFullname || !isTrueDob) {
-		return { status: 'bad_user_input', fingerprint: documentFingerprint }
-	}
-	if (!isUniqueFingerprint && isTrueFullname && isTrueDob) {
-		/** Mark user as duplicate if fingerprint already exist in database */
-		logger.error(ErrorCodes.kyc_status_duplicated, `User ${foundedUser.id} will be marked as duplicate.`)
-		return { status: 'duplicate' }
-	}
-	/** add fingerprint to user KYC */
-	return {
-		fingerprint: documentFingerprint,
-		status: 'verified',
-	}
 }
 
 type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {

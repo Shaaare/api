@@ -12,8 +12,9 @@ export enum ErrorCodes {
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
 	notification_failed = 'notification/failed', /** Notification: failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
-	kyc_status_redacted = 'kyc/status-redacted', /** KYC status: redacted */
-	kyc_status_duplicated = 'kyc/status-duplicated', /** KYC status: duplicated */
+	kyc_not_found = 'kyc/not-found', /** KYC of user not found */
+	kyc_redacted = 'kyc/redacted', /** KYC status: redacted */
+	kyc_duplicated = 'kyc/duplicated', /** KYC status: duplicated */
 	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
@@ -25,6 +26,7 @@ export enum ErrorCodes {
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
 	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
+	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_redact_failed = 'stripe/redact-failed', /** Stripe redact failed */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */

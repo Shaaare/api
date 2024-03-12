@@ -47,14 +47,13 @@ Deno.serve(async (req) => {
 
 		/** Check fullname and dob */
 		if (record.birthdate || record.full_name) {
-			const kycDbResponse = await supabaseService.from('kyc').select().eq('user_id', record.id)
-			if (!kycDbResponse)
-				return logger.fatalWarn(ErrorCodes.db_select_failed, `User ${record.id} do not have kyc entry.`)
-			if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error)
-    
-			const foundedKyc = kycDbResponse.data[0]
-    
+			const kycResponse = await supabaseService.from('kyc').select().eq('user_id', record.id)
+			if (!kycResponse) return logger.fatalError(ErrorCodes.db_select_failed, `User ${record.id} do not have kyc entry.`)
+			if (kycResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycResponse.error)
+			if (!kycResponse.data || kycResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, `User ${record.id} do not have kyc entry.`)
+
 			/** IF KYC === bad_user_input */
+			const foundedKyc = kycResponse.data[0]
 			if (foundedKyc.status === 'bad_user_input') {
 				//  Verify fingerprint
 				const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = await verifyDocumentSession(record, foundedKyc.session_id, logger)
@@ -65,10 +64,10 @@ Deno.serve(async (req) => {
 						status: 'verified',
 						fingerprint: documentFingerprint,
 					}).eq('user_id', record.id).select()
-					if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, `Failed to update kyc of user ${record.id}.`)
-					if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycUpdateDbResponse.error)
-					if (kycUpdateDbResponse.data && kycUpdateDbResponse.data.length === 1)
-						logger.success(`Successfull update KYC of user ${record.id} with status verified.`)
+					if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.db_update_failed, `Failed to update kyc of user ${record.id}.`)
+					if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, kycUpdateDbResponse.error)
+					if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Failed to update kyc of user ${record.id}.`)
+					logger.success(`Successfull update KYC of user ${record.id} with status verified.`)
 				} else{
 					return logger.fatalWarn(ErrorCodes.kyc_bad_user_input, `User ${record.id} KYC failed to verify fingerprint.`)
 				}

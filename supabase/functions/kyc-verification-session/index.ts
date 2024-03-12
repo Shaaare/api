@@ -4,11 +4,11 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { genFingerprintFromRecord } from './fingerprint.ts'
-import { createEphemeralKey, createStripeSession } from './stripe.ts'
+import { createEphemeralKey, createStripeSession, makeStripeClientProvider } from './stripe.ts'
+import { KycRecord } from '../utils/types/common-types.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `kyc-verification-session` EF')
 
 	/** Translations */
@@ -38,11 +38,20 @@ Deno.serve(async (req) => {
 		const user = userDbResponse.data[0]
 
 		/** KYC data */
-		const kycDbResponse = await supabase.from('kyc').select().eq('user_id', user.id)
-		if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error)
+		let userKyc: KycRecord | undefined
+		const kycResponse = await supabase.from('kyc').select().eq('user_id', user.id)
+		if (!kycResponse) return logger.fatalError(ErrorCodes.db_select_failed, 'Select kyc has failed.')
+		if (kycResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycResponse.error)
+		if (kycResponse.data && kycResponse.data.length > 0) {
+			userKyc = kycResponse.data[0]
+			logger.debug(`User ${user.id} have KYC id ${userKyc.id}.`)
+		}
+
+		/** Initialise Stripe client */
+		const stripe = makeStripeClientProvider()
 
 		/** USE_CASE_1 User do not have KYC entry */
-		if (!kycDbResponse.data || kycDbResponse.data.length === 0) {
+		if (!userKyc) {
 			/** Create user fingerprint */
 			const fingerprint = await genFingerprintFromRecord(user, logger)
 
@@ -66,14 +75,15 @@ Deno.serve(async (req) => {
 			const wallet = userWalletResponse.data[0]
 
 			/** Create a new kyc session with the fingerprint */
-			const result = await createStripeSession(user.id, wallet.address, logger)
-			const createdVerificationSessionId = result.id
+			const result = await createStripeSession(user.id, wallet.address, stripe, logger)
+			if (!result) return logger.fatalError(ErrorCodes.stripe_session_failed, 'Failed to create stripe session.')
+			const session_id = result.id
 			const insertResponse = await supabase
 				.from('kyc')
 				.insert({
 					user_id: user.id,
 					fingerprint,
-					session_id: createdVerificationSessionId,
+					session_id,
 					status: 'requires_input',
 					retries: 0,
 				})
@@ -90,11 +100,11 @@ Deno.serve(async (req) => {
 			logger.success(`User ${user.id} kyc entry have been created.`)
 
 			/** Create ephemeralKey */
-			const ephemeralKey = await createEphemeralKey(createdVerificationSessionId, user.id, logger)
+			const ephemeralKey = await createEphemeralKey(session_id, user.id, stripe, logger)
 			logger.info(`Generate ephemeral key of user ${user.id}`)
 			return new Response(
 				JSON.stringify({
-					verificationSessionId: createdVerificationSessionId,
+					verificationSessionId: session_id,
 					ephemeralKey: ephemeralKey.secret,
 				}),
 				{
@@ -103,12 +113,12 @@ Deno.serve(async (req) => {
 			)
 		}
 		
-		/** USE_CASE_2 User have a complete KYC entry */
-		const userKyc = kycDbResponse.data[0]
-		logger.debug(`User ${user.id} have KYC id ${userKyc.id}.`)
+		/** USE_CASE_2 */
+		if (userKyc.status === 'redacted') return logger.fatalError(ErrorCodes.kyc_redacted, MSG_KYC_SESSION_REDACTED)
+		/** USE_CASE_3 */
+		if (userKyc.status === 'duplicate') return logger.fatalError(ErrorCodes.kyc_duplicated, MSG_KYC_SESSION_DUPLICATE)
 
-		if (userKyc.status === 'redacted') return logger.fatalError(ErrorCodes.kyc_status_redacted, MSG_KYC_SESSION_REDACTED)
-		if (userKyc.status === 'duplicate') return logger.fatalError(ErrorCodes.kyc_status_duplicated, MSG_KYC_SESSION_DUPLICATE)
+		/** USE_CASE_4 KYC successfull */
 		if (userKyc.status === 'verified') {
 			/** Return empty ephemeralKey */
 			return new Response(
@@ -122,10 +132,11 @@ Deno.serve(async (req) => {
 			)
 		}
 	
-		/**@dev if userKyc.status is 'requires_input' or 'processing' or 'bad_user_input' */
-		/** Return ephemeral key */
-		const ephemeralKey = await createEphemeralKey(userKyc.session_id, user.id, logger)
+		/** USE_CASE_3 User have a KYC with status 'requires_input' or 'processing' or 'bad_user_input' */
+		const ephemeralKey = await createEphemeralKey(userKyc.session_id, user.id, stripe, logger)
 		logger.info(`Generate ephemeral key of user ${user.id}`)
+
+		/** Return ephemeral key */
 		return new Response(
 			JSON.stringify({
 				verificationSessionId: userKyc.session_id,
