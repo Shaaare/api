@@ -1,11 +1,11 @@
+import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 import Stripe from 'npm:stripe@14.19.0'
+import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { genFingerprint, flatenFullname, checkUniqueFingerprint } from './fingerprint.ts'
 import { convertBirthdayToDob } from './fingerprint.ts'
-import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
-import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 
 const apiVersion = '2023-10-16'
 

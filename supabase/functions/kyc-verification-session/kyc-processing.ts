@@ -3,7 +3,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { KycRecord } from '../utils/types/common-types.ts'
 import { KycStatus } from '../utils/types/common-types.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-import { verifyDocumentSession } from './stripe.ts';
+import { verifyDocumentSession } from './stripe.ts'
 
 const KYC_RETRIES_LIMIT = parseInt(Deno.env.get('KYC_RETRIES_LIMIT') || '3')
 

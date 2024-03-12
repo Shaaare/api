@@ -1,11 +1,11 @@
+import Stripe from 'npm:stripe@14.19.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { handleRedactedUser, validateEvent } from '../kyc-verification-session/stripe.ts'
-import Stripe from 'npm:stripe@14.19.0'
-import { makeStripeClientProvider } from '../kyc-verification-session/stripe.ts';
-import { kycEventProcessing } from '../kyc-verification-session/kyc-processing.ts';
-import { kycEventVerifiedProcessing } from '../kyc-verification-session/kyc-processing.ts';
+import { makeStripeClientProvider } from '../kyc-verification-session/stripe.ts'
+import { kycEventProcessing } from '../kyc-verification-session/kyc-processing.ts'
+import { kycEventVerifiedProcessing } from '../kyc-verification-session/kyc-processing.ts'
 
 Deno.serve(async (req: Request) => {
 	const logger = new Logger()
@@ -24,10 +24,8 @@ Deno.serve(async (req: Request) => {
 		if (!event || !event.data || !event.data.object) return logger.fatalError(ErrorCodes.bad_request, 'Invalid event.')
 		const verificationSession = event.data.object as Stripe.Identity.VerificationSession
 
-		/** Data from the event */
-		const { userId } = verificationSession.metadata // we can access to rewardAddress too
-
 		/** Verify the user */
+		const { userId } = verificationSession.metadata // we can access to rewardAddress too
 		const userDbResponse = await supabaseService.from('user').select().eq('id', userId)
 		if (!userDbResponse) return logger.fatalError(ErrorCodes.db_select_failed, `User ${userId} not found.`)
 		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)

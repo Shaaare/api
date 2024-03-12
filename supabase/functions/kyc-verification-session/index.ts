@@ -1,7 +1,7 @@
+import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { genFingerprintFromRecord } from './fingerprint.ts'
 import { createEphemeralKey, createStripeSession, makeStripeClientProvider } from './stripe.ts'
