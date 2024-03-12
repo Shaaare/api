@@ -31,7 +31,6 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({
 				deletion_time: new Date().toISOString(),
-				deletion_reason: DeletionReason.user_request,
 				account_status: 'deleted',
 			})
 			.eq('auth_id', authUser.id)
