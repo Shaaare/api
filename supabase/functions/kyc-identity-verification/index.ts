@@ -6,7 +6,7 @@ import { handleRedactedUser, validateEvent } from '../kyc-verification-session/s
 import { makeStripeClientProvider } from '../kyc-verification-session/stripe.ts'
 import { kycEventProcessing } from '../kyc-verification-session/kyc-processing.ts'
 import { kycEventVerifiedProcessing } from '../kyc-verification-session/kyc-processing.ts'
-import { DeletionReason } from '../utils/types/common-types.ts';
+import { DeletionReason } from '../utils/types/common-types.ts'
 
 Deno.serve(async (req: Request) => {
 	const logger = new Logger()
