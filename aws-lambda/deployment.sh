@@ -1,8 +1,15 @@
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
-# Ask for DB_URL
-echo "Lambda name :"
+echo "🚀 AWS Lambda deployment..."
+
+# check dependencies
+for cmd in npm zip aws; do
+    command -v $cmd >/dev/null 2>&1 || { echo "🔴 $cmd required. Install it and try again."; exit 1; }
+done
+
+# Ask for LAMBDA_NAME
+echo "Lambda name:"
 read LAMBDA_NAME
 
 # Install node dependencies
@@ -14,7 +21,8 @@ zip -r "../$LAMBDA_NAME.zip" .
 
 # Deploy to AWS
 cd ..
-# aws lambda update-function-code --function-name $LAMBDA_NAME --zip-file "fileb://$LAMBDA_NAME.zip"
+mkdir -p ./logs
+aws lambda update-function-code --function-name $LAMBDA_NAME --zip-file "fileb://$LAMBDA_NAME.zip" > "logs/$LAMBDA_NAME.txt"
 
 # Clean up
 rm -r ./stripe-sensitive-data/node_modules

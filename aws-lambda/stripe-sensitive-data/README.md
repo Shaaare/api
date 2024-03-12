@@ -34,6 +34,11 @@ Must be installed:
 - `AWS CLI`:
   Install and update instructions [click here](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions).
 
+- `AWS configuration`:
+  ```bash
+  aws configure sso
+  ```
+
 ### Install Packages
 ```bash
 npm i
