@@ -78,7 +78,7 @@ if [ -z $LAMBDA_REGION ]; then
 fi
 
 # Ask for LAMBDA_ACCESS_KEY_ID
-echo "Lambda access key ID:"
+echo "Lambda deployment access key ID:"
 read LAMBDA_ACCESS_KEY_ID
 if [ -z $LAMBDA_ACCESS_KEY_ID ]; then
 	echo "Error: LAMBDA_ACCESS_KEY_ID is not defined."
@@ -87,7 +87,7 @@ if [ -z $LAMBDA_ACCESS_KEY_ID ]; then
 fi
 
 # Ask for LAMBDA_SECRET_ACCESS_KEY
-echo "Lambda secret access key:"
+echo "Lambda deployment secret access key:"
 read -s LAMBDA_SECRET_ACCESS_KEY
 if [ -z $LAMBDA_SECRET_ACCESS_KEY ]; then
 	echo "Error: LAMBDA_SECRET_ACCESS_KEY is not defined."
