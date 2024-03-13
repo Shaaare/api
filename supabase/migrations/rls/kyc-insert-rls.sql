@@ -2,5 +2,5 @@ DROP POLICY IF EXISTS "INSERT" ON "public"."kyc";
 CREATE POLICY "INSERT"
 ON "public"."kyc"
 AS PERMISSIVE FOR INSERT
-TO authenticated
+TO service_role
 WITH CHECK (true)

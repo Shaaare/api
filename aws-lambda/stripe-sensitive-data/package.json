@@ -1,0 +1,16 @@
+{
+  "name": "stripe-sensitive-data",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.mjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Smartness",
+  "license": "(c) Smartness 2024 All rights reserved",
+  "dependencies": {
+    "https-proxy-agent": "^7.0.4",
+    "stripe": "^14.20.0"
+  }
+}

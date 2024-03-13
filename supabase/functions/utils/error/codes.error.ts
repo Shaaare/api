@@ -12,6 +12,13 @@ export enum ErrorCodes {
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
 	notification_failed = 'notification/failed', /** Notification: failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
+	kyc_already_exists = 'kyc/already-exists', /** KYC status: already exists */
+	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */
+	kyc_duplicate = 'kyc/duplicate', /** KYC status: duplicate */
+	kyc_not_found = 'kyc/not-found', /** KYC of user not found */
+	kyc_redacted = 'kyc/redacted', /** KYC status: redacted */
+	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
+	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
@@ -22,12 +29,23 @@ export enum ErrorCodes {
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
 	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
+	stripe_create_session_failed = 'stripe/create-session-failed', /** Stripe create session failed */
+	stripe_create_ephemeral_key_failed = 'stripe/create-ephemeral-key-failed', /** Stripe create ephemeral key failed */
+	stripe_redact_failed = 'stripe/redact-failed', /** Stripe redact failed */
+	stripe_retrieve_data_failed = 'stripe/retrieve-data-failed', /** Stripe retrieve data failed */
+	stripe_retrieve_sensitive_data_failed = 'stripe/retrieve-sensitive-data-failed', /** Stripe retrieve sensitive data failed */
+	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
+	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
+	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */
 	user_email_sent_failed = 'user/email-sent-failed', /** User email sent failed */
+	user_not_found = 'user/not-found', /** User not found */
+	user_update_failed = 'user/update-failed', /** User update: execution as faild */
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
 	user_verification_phone_already_used = 'phone-already-used', /** User verification failed: invalid mobile phone */
+	wallet_not_found = 'wallet/not-found', /** Wallet not found */
 }
 
 export const HttpErrorCodes: { [key: string]: number } = {

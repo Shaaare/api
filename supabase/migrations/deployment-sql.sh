@@ -2,13 +2,13 @@
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
-# Get DB_URL from calling script arguments
+# Get data from calling script arguments
 DB_URL=$1
 PASSWORD=$2
 
 if [ -z $DB_URL ]; then
 	# Ask for DB_URL
-	echo "Database URL :"
+	echo "Database URL:"
 	read DB_URL
 fi
 
@@ -35,7 +35,7 @@ fi
 
 # PostgreSQL Extensions
 echo ""
-echo ">> Extensions :"
+echo ">> Extensions:"
 echo "--------------"
 find "$SCRIPT_DIR/extensions" -name '*.sql' -not -name '_*' | while read FILE
 do
@@ -47,7 +47,7 @@ done
 
 # Execute SQL files
 echo ""
-echo ">> Views :"
+echo ">> Views:"
 echo "--------------"
 find "$SCRIPT_DIR/views" -name '*.sql' -not -name '_*' | while read FILE
 do
@@ -59,7 +59,7 @@ done
 
 echo ""
 echo ""
-echo ">> Functions :"
+echo ">> Functions:"
 echo "--------------"
 find "$SCRIPT_DIR/functions" -name '*.sql' -not -name '_*' | while read FILE
 do
@@ -71,7 +71,7 @@ done
 
 echo ""
 echo ""
-echo ">> RLS :"
+echo ">> RLS:"
 echo "--------------"
 
 find "$SCRIPT_DIR/rls" -name '*.sql' -not -name '_*' | while read FILE
@@ -84,7 +84,7 @@ done
 
 echo ""
 echo ""
-echo ">> Triggers :"
+echo ">> Triggers:"
 echo "--------------"
 find "$SCRIPT_DIR/triggers" -name '*.sql' -not -name '_*' | while read FILE
 do
@@ -95,7 +95,7 @@ do
 done
 
 echo ""
-echo ">> Cron jobs :"
+echo ">> Cron jobs:"
 echo "--------------"
 find "$SCRIPT_DIR/cron" -name '*.sql' -not -name '_*' | while read FILE
 do

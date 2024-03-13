@@ -148,8 +148,8 @@ export class Logger {
 		}
 
 		const data: { code: ErrorCodes, message?: string } = { code }
-		if (typeof error === 'string') data.message = error
-		else if (error instanceof Error) data.message = error.message
+		// if (typeof error === 'string') data.message = error
+		// else if (error instanceof Error) data.message = error.message
 		return new Response(
 			JSON.stringify({ error: data }),
 			{ headers: { 'Content-Type': 'application/json' }},

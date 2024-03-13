@@ -2,7 +2,6 @@ import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { DeletionReason } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
 Deno.serve(async (req) => {
@@ -31,7 +30,6 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({
 				deletion_time: new Date().toISOString(),
-				deletion_reason: DeletionReason.user_request,
 				account_status: 'deleted',
 			})
 			.eq('auth_id', authUser.id)

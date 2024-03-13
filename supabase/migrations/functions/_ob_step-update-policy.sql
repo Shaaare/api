@@ -1,5 +1,5 @@
 -- ❗ dev function: don't deploy on prod ❗
-CREATE OR REPLACE FUNCTION dev_ob_step_update_policy() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION ob_step_update_policy() RETURNS trigger AS $$
 BEGIN
     IF OLD.mobile_phone IN (
         '+33600000000',
