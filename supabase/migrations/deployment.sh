@@ -72,6 +72,33 @@ if [ -z $LAMBDA_NAME ]; then
 	exit 1
 fi
 
+# Ask for LAMBDA_REGION
+echo "Lambda region:"
+read LAMBDA_REGION
+if [ -z $LAMBDA_REGION ]; then
+	echo "Error: LAMBDA_REGION is not defined."
+	echo ""
+	exit 1
+fi
+
+# Ask for LAMBDA_ACCESS_KEY_ID
+echo "Lambda access key ID:"
+read LAMBDA_ACCESS_KEY_ID
+if [ -z $LAMBDA_ACCESS_KEY_ID ]; then
+	echo "Error: LAMBDA_ACCESS_KEY_ID is not defined."
+	echo ""
+	exit 1
+fi
+
+# Ask for LAMBDA_SECRET_ACCESS_KEY
+echo "Lambda secret access key:"
+read -s LAMBDA_SECRET_ACCESS_KEY
+if [ -z $LAMBDA_SECRET_ACCESS_KEY ]; then
+	echo "Error: LAMBDA_SECRET_ACCESS_KEY is not defined."
+	echo ""
+	exit 1
+fi
+
 # Show values
 echo ">> Values"
 echo "--------------"
@@ -106,5 +133,5 @@ else
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
 	"$SCRIPT_DIR/deployment-ef.sh" "$PROJECT_REF"
 	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"	
-	"$SCRIPT_DIR/../../aws-lambda/deployment.sh" "$LAMBDA_NAME"
+	"$SCRIPT_DIR/../../aws-lambda/deployment.sh" "$LAMBDA_NAME" "$LAMBDA_REGION" "$LAMBDA_ACCESS_KEY_ID" "$LAMBDA_SECRET_ACCESS_KEY"
 fi

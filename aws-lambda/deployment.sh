@@ -3,6 +3,9 @@ SCRIPT_DIR=$(dirname "$0")
 
 # Get data from calling script arguments
 LAMBDA_NAME=$1
+LAMBDA_REGION=$2
+LAMBDA_ACCESS_KEY_ID=$3
+LAMBDA_SECRET_ACCESS_KEY=$4
 
 echo "🚀 AWS Lambda deployment..."
 
@@ -17,6 +20,23 @@ if [ -z $LAMBDA_NAME ]; then
   read LAMBDA_NAME
 fi
 
+if [ -z $LAMBDA_REGION ]; then
+  echo "Lambda region:"
+  read LAMBDA_REGION
+fi
+
+if [ -z $LAMBDA_ACCESS_KEY_ID ]; then
+  # Ask for LAMBDA_ACCESS_KEY_ID
+  echo "Lambda access key ID:"
+  read LAMBDA_ACCESS_KEY_ID
+fi
+
+if [ -z $LAMBDA_SECRET_ACCESS_KEY ]; then
+  # Ask for LAMBDA_SECRET_ACCESS_KEY
+  echo "Lambda secret access key:"
+  read -s LAMBDA_SECRET_ACCESS_KEY
+fi
+
 # Install node dependencies
 cd "$SCRIPT_DIR/stripe-sensitive-data"
 npm i
@@ -26,8 +46,11 @@ zip -r "../$LAMBDA_NAME.zip" .
 
 # Deploy to AWS
 cd ..
-mkdir -p ./logs
-aws lambda update-function-code --function-name $LAMBDA_NAME --zip-file "fileb://$LAMBDA_NAME.zip" > "logs/$LAMBDA_NAME.txt"
+mkdir -p "../logs/lambda/$LAMBDA_NAME"
+aws configure --profile $LAMBDA_NAME set aws_access_key_id $LAMBDA_ACCESS_KEY_ID
+aws configure --profile $LAMBDA_NAME set aws_secret_access_key $LAMBDA_SECRET_ACCESS_KEY
+DATE_NOW=$(date +"%Y-%m-%dT%H-%M-%S")
+aws lambda update-function-code --profile $LAMBDA_NAME --function-name $LAMBDA_NAME --region $LAMBDA_REGION --zip-file "fileb://$LAMBDA_NAME.zip" > "../logs/lambda/$LAMBDA_NAME/$DATE_NOW.txt"
 
 # Clean up
 rm -r ./stripe-sensitive-data/node_modules
