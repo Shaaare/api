@@ -7,6 +7,7 @@ LAMBDA_REGION=$2
 LAMBDA_ACCESS_KEY_ID=$3
 LAMBDA_SECRET_ACCESS_KEY=$4
 
+echo ""
 echo "🚀 AWS Lambda deployment..."
 
 # check dependencies
