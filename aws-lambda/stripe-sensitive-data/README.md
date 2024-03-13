@@ -1,5 +1,5 @@
 
-## Create Lambda Function
+# Create Lambda Function
 ## Configuration
 - Choose a function name -> update doppler STRIPE_RESTRICTED_AWS_LAMBDA key
 - Runtime -> Node.js 20.x
@@ -21,35 +21,26 @@ aws lambda update-function-configuration --function-name your-function-name --en
 
 ```
 
-## Deploying Lambda Function
+# Deploying Lambda Function
 
-### Prerequirement
-Must be installed: 
-- `ZIP`:
-  ```bash
-  # Linux
-  sudo apt install zip
-  ```
+## Prerequirement
+Node, Zip and AWS CLI must be installed.
+- Node: [nodejs.org](https://nodejs.org/en/learn/getting-started/how-to-install-nodejs)
+- Zip (linux): `sudo apt install zip`
+- Install AWS CLI: [docs.aws.amazon.com](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions)
+- AWS configuration: `aws configure sso`
 
-- `AWS CLI`:
-  Install and update instructions [click here](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html#getting-started-install-instructions).
-
-- `AWS configuration`:
-  ```bash
-  aws configure sso
-  ```
-
-### Install Packages
+## Install Packages
 ```bash
 npm i
 ```
 
-### Create zip 
+## Create zip 
 ```bash
 zip -r your-lambda-function.zip .
 ```
 
-### Push code to lambda
+## Push code to lambda
 ```bash
 aws lambda update-function-code --function-name your-lambda-function-name --zip-file fileb://path/to/your/package.zip
 ```
