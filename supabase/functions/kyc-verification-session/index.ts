@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
 			/** Check if user fingerprint is a duplicate */
 			const foundedSimilarFingerprint = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
-			if (foundedSimilarFingerprint.error) return logger.fatalError(ErrorCodes.db_select_failed, foundedSimilarFingerprint.error)
+			if (foundedSimilarFingerprint.error) return logger.fatalError(ErrorCodes.kyc_not_found, foundedSimilarFingerprint.error)
 			if (foundedSimilarFingerprint && foundedSimilarFingerprint.data.length > 0) {
 				return logger.fatalError(
 					ErrorCodes.kyc_already_exists,
