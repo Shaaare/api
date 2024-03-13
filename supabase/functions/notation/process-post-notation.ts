@@ -7,8 +7,6 @@ import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
 import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { imageStorageToBase64String } from '../utils/functions/image-storage-to-base-64-string.ts';
-import { imageUrlToBase64 } from '../utils/functions/url-to-base64.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
