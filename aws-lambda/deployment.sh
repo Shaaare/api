@@ -8,7 +8,8 @@ LAMBDA_ACCESS_KEY_ID=$3
 LAMBDA_SECRET_ACCESS_KEY=$4
 
 echo ""
-echo "🚀 AWS Lambda deployment..."
+echo "🚀 AWS Lambda deployment"
+echo "-------------------------"
 
 # check dependencies
 for cmd in npm zip aws; do
@@ -43,16 +44,31 @@ cd "$SCRIPT_DIR/stripe-sensitive-data"
 npm i
 
 # Generate zip file
-zip -r "../$LAMBDA_NAME.zip" .
+echo ""
+echo "📦 Creating zip file ..."
+zip -rq "../$LAMBDA_NAME.zip" .
+echo "   ... created!"
 
 # Deploy to AWS
 cd ..
 mkdir -p "../logs/lambda/$LAMBDA_NAME"
+
+echo ""
+echo "🔑 Configuring AWS CLI..."
 aws configure --profile $LAMBDA_NAME set aws_access_key_id $LAMBDA_ACCESS_KEY_ID
 aws configure --profile $LAMBDA_NAME set aws_secret_access_key $LAMBDA_SECRET_ACCESS_KEY
+echo "   ... configured!"
+
+echo ""
+echo "🚀 Deploying to AWS Lambda..."
 DATE_NOW=$(date +"%Y-%m-%dT%H-%M-%S")
 aws lambda update-function-code --profile $LAMBDA_NAME --function-name $LAMBDA_NAME --region $LAMBDA_REGION --zip-file "fileb://$LAMBDA_NAME.zip" > "../logs/lambda/$LAMBDA_NAME/$DATE_NOW.txt"
+echo "   ... deployed!"
 
 # Clean up
+echo ""
+echo "🧹 Cleaning up..."
 rm -r ./stripe-sensitive-data/node_modules
 rm -r "./$LAMBDA_NAME.zip"
+echo "   ... done!"
+echo ""

@@ -36,31 +36,27 @@ fi
 echo "Project ref :"
 read PROJECT_REF
 
-if [ -z "$PROJECT_REF" ]; then
-	echo "Error: PROJECT_REF is not defined."
-	echo ""
-	exit 1
-fi
+if [ "$PROJECT_REF" ]; then
+	# Get API_URL from calling script arguments
+	echo "API url : "
+	read API_URL
 
-# Get API_URL from calling script arguments
-echo "API url : "
-read API_URL
+	if [ -z "$API_URL" ]; then
+		echo "Error: API_URL is not defined."
+		echo ""
+		exit 1
+	fi
 
-if [ -z "$API_URL" ]; then
-	echo "Error: API_URL is not defined."
-	echo ""
-	exit 1
-fi
+	# Ask service_role token
+	echo "API service_role token :"
+	read -s SERVICE_ROLE_TOKEN
 
-# Ask service_role token
-echo "API service_role token :"
-read -s SERVICE_ROLE_TOKEN
-
-# Ask service_role token
-if [ -z $SERVICE_ROLE_TOKEN ]; then
-	echo "Error: API service_role is not defined."
-	echo ""
-	exit 1
+	# Ask service_role token
+	if [ -z $SERVICE_ROLE_TOKEN ]; then
+		echo "Error: API service_role is not defined."
+		echo ""
+		exit 1
+	fi
 fi
 
 # Ask for LAMBDA_NAME
@@ -100,34 +96,68 @@ if [ -z $LAMBDA_SECRET_ACCESS_KEY ]; then
 fi
 
 # Show values
-echo ">> Values"
-echo "--------------"
-echo "Lambda name:  $LAMBDA_NAME"
-echo "Project ref:  $PROJECT_REF"
-echo "API Url:      $API_URL"
-echo "DB Host:      $HOST"
-echo "DB Name:      $DB"
-echo "DB Port:      $PORT"
-echo "Db Protocole: $PROTOCOL"
-echo "DB User:      $USER"
-if [ -z "$PASSWORD" ]; then
-		echo "DB Password:  is empty ❗"
+echo ""
+echo ">> Lambda values"
+echo "------------------"
+echo "Lambda name              :  $LAMBDA_NAME"
+echo "Lambda region            : $LAMBDA_REGION"
+echo "Lambda access key ID     : $LAMBDA_ACCESS_KEY_ID"
+if [ -z "$LAMBDA_SECRET_ACCESS_KEY" ]; then
+	echo "Lambda secret access key : is empty ❗"
 else
-		echo "DB Password:  ********"
+	echo "Lambda secret access key : ********"
+fi
+
+echo ""
+echo ">> Supabase values"
+echo "------------------"
+
+if [ -z "$PROJECT_REF" ]; then
+echo "Project ref              : is empty ❗"
+else
+echo "Project ref              : $PROJECT_REF"
+fi
+
+if [ -z "$API_URL" ]; then
+echo "API Url                  : is empty ❗"
+else
+echo "API Url                  : $API_URL"
+fi
+
+echo "DB Host                  : $HOST"
+echo "DB Name                  : $DB"
+echo "DB Port                  : $PORT"
+echo "Db Protocole             : $PROTOCOL"
+echo "DB User                  : $USER"
+if [ -z "$PASSWORD" ]; then
+	echo "DB Password              : is empty ❗"
+else
+	echo "DB Password              : ********"
 fi
 if [ -z "$SERVICE_ROLE_TOKEN" ]; then
-		echo "API Service Role Token:  is empty ❗"
+	echo "API Service Role Token   : is empty ❗"
 else
-		echo "API Service Role Token:  ********"
+	echo "API Service Role Token   : ********"
 fi
 echo ""
 
 # Check project ref
 if [ -z "$PROJECT_REF" ]; then
-	echo "⚠️ Project ref is missing and cannot start EF and webhook deployment ⚠️"
+	echo "⚠️        Project ref is missing.         ⚠️"
+	echo "⚠️ Cannot start EF and webhook deployment ⚠️"
 	echo ""
+
+	# User confirmation
+	echo "Are you sure you want to continue? (y/n)"
+	read REPLY
+	echo ""
+	if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+		exit 1
+	fi
+
 	# Deploy sql script only
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
+	"$SCRIPT_DIR/../../aws-lambda/deployment.sh" "$LAMBDA_NAME" "$LAMBDA_REGION" "$LAMBDA_ACCESS_KEY_ID" "$LAMBDA_SECRET_ACCESS_KEY"
 else
 	# Deploy all script
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
