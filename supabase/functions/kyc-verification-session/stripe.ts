@@ -93,7 +93,7 @@ export const verifyDocumentSession = async (
 	/** Retrieve sensible data from stripe document */
 	let documentDob: Stripe.Identity.VerificationSession.VerifiedOutputs.Dob
 	try {
-		documentDob = await retrieveSensisitive(sessionId, logger)
+		documentDob = await retrieveSensitive(sessionId, logger)
 	} catch (e) {
 		logger.error(ErrorCodes.stripe_retrieve_sensitive_data_failed, e)
 		throw new Error(`Fail to retrieve sensitive data from stripe document for user ${foundedUser.id}.`)
@@ -166,7 +166,7 @@ interface LambdaResponse {
 	body: string
 }
 
-const retrieveSensisitive = async (sessionId: string, logger: Logger): Promise<Dob> => {
+const retrieveSensitive = async (sessionId: string, logger: Logger): Promise<Dob> => {
 	const AWS_REGION = Deno.env.get('AWS_REGION') || ''
 	const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
 	const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') || ''
