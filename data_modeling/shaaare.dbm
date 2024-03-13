@@ -4,7 +4,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
 <dbmodel pgmodeler-ver="1.1.0" use-changelog="false" max-obj-count="15"
-	 last-position="0,0" last-zoom="0.75" scene-rect="0,0,1999.31,1287.92"
+	 last-position="0,0" last-zoom="0.75" scene-rect="0,-20,1999.31,1307.92"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -121,7 +121,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1280" y="20"/>
+	<position x="1280" y="0"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -361,7 +361,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="20" y="20"/>
+	<position x="20" y="0"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -480,10 +480,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="30" z-value="0">
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="31" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="720" y="20"/>
+	<position x="720" y="0"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -537,6 +537,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="public.media_moderation" length="0"/>
 		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
+	<column name="profile_pic_updated_at" not-null="true">
+		<type name="timestamp" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
 	<column name="has_user_approval" not-null="true" default-value="false">
 		<type name="boolean" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
@@ -577,7 +581,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="deletion_reason">
-		<type name="varchar" length="250"/>
+		<type name="varchar" length="250" dimension="1"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
