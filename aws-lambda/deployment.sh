@@ -68,6 +68,8 @@ echo "   ... deployed!"
 # Clean up
 echo ""
 echo "🧹 Cleaning up..."
+aws configure --profile $LAMBDA_NAME set aws_access_key_id ""
+aws configure --profile $LAMBDA_NAME set aws_secret_access_key ""
 rm -r ./stripe-sensitive-data/node_modules
 rm -r "./$LAMBDA_NAME.zip"
 echo "   ... done!"
