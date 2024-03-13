@@ -3,4 +3,4 @@ CREATE POLICY "INSERT"
 ON "public"."kyc"
 AS PERMISSIVE FOR INSERT
 TO service_role
-USING (true)
+WITH CHECK (true)
