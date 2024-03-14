@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
 			// 2 Update user if duplicate
 			if(verifiedData.status === 'duplicate'){
 				const userUpdateDbResponse = await supabaseService.from('user').update({
-					deletion_reason: DeletionReason.kyc_is_duplicate,
+					deletion_reason: [DeletionReason.kyc_is_duplicate],
 					deletion_time: new Date().toISOString(),
 					account_status: 'deleted'
 				}).eq('id', user.id).select()
