@@ -386,7 +386,7 @@ export type Database = {
           auth_id: string
           birthdate: string | null
           created_at: string
-          deletion_reason: string | null
+          deletion_reason: string[] | null
           deletion_time: string | null
           display_name: string | null
           email: string | null
@@ -405,6 +405,7 @@ export type Database = {
           profile_pic_original: string | null
           profile_pic_score: number | null
           profile_pic_score_original: number | null
+          profile_pic_updated_at: string
           settings: Json
           sms_verification: Json | null
           updated_at: string
@@ -415,7 +416,7 @@ export type Database = {
           auth_id: string
           birthdate?: string | null
           created_at?: string
-          deletion_reason?: string | null
+          deletion_reason?: string[] | null
           deletion_time?: string | null
           display_name?: string | null
           email?: string | null
@@ -434,6 +435,7 @@ export type Database = {
           profile_pic_original?: string | null
           profile_pic_score?: number | null
           profile_pic_score_original?: number | null
+          profile_pic_updated_at?: string
           settings?: Json
           sms_verification?: Json | null
           updated_at?: string
@@ -444,7 +446,7 @@ export type Database = {
           auth_id?: string
           birthdate?: string | null
           created_at?: string
-          deletion_reason?: string | null
+          deletion_reason?: string[] | null
           deletion_time?: string | null
           display_name?: string | null
           email?: string | null
@@ -463,6 +465,7 @@ export type Database = {
           profile_pic_original?: string | null
           profile_pic_score?: number | null
           profile_pic_score_original?: number | null
+          profile_pic_updated_at?: string
           settings?: Json
           sms_verification?: Json | null
           updated_at?: string
