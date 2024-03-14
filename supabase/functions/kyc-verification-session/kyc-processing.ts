@@ -74,8 +74,9 @@ export const kycEventVerifiedProcessing = async ({ session_id, user, logger }: K
 	}
 	
 	/** add fingerprint to user KYC */
-	return {
-		fingerprint: documentFingerprint,
+	const response: KycEventVerifiedData = {
 		status: 'verified',
+		fingerprint: documentFingerprint,
 	}
+	return response
 }

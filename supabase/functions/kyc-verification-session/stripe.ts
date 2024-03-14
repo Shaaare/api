@@ -74,12 +74,12 @@ export type VerifyDocumentSessionResponse = VerifyKycFingerprintResponse & {
 }
 
 export const verifyDocumentSession = async (
-	foundedUser: UserRecord,
+	user: UserRecord,
 	sessionId: string,
 	logger: Logger,
 ): Promise<VerifyDocumentSessionResponse> => {
-	const userFullName = foundedUser.full_name ? foundedUser.full_name : ''
-	const userBirthdate = foundedUser.birthdate ? foundedUser.birthdate : ''
+	const userFullName = user.full_name ? user.full_name : ''
+	const userBirthdate = user.birthdate ? user.birthdate : ''
 
 	/** Retrieve some data from the stripe document */
 	let documentData: DocumentData
@@ -87,7 +87,7 @@ export const verifyDocumentSession = async (
 		documentData = await retrieveFromDocument(sessionId)
 	} catch (e) {
 		logger.error(ErrorCodes.stripe_retrieve_data_failed, e)
-		throw new Error(`Fail to retrieve data from stripe document for user ${foundedUser.id}.`)
+		throw new Error(`Fail to retrieve data from stripe document for user ${user.id}.`)
 	}
 
 	/** Retrieve sensible data from stripe document */
@@ -96,7 +96,7 @@ export const verifyDocumentSession = async (
 		documentDob = await retrieveSensitive(sessionId, logger)
 	} catch (e) {
 		logger.error(ErrorCodes.stripe_retrieve_sensitive_data_failed, e)
-		throw new Error(`Fail to retrieve sensitive data from stripe document for user ${foundedUser.id}.`)
+		throw new Error(`Fail to retrieve sensitive data from stripe document for user ${user.id}.`)
 	}
 
 	const curentUserDob = convertBirthdayToDob(userBirthdate)
@@ -104,7 +104,7 @@ export const verifyDocumentSession = async (
 	let fingerprintData: VerifyKycFingerprintResponse
 	try {
 		fingerprintData = await verifyKycFingerprint(
-			foundedUser.id,
+			user.id,
 			userFullName,
 			documentData.documentFirstName,
 			documentData.documentLastName,
@@ -114,7 +114,7 @@ export const verifyDocumentSession = async (
 		)
 	} catch (e) {
 		logger.error(ErrorCodes.stripe_verify_fingerprint_failed, e)
-		throw new Error(`Fail to verify fingerprint for user ${foundedUser.id}.`)
+		throw new Error(`Fail to verify fingerprint for user ${user.id}.`)
 	}
 
 	return {
