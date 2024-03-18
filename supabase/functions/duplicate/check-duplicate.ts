@@ -22,11 +22,11 @@ export const checkIsDuplicate = async (
 	const isUnique = false
 
 	try {
-		// Handle vectors creation
+		/** Handle vectors creation */
 		const vectorsArray: number[][] = await createVectors(base64, logger)
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
 
-			// Check if the vector of original image is already in the database
+			/** Check if the vector of original image is already in the database */
 			if(userId){
 				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
 				if(foundedVector.error) logger.fatalError(ErrorCodes.db_select_failed, foundedVector.error.message)
@@ -36,7 +36,7 @@ export const checkIsDuplicate = async (
 				}
 			}
 
-			// Insert the vector in the database
+			/** Insert the vector in the database */
 			const vectors: VectorInsert[] = []
 			for (let i = 0; i < vectorsArray.length; i++) {
 				const vector = vectorsArray[i]
@@ -51,7 +51,7 @@ export const checkIsDuplicate = async (
 				.insert(vectors)
 				.select()
 
-			// Error response
+			/** Error response */
 			const { data, error } = insertResponse
 			if (data && data.length > 0) data.forEach((vector) => vectorsId.push(vector.id))
 			if (error) {
@@ -62,7 +62,7 @@ export const checkIsDuplicate = async (
 		}
 	} catch (error) {
 		logger.error(ErrorCodes.internal_server_error, `Error inserting vector in database: ${error}`)
-		// Clean the already push if there is an error
+		/** Clean the already push if there is an error */
 		if (vectorsId.length > 0) {
 			const deleteResponse = await supabaseService.from('media_vector').delete().in('id', vectorsId).select()
 
@@ -73,7 +73,7 @@ export const checkIsDuplicate = async (
 		return { isUnique, vectorsId }
 	}
 
-	// Post vectors response
+	/** Post vectors response */
 	if (postId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const postDuplicateCount = await supabaseService.rpc('get_post_duplicate_count', {
 			p_post_id: postId,
@@ -83,7 +83,7 @@ export const checkIsDuplicate = async (
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
 	}
 
-	// User vectors response
+	/** User vectors response */
 	if (userId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const userDuplicateCount = await supabaseService.rpc('get_user_duplicate_count', {
 			p_user_id: userId,
@@ -93,6 +93,6 @@ export const checkIsDuplicate = async (
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
 	}
 
-	// Default vectors response
+	/** Default vectors response */
 	return { isUnique, vectorsId }
 }
