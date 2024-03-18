@@ -3,13 +3,13 @@ import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { processOpenAINotation } from './process-openai-notation.ts'
-import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
-const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
+const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 const OPENAI_INPUT_IMAGE_DETAIL = (Deno.env.get('OPENAI_INPUT_IMAGE_DETAIL') || 'low') as OpenAIDetail
 
 const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord, logger: Logger): boolean => {
@@ -46,22 +46,24 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 	const { id, user_id } = OLD
 
 	if (verifyPostCondition(NEW, OLD, logger)) {
-		// media_url
+		/** media_url */
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
-
 		logger.debug({ post: id, media_url })
 
-		// /** Notation */
-		const path = retrieveMediaPath(media_url, table)
-		const resizedMediaUrl = await getSignedUrl({
-			path,
-			height: IMAGE_RESIZE_HEIGHT_MAX,
-			supabase: supabaseService,
-		})
+		/** Media base64 */
+		let mediaBase64: string | null
+		if (IMAGE_OPTIMIZATION) {
+			mediaBase64 = await ImageOptimizer.fetchBase64FromTxt(media_url)
+		} else {
+			const imageOptimizer = new ImageOptimizer({ path: media_url, supabase: supabaseService, logger })
+			mediaBase64 = await imageOptimizer.fetchBase64()
+		}
+		if (!mediaBase64) throw new Error(`Media ${media_url} from user ${user_id} not found.`)
+
+		/** Notation */
 		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-		if (!resizedMediaUrl) throw new Error(`Resized profile pic not found for user ${id}`)
-		const notationResponse = await processOpenAINotation({ media_url: resizedMediaUrl, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
+		const notationResponse = await processOpenAINotation({ mediaBase64, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
 		const score = notationResponse.overallScore || 0
 		logger.info(`User ${id} profile pic score: ${score}`)
 

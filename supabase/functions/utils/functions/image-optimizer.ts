@@ -32,7 +32,7 @@ export class ImageOptimizer {
 		return url.replace(/\.[^.]+$/, '-uint8.txt')
 	}
 
-	static async fetchBase64StringFromTxt (url: string): Promise<string | null> {
+	static async fetchBase64FromTxt (url: string): Promise<string | null> {
 		/** Base64 URL */
 		const base64Url = ImageOptimizer.getBase64Url(url)
 
@@ -70,7 +70,7 @@ export class ImageOptimizer {
 		return response.blob()
 	}
 
-	private async saveStringToFile (string: string, path: string) {
+	private saveStringToFile (string: string, path: string) {
 		const myBlob = new Blob([string], { type: 'text/plain' })
 		const myFile = new File([myBlob], path, { type: 'text/plain' })
 		return this.supabase.storage.from('global').upload(path, myFile)

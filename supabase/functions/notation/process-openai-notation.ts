@@ -3,17 +3,14 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
-import { supabaseService } from '../utils/database/supabase-client.ts'
 
-const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
 export type OpenAIDetail = 'low' | 'high' | 'auto'
 
 interface IOpenAINotationRequest {
-	media_url: string
-	profile_pic?: string | null
+	mediaBase64: string
+	profilePicBase64?: string | null
 	detail: OpenAIDetail
 }
 
@@ -59,19 +56,18 @@ const prepareRequest = ({
 
 const formatResponse = (
 	gptResponse: OpenAI.Chat.Completions.ChatCompletion,
-	media_url: string,
 	logger: Logger
 ): INotationResponse => {
 	let dataString = ''
 	if (gptResponse) {
 		if (gptResponse.choices && gptResponse.choices.length > 0) {			
-			logger.debug(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
+			logger.debug(`There are ${gptResponse.choices.length} choices in GPT response.`)
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''
 		}
 	}
 
-	logger.debug(`Choice selected for ${media_url}: ${dataString}`)
+	logger.debug(`Choice selected: ${dataString}`)
 
 	let output: INotationResponse
 	try {
@@ -84,44 +80,18 @@ const formatResponse = (
 	return output
 }
 
-export const processOpenAINotation = async ({ media_url, profile_pic, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
-
-	if (!media_url) throw new Error('Missing media_url.')
+	if (!mediaBase64) throw new Error('Missing media base64.')
 	try {
-		logger.debug(`Start loading file ${media_url}...`)
-		let base64: string | null = null
-
 		/** Media base64 */
-		logger.debug('🏁 START get image base64...')
-		if (IMAGE_OPTIMIZATION) {
-			base64 = await ImageOptimizer.fetchBase64StringFromTxt(media_url)
-		}	
-		if (!IMAGE_OPTIMIZATION || !base64) {
-			const imageOptimizer = new ImageOptimizer({ path: media_url, supabase: supabaseService, logger })
-			base64 = await imageOptimizer.fetchBase64()
-		}
-		if (!base64) throw new Error(`Image not found for post media: ${media_url}`)
-		const media_base64 = 'data:image/jpeg;base64,' + base64
-		logger.debug('🏳️ END get image base64.')
+		const media_base64 = 'data:image/jpeg;base64,' + mediaBase64
 
 		/** Profile Pic base64 */
-		logger.debug('🏁 START base64 profile_pic...')
 		let profile_pic_base64: string | null = null
-		base64 = null
-		if (profile_pic) {
-			if (IMAGE_OPTIMIZATION) {
-				base64 = await ImageOptimizer.fetchBase64StringFromTxt(profile_pic)
-			}	
-			if (!IMAGE_OPTIMIZATION || !base64) {
-				const imageOptimizer = new ImageOptimizer({ path: profile_pic, supabase: supabaseService, logger })
-				base64 = await imageOptimizer.fetchBase64()
-			}
-			if (base64) {
-				profile_pic_base64 = 'data:image/jpeg;base64,' + base64
-			}
+		if (profilePicBase64) {
+			profile_pic_base64 = 'data:image/jpeg;base64,' + profilePicBase64
 		}
-		logger.debug('🏳️ END base64 profile_pic.')
 
 		logger.debug('🏁 START Prepare request...')
 		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
@@ -163,7 +133,7 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 
 	/** Response */
 	logger.debug('🏁 START OpenAI format response...')
-	const response = formatResponse(gptResponse, media_url, logger)
+	const response = formatResponse(gptResponse, logger)
 	logger.debug('🏳️ END response formatted.')
 	return response
 }
