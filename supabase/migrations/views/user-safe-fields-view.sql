@@ -1,3 +1,11 @@
 CREATE OR REPLACE VIEW safe_user_view AS
-SELECT id, display_name, profile_pic, presentation, settings
-FROM "public"."user";
+SELECT 
+  u.id as id,
+  u.display_name as display_name,
+  u.profile_pic as profile_pic,
+  u.presentation as presentation,
+  u.settings as settings,
+  k.status as kyc_status
+FROM "public"."user" u
+LEFT JOIN "public"."kyc" k ON u.id = k.user_id
+;
