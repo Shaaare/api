@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
 			const result = await createStripeSession(user.id, wallet.address, stripe, logger)
 			if (!result) return logger.fatalError(ErrorCodes.stripe_session_failed, 'Failed to create stripe session.')
 			const session_id = result.id
-			const insertResponse = await supabase
+			const insertResponse = await supabaseService
 				.from('kyc')
 				.insert({
 					user_id: user.id,
