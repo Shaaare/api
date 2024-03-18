@@ -1,7 +1,7 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { ImageOptimizer } from '../utils/functions/image-optimizer.ts';
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord, UserUpdate } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
