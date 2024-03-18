@@ -1,5 +1,5 @@
 import { formatEther } from 'npm:ethers@6.11.1'
-import { verifySignature } from '../utils/functions/verify-signature.ts'
+import { verifySignature } from '../utils/blockchain/alchemy/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { getTransactionInfo } from '../utils/blockchain/functions/get-transaction-info.ts'
