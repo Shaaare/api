@@ -4,7 +4,10 @@ import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { imageUrlToBase64 } from '../utils/functions/url-to-base64.ts'
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 
+const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
 export type OpenAIDetail = 'low' | 'high' | 'auto'
@@ -87,15 +90,50 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 
 	if (!media_url) throw new Error('Missing media_url.')
 	try {
-		const media_base64 = 'data:image/jpeg;base64,' + await imageUrlToBase64(media_url)
-		let profile_pic_base64: string | undefined
-		if (profile_pic) profile_pic_base64 = 'data:image/jpeg;base64,' + await imageUrlToBase64(profile_pic)
+		logger.debug(`Start loading file ${media_url}...`)
+		let base64: string | null = null
 
+		/** Media base64 */
+		logger.debug('🏁 START get image base64...')
+		if (IMAGE_OPTIMIZATION) {
+			base64 = await ImageOptimizer.fetchBase64StringFromTxt(media_url)
+		}	
+		if (!IMAGE_OPTIMIZATION || !base64) {
+			const imageOptimizer = new ImageOptimizer({ path: media_url, supabase: supabaseService, logger })
+			base64 = await imageOptimizer.fetchBase64()
+		}
+		if (!base64) throw new Error(`Image not found for post media: ${media_url}`)
+		const media_base64 = 'data:image/jpeg;base64,' + base64
+		logger.debug('🏳️ END get image base64.')
+
+		/** Profile Pic base64 */
+		logger.debug('🏁 START base64 profile_pic...')
+		let profile_pic_base64: string | null = null
+		base64 = null
+		if (profile_pic) {
+			if (IMAGE_OPTIMIZATION) {
+				base64 = await ImageOptimizer.fetchBase64StringFromTxt(profile_pic)
+			}	
+			if (!IMAGE_OPTIMIZATION || !base64) {
+				const imageOptimizer = new ImageOptimizer({ path: profile_pic, supabase: supabaseService, logger })
+				base64 = await imageOptimizer.fetchBase64()
+			}
+			if (base64) {
+				profile_pic_base64 = 'data:image/jpeg;base64,' + base64
+			}
+		}
+		logger.debug('🏳️ END base64 profile_pic.')
+
+		logger.debug('🏁 START Prepare request...')
 		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
+		logger.debug('🏳️ END request prepared.')
 
 		/** Send request */
+		logger.debug('🏁 START Initialize OpenAI...')
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
+		logger.debug('🏳️ END initialized.')
 		try {
+			logger.debug('🏁 START Send request to OpenAI...')
 			gptResponse = await openai.chat.completions.create({
 				model: 'gpt-4-vision-preview',
 				messages: [
@@ -108,6 +146,7 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 				],
 				max_tokens: 2000,
 			})
+			logger.debug('🏳️ END request response received.')
 		}	catch (e) {
 			const { type, message, status, error, headers } = e
 			if (type) {
@@ -124,5 +163,8 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 	}
 
 	/** Response */
-	return formatResponse(gptResponse, media_url, logger)
+	logger.debug('🏁 START OpenAI format response...')
+	const response = formatResponse(gptResponse, media_url, logger)
+	logger.debug('🏳️ END response formatted.')
+	return response
 }

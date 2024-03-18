@@ -6,13 +6,14 @@ import { VectorInsert } from '../utils/types/common-types.ts'
 
 const DISTANCE_THRESHOLD = parseFloat(Deno.env.get('PDQHASH_DISTANCE_THRESHOLD') || '0.85')
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('PDQHASH_DIHEDRAL_AMOUNT')) || 8
+
 export interface CheckIsDuplicateResponse {
 	isUnique: boolean
 	vectorsId: number[]
 }
 
 export const checkIsDuplicate = async (
-	path: string,
+	base64: string,
 	logger: Logger,
 	postId?: number | null,
 	userId?: number | null,
@@ -22,7 +23,7 @@ export const checkIsDuplicate = async (
 
 	try {
 		// Handle vectors creation
-		const vectorsArray: number[][] = await createVectors(path, logger)
+		const vectorsArray: number[][] = await createVectors(base64, logger)
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
 
 			// Check if the vector of original image is already in the database

@@ -49,7 +49,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 		/** Notation */
 		const path = retrieveMediaPath(profile_pic, table)
-		const resizedProfilePicUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
+		const resizedProfilePicUrl = await getSignedUrl({
+			path,
+			height: IMAGE_RESIZE_HEIGHT_MAX,
+			supabase: supabaseService,
+		})
 		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
 		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
 		const score = notationResponse.overallScore

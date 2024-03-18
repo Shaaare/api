@@ -2,7 +2,6 @@ import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 import { Logger } from '../utils/error/logger.ts'
 
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
-import { imageStorageToBase64String } from '../utils/functions/image-storage-to-base-64-string.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 
@@ -19,12 +18,9 @@ interface LambdaResponse {
 	body: string
 }
 
-export const createVectors = async (path: string, logger: Logger): Promise<number[][]> => {
+export const createVectors = async (base64: string, logger: Logger): Promise<number[][]> => {
+	if (!base64) throw new Error('base64 is empty.')
 	try {
-		const base64 = await imageStorageToBase64String(path, logger)
-		logger.debug({ base64 })
-
-		if (!base64) throw new Error(`No base64 found from ${path}`)
 		const payload = {
 			body: base64,
 		}
