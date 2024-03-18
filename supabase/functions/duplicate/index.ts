@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
 			logger.debug('🏳️ END get media path.')
 
 			logger.debug('🏁 START get base64...')
-			const imageProcessor = new ImageOptimizer({ path, supabase: supabaseService, logger })
-			const base64String = await imageProcessor.startOptimization()
+			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
+			const base64String = await imageOptimizer.startOptimization()
 			if (!base64String) return logger.fatalError(ErrorCodes.internal_server_error, 'No base64 to String has failed.')
 			logger.debug('🏳️ END get base64.')
 
