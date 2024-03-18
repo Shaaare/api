@@ -188,10 +188,27 @@ const retrieveSensitive = async (sessionId: string, logger: Logger): Promise<Dob
 	const lambdaResponseClient = await lambdaClient.send(invokeCommand)
 
 	if (lambdaResponseClient.Payload != undefined) {
+		/** Parse lambda response */
 		const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
-		const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
+		let lambdaResponse: LambdaResponse
+		try {
+			lambdaResponse = JSON.parse(lambdaReadableResponse)
+		} catch (e) {
+			logger.debug({ lambdaReadableResponse })
+			logger.error(ErrorCodes.internal_server_error, e)
+			throw new Error('Fail to parse lambda response.')
+		}
 		logger.debug({ lambdaResponse })
-		return JSON.parse(lambdaResponse.body) as Dob
+
+		/** DOB Response */
+		let dob: Dob
+		try {
+			dob = JSON.parse(lambdaResponse.body)
+		} catch (e) {
+			logger.error(ErrorCodes.internal_server_error, e)
+			throw new Error('Fail to parse DOB from body response.')
+		}
+		return dob
 	} else {
 		throw new Error('Payload from lambda response is undefined')
 	}
