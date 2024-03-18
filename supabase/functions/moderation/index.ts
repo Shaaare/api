@@ -8,8 +8,8 @@ import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ModerationResponse } from './check-moderation.ts'
-import { supabaseService } from '../utils/database/supabase-client.ts';
-import { ImageOptimizer } from '../utils/functions/image-optimizer.ts';
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 

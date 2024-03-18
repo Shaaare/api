@@ -3,7 +3,6 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { imageUrlToBase64 } from '../utils/functions/url-to-base64.ts'
 import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 

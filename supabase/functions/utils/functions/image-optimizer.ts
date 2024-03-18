@@ -1,4 +1,3 @@
-// import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 import * as base64 from 'https://deno.land/std@0.207.0/encoding/base64.ts'
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
 import { ErrorCodes } from '../error/codes.error.ts'
