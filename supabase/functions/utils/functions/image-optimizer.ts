@@ -58,7 +58,7 @@ export class ImageOptimizer {
 		return new Uint8Array(uint8ArrayFromString)
 	}
 
-	private async getFileBlob (): Promise<Blob | null> {
+	private async getBlob (): Promise<Blob | null> {
 		const signedUrl = await getSignedUrl({
 			path: this.path,
 			height: IMAGE_RESIZE_HEIGHT_MAX,
@@ -115,52 +115,60 @@ export class ImageOptimizer {
 
 	/** @dev If NOT OPTIMIZATION, use this for get uint8Array */
 	public async fetchUint8Array (): Promise<Uint8Array | null> {
-		const blob = await this.getFileBlob()
-		if (blob) {
-			this.logger.debug('🏁 UINT8 START image storage processing...')
-			const uint8Array = await this.uint8ArrayProcess(blob)
-			this.logger.debug('🏳️ UINT8 END image storage processing.')
-			return uint8Array
+		try {
+			const blob = await this.getBlob()
+			if (blob) {
+				const arrayBuffer = await blob.arrayBuffer()
+				return new Uint8Array(arrayBuffer)
+			}
+			return null
+		} catch (e) {
+			this.logger.error(ErrorCodes.internal_server_error, e)
+			return null
 		}
-		return null
 	}
 
 	/** @dev If NOT OPTIMIZATION, use this for get base64 string */
-	public async fetchBase64 (originalBlob?: Blob): Promise<string | null> {
-		let blob: Blob | null | undefined = originalBlob
-		if (!blob) blob = await this.getFileBlob()
-		if (blob) {			
-			/** Base64 */
-			try {
-				this.logger.debug('🏁 BASE64 START image storage processing...')
-				const base64String = await this.base64Process(blob)
-				this.logger.debug('🏳️ BASE64 END image storage processing.')
-				return base64String
-			} catch (e) {
-				this.logger.error(ErrorCodes.internal_server_error, e)
-				this.logger.debug('🏳️ BASE64 END image storage processing.')
-				return null
+	public async fetchBase64 (): Promise<string | null> {
+		try {
+			const blob = await this.getBlob()
+			if (blob) {			
+				/** Generate base64 */
+				const arrayBuffer = await blob.arrayBuffer()
+				return base64.encodeBase64(arrayBuffer)
 			}
+			return null
+		} catch (e) {
+			this.logger.error(ErrorCodes.internal_server_error, e)
+			return null
 		}
-		return null
 	}
 
 	/** @dev return base64 string */
 	public async startOptimization (): Promise<string | null> {
-		const blob = await this.getFileBlob()
+		const blob = await this.getBlob()
 		if (blob) {		
 			if (IMAGE_OPTIMIZATION) {
-				this.logger.debug('🏁 UINT8 START image storage processing...')
+				this.logger.debug('🏁 UINT8 START image optimiation processing...')
 				this.uint8ArrayProcess(blob).then(() => {
-					this.logger.debug('🏳️ UINT8 END image storage processing.')
+					this.logger.debug('🏳️ UINT8 END image optimiation processing.')
 				}).catch((e) => {
 					this.logger.error(ErrorCodes.internal_server_error, e)
-					this.logger.debug('🏳️ UINT8 END image storage processing.')
+					this.logger.debug('🏳️ UINT8 END image optimiation processing.')
 				})
 			}
 
 			/** Base64 */
-			return await this.fetchBase64(blob)
+			try {
+				this.logger.debug('🏁 BASE64 START image optimiation processing...')
+				const base64String = await this.base64Process(blob)
+				this.logger.debug('🏳️ BASE64 END image optimiation processing.')
+				return base64String
+			} catch (e) {
+				this.logger.error(ErrorCodes.internal_server_error, e)
+				this.logger.debug('🏳️ BASE64 END image optimiation processing.')
+				return null
+			}
 		}
 		return null
 	}
