@@ -50,7 +50,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (IMAGE_OPTIMIZATION) {
 			profilePicBase64 = await ImageOptimizer.fetchBase64FromTxt(profile_pic)
 		} else {
-			const imageOptimizer = new ImageOptimizer({ path: profile_pic, supabase: supabaseService, logger })
+			const path = retrieveMediaPath(profile_pic, table)
+			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			profilePicBase64 = await imageOptimizer.fetchBase64()
 		}
 		if (!profilePicBase64) throw new Error(`Media ${profile_pic} from user ${id} not found.`)
