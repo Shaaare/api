@@ -56,7 +56,8 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		if (IMAGE_OPTIMIZATION) {
 			mediaBase64 = await ImageOptimizer.fetchBase64FromTxt(media_url)
 		} else {
-			const imageOptimizer = new ImageOptimizer({ path: media_url, supabase: supabaseService, logger })
+			const path = retrieveMediaPath(media_url, table)
+			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			mediaBase64 = await imageOptimizer.fetchBase64()
 		}
 		if (!mediaBase64) throw new Error(`Media ${media_url} from user ${user_id} not found.`)
