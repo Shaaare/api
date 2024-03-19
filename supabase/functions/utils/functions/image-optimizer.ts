@@ -151,6 +151,7 @@ export class ImageOptimizer {
 			this.logger.debug(`File loaded from path: ${this.path}`)
 
 			/** Uint8Array */
+			this.logger.debug({ IMAGE_OPTIMIZATION })
 			if (IMAGE_OPTIMIZATION) {
 				this.uint8ArrayProcess(blob).then((data) => {
 					this.logger.debug(`Uint8Array length: ${data ? data.length : 0}`)
