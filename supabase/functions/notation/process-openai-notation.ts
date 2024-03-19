@@ -71,7 +71,9 @@ const formatResponse = (
 
 	let output: INotationResponse
 	try {
-		const outputString = dataString.replace(/```json|```|\n|\t/g, '')
+		const outputString = dataString
+			.replace(/```json|```|\n|\t/g, '')
+			.replace(/": undefined/g, '": null')
 		output = JSON.parse(outputString)
 	} catch (e) {
 		logger.error(ErrorCodes.internal_server_error, e)
