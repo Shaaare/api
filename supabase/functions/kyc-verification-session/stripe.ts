@@ -194,11 +194,9 @@ const retrieveSensitive = async (sessionId: string, logger: Logger): Promise<Dob
 		try {
 			lambdaResponse = JSON.parse(lambdaReadableResponse)
 		} catch (e) {
-			logger.debug({ lambdaReadableResponse })
 			logger.error(ErrorCodes.internal_server_error, e)
 			throw new Error('Fail to parse lambda response.')
 		}
-		logger.debug({ lambdaResponse })
 		if (!lambdaResponse.body) throw new Error('Lambda response body is undefined.')
 
 		/** DOB Response */
