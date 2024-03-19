@@ -3,10 +3,9 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 
-console.log('Start `_delete-post` EF')
-
 /** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
+	console.log('Start `_delete-post` EF')
 	const { id } = await req.json()
 
 	if (!id) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing id.')
