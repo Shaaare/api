@@ -23,7 +23,7 @@ interface WebhookPayload {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	
+
 	logger.debug('Start `moderation` EF')
 
 	const isServiceRole = await verifyServiceRole(req)
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 
 			/** Verify if the post has an updated media */
 			if (NEW_POST.media_url === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
-			
+
 			/** Require has_user_approval === false */
 			if (NEW_POST.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${NEW_POST.id} already rewarded.`)
 
@@ -55,12 +55,12 @@ Deno.serve(async (req) => {
 			let imageBytes: Uint8Array | null = null
 			if (IMAGE_OPTIMIZATION) {
 				imageBytes = await ImageOptimizer.fetchUint8ArrayFromTxt(NEW_POST.media_url)
-			}	
+			}
 			if (!IMAGE_OPTIMIZATION || !imageBytes) {
 				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 				imageBytes = await imageOptimizer.fetchUint8Array()
 			}
-			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')	
+			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')
 			logger.debug(`Uint8Array length: ${imageBytes.length}.`)
 
 			/** Moderation check */
@@ -84,17 +84,17 @@ Deno.serve(async (req) => {
 			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_USER.id}.`)
 			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
 				return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
-			
+
 			/** Require has_user_approval === false */
 			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
 
 			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
-			
+
 			/** User profile_pic path */
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
-			
+
 			/** Image bytes */
 			let imageBytes: Uint8Array | null = null
 			if (IMAGE_OPTIMIZATION) {

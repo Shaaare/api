@@ -24,7 +24,7 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 	const userWallet = await getUserWallet(user_id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
-	
+
 	/** Check IF kyc alredy rewarded */
 	const transactions = await supabaseService
 		.from('transaction')
@@ -44,6 +44,6 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 		rewardType,
 		user_id,
 		amount,
-		to: userWallet?.address
+		to: userWallet?.address,
 	}
 }

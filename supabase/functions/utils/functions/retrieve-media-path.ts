@@ -6,8 +6,8 @@ export const retrieveMediaPath = (url: string, table: string): string => {
 	return ''
 }
 
-export const retrieveMediaFolder = (url: string | null, table: string): string | undefined => {	
-	let folder: string | undefined	
+export const retrieveMediaFolder = (url: string | null, table: string): string | undefined => {
+	let folder: string | undefined
 	if(url) {
 		const path = retrieveMediaPath(url, table)
 		if(path) {

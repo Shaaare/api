@@ -25,7 +25,7 @@ export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecor
 	logger.debug({
 		post_id: OLD_POST.id,
 		media_url: OLD_POST.media_url,
-	})	
+	})
 
 	/** Delete post folder from global storage */
 	const files = OLD_POST.media_url ? await fileList(OLD_POST.media_url, table, supabaseService) : undefined

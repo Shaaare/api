@@ -12,14 +12,14 @@ export const getSignedUrl = async ({
 	supabase,
 }: { path: string, height: number, duration?: number, supabase: SupabaseClient }) => {
 	let publicUrl: string | undefined
-  
+
 	const { data, error } = await supabase
 		.storage
 		.from('global')
 		.createSignedUrl(path, duration, {
 			transform: {
 				height,
-			}
+			},
 		})
 
 	if (error) console.error(error)

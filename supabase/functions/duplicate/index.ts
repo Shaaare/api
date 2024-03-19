@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
 			logger.debug({ duplicate })
-			
+
 			return await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
 		/** Handle User */

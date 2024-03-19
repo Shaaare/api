@@ -16,7 +16,7 @@ const isProcessable = (data: UpdatePayload<UserRecord>) => {
 	/** User entry is anonymized, not deleted. */
 	if (table !== 'user') isProcessing = false
 	else if (type !== 'UPDATE') isProcessing = false
-	
+
 	/** Check NEW_USER data */
 	else if (NEW_USER.birthdate) isProcessing = false
 	else if (NEW_USER.display_name) isProcessing = false
@@ -27,7 +27,7 @@ const isProcessable = (data: UpdatePayload<UserRecord>) => {
 	else if (NEW_USER.profile_pic) isProcessing = false
 	else if (NEW_USER.profile_pic_original) isProcessing = false
 	else if (NEW_USER.username !== anonymizedValue) isProcessing = false
-	
+
 	/** Check OLD_USER data */
 	else if (OLD_USER.mobile_phone === anonymizedValue) isProcessing = false
 	else if (OLD_USER.username === anonymizedValue) isProcessing = false

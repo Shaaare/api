@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
 		if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
 		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 		const user = userDbResponse.data[0]
-		
+
 		/** Check verification session */
 		const sms_verification = user.sms_verification ? JSON.parse(user.sms_verification as string) as TwilioVerificationResponse : null
 		logger.debug(sms_verification)
@@ -70,17 +70,17 @@ Deno.serve(async (req) => {
 		/** Check code */
 		const base64EncodedCredentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`)
 		const verificationResponse = await axios.post<TwilioVerificationCheckResponse>(
-			`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/VerificationCheck`, 
+			`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/VerificationCheck`,
 			new URLSearchParams({
 				To: phoneNumber,
-				Code: code
+				Code: code,
 			}).toString(),
 			{
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
-					'Authorization': `Basic ${base64EncodedCredentials}`
+					'Authorization': `Basic ${base64EncodedCredentials}`,
 				},
-			}
+			},
 		)
 		if (!verificationResponse?.data || verificationResponse.status !== 200) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SMS_VERIFICATION_FAILED)
 		if (verificationResponse.data.status !== 'approved') return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SMS_VERIFICATION_FAILED)
@@ -91,14 +91,14 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({
 				mobile_phone: phoneNumber,
-				sms_verification: JSON.stringify(verificationResponse.data)
+				sms_verification: JSON.stringify(verificationResponse.data),
 			})
 			.eq('auth_id', authUser.id)
 			.select()
 		if (!updateResponse) logger.error(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
 		else if (updateResponse.error) logger.error(ErrorCodes.db_update_failed, updateResponse.error)
 		else logger.success(`User ${authUser.id} sms verification confirmed.`)
-	
+
 		return new Response(
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },

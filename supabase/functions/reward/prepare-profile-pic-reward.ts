@@ -17,7 +17,7 @@ const verifyUserRewardable = ({
 	has_user_approval,
 }: UserRecord, logger: Logger): boolean => {
 	let isRewardable = true
-	
+
 	/** Check user approval */
 	if (!has_user_approval) {
 		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: not approved profile picture.`)
@@ -85,7 +85,7 @@ export async function prepareProfilePicReward({ type, table, record, old_record 
 		const hashList: string[] = []
 		transactions.data.forEach(transaction => {
 			if (transaction.hash) hashList.push(transaction.hash)
-		})				
+		})
 		throw new Error(`User ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
@@ -93,6 +93,6 @@ export async function prepareProfilePicReward({ type, table, record, old_record 
 		rewardType,
 		user_id: id,
 		amount: profile_pic_score,
-		to: userWallet.address
+		to: userWallet.address,
 	}
 }

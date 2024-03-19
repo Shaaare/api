@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 			.select('*')
 			.eq('mobile_phone', phoneNumber)
 		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.user_verification_phone_already_used)
-		
+
 		/** Check number of aptempts */
 		const MSG_NB_ATTEMPTS_EXCEEDED = i18n.t('sms-verification.number-of-attempts-exceeded', { id: authUser.id })
 		if (!checkVerificationNumber(user, phoneNumber)) return logger.fatalError(ErrorCodes.sms_limit_exceeded, MSG_NB_ATTEMPTS_EXCEEDED)
@@ -97,17 +97,17 @@ Deno.serve(async (req) => {
 			/** Send message to user */
 			const base64EncodedCredentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`)
 			const sendResponse = await axios.post<TwilioVerificationResponse>(
-				`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/Verifications`, 
+				`https://verify.twilio.com/v2/Services/${TWILIO_SERVICE_SID}/Verifications`,
 				new URLSearchParams({
 					To: phoneNumber,
-					Channel: 'sms'
+					Channel: 'sms',
 				}).toString(),
 				{
 					headers: {
 						'Content-Type': 'application/x-www-form-urlencoded',
-						'Authorization': `Basic ${base64EncodedCredentials}`
+						'Authorization': `Basic ${base64EncodedCredentials}`,
 					},
-				}
+				},
 			)
 			logger.debug({ userId: authUser.id, sendResponse })
 			if (!sendResponse || sendResponse.status !== 201) return logger.fatalError(ErrorCodes.sms_failed, MSG_FAILED_TO_SEND_SMS)

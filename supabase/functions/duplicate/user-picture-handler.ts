@@ -9,7 +9,7 @@ export const userPictureHandler = async (
 	path: string,
 	isUnique: boolean,
 	newVectorIds: number[],
-	logger: Logger
+	logger: Logger,
 ): Promise<Response> => {
 	if (!isUnique) {
 		if (newVectorIds && newVectorIds.length > 0) {
