@@ -95,16 +95,13 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, det
 			profile_pic_base64 = 'data:image/jpeg;base64,' + profilePicBase64
 		}
 
-		logger.debug('🏁 START Prepare request...')
 		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
-		logger.debug('🏳️ END request prepared.')
+		logger.debug({ openaiRequest: request })
 
 		/** Send request */
-		logger.debug('🏁 START Initialize OpenAI...')
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
-		logger.debug('🏳️ END initialized.')
+		logger.debug('OpenAI client initialized.')
 		try {
-			logger.debug('🏁 START Send request to OpenAI...')
 			gptResponse = await openai.chat.completions.create({
 				model: 'gpt-4-vision-preview',
 				messages: [
@@ -117,7 +114,7 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, det
 				],
 				max_tokens: 2000,
 			})
-			logger.debug('🏳️ END request response received.')
+			logger.debug({ gptResponse })
 		}	catch (e) {
 			const { type, message, status, error, headers } = e
 			if (type) {
@@ -134,8 +131,7 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, det
 	}
 
 	/** Response */
-	logger.debug('🏁 START OpenAI format response...')
 	const response = formatResponse(gptResponse, logger)
-	logger.debug('🏳️ END response formatted.')
+	logger.debug({ gptResponseFormated: response })
 	return response
 }

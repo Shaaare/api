@@ -44,36 +44,25 @@ Deno.serve(async (req) => {
 			if (
 				OLD_POST.moderation === 'duplicate' ||
 				OLD_POST.moderation === 'unique'
-			)  {
-				logger.debug('🏁 START resetting old moderation...')
-				await resetPostModeration(NEW_POST.id, logger)
-				logger.debug('🏳️ END resetting old moderation.')
-			}
+			)  await resetPostModeration(NEW_POST.id, logger)
 
-			logger.debug('🏁 START get media path...')
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
-			logger.debug('🏳️ END get media path.')
+			logger.debug({ path })
 
-			logger.debug('🏁 START get base64...')
 			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			const base64String = await imageOptimizer.startOptimization()
 			if (!base64String) return logger.fatalError(ErrorCodes.internal_server_error, 'No base64 to String has failed.')
-			logger.debug('🏳️ END get base64.')
+			logger.debug(`Base64 height: ${base64String.length}.`)
 
-			logger.debug('🏁 START duplicate check...')
 			let duplicate: CheckIsDuplicateResponse
 			try {
 				duplicate = await checkIsDuplicate(base64String, logger, NEW_POST.id, null)
-				logger.debug({ duplicate })
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			logger.debug('🏳️ END duplicate check done.')
+			logger.debug({ duplicate })
 			
-			logger.debug('🏁 START format response...')
-			const response = await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
-			logger.debug('🏳️ END format response.')
-			return response
+			return await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
@@ -98,13 +87,12 @@ Deno.serve(async (req) => {
 			) await resetUserModeration(NEW_USER.id, logger)
 
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
-			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
+			logger.debug({ path })
 
-			logger.debug('🏁 START get base64...')
 			const imageProcessor = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			const base64String = await imageProcessor.startOptimization()
 			if (!base64String) return logger.fatalError(ErrorCodes.internal_server_error, 'No base64 to String has failed.')
-			logger.debug('🏳️ END get base64.')
+			logger.debug(`Base64 height: ${base64String.length}.`)
 
 			let duplicate: CheckIsDuplicateResponse
 			try {
@@ -113,6 +101,7 @@ Deno.serve(async (req) => {
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
+			logger.debug({ duplicate })
 
 			return await userPictureHandler(NEW_USER, OLD_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
 		}

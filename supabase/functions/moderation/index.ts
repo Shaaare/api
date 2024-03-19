@@ -48,12 +48,10 @@ Deno.serve(async (req) => {
 			if (NEW_POST.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${NEW_POST.id} already rewarded.`)
 
 			/** Post media_url moderation */
-			logger.debug('🏁 START retrieving media path...')
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
-			logger.debug('🏳️ END retrieving media path.')
+			logger.debug({ path })
 
 			/** Image bytes */
-			logger.debug('🏁 START get image bytes...')
 			let imageBytes: Uint8Array | null = null
 			if (IMAGE_OPTIMIZATION) {
 				imageBytes = await ImageOptimizer.fetchUint8ArrayFromTxt(NEW_POST.media_url)
@@ -63,22 +61,20 @@ Deno.serve(async (req) => {
 				imageBytes = await imageOptimizer.fetchUint8Array()
 			}
 			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')	
-			logger.debug('🏳️ END get image bytes.')
+			logger.debug(`Uint8Array length: ${imageBytes.length}.`)
 
 			/** Moderation check */
-			logger.debug('🏁 START moderation check...')
 			let moderation: ModerationResponse
 			try {
 				moderation = await checkModeration(NEW_POST.media_url, imageBytes, logger)
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			logger.debug('🏳️ END moderation check.')
+			logger.debug({ moderationCheck: moderation })
 
 			/** Format response */
-			logger.debug('🏁 START moderation response processing...')
 			const response = await postHandler(NEW_POST, moderation, path, logger)
-			logger.debug('🏳️ END moderation response processing.')
+			logger.debug({ response })
 			return response
 		}
 		/** Handle User */

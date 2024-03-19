@@ -148,25 +148,24 @@ export class ImageOptimizer {
 	public async startOptimization (): Promise<string | null> {
 		const blob = await this.getBlob()
 		if (blob) {		
+			this.logger.debug(`File loaded from path: ${this.path}`)
+
+			/** Uint8Array */
 			if (IMAGE_OPTIMIZATION) {
-				this.logger.debug('🏁 UINT8 START image optimiation processing...')
-				this.uint8ArrayProcess(blob).then(() => {
-					this.logger.debug('🏳️ UINT8 END image optimiation processing.')
+				this.uint8ArrayProcess(blob).then((data) => {
+					this.logger.debug(`Uint8Array length: ${data ? data.length : 0}`)
 				}).catch((e) => {
 					this.logger.error(ErrorCodes.internal_server_error, e)
-					this.logger.debug('🏳️ UINT8 END image optimiation processing.')
 				})
 			}
 
 			/** Base64 */
 			try {
-				this.logger.debug('🏁 BASE64 START image optimiation processing...')
 				const base64String = await this.base64Process(blob)
-				this.logger.debug('🏳️ BASE64 END image optimiation processing.')
+				this.logger.debug(`Base64 height: ${base64String ? base64String.length : 0}.`)
 				return base64String
 			} catch (e) {
 				this.logger.error(ErrorCodes.internal_server_error, e)
-				this.logger.debug('🏳️ BASE64 END image optimiation processing.')
 				return null
 			}
 		}
