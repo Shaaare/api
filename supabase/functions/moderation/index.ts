@@ -73,9 +73,7 @@ Deno.serve(async (req) => {
 			logger.debug({ moderationCheck: moderation })
 
 			/** Format response */
-			const response = await postHandler(NEW_POST, moderation, path, logger)
-			logger.debug({ response })
-			return response
+			return await postHandler(NEW_POST, moderation, path, logger)
 		}
 		/** Handle User */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
