@@ -63,7 +63,6 @@ export const checkUniqueFingerprint = async (
 	logger: Logger,
 ): Promise<{ isUnique: boolean }> => {
 	const kycResponse = await supabaseService.from('kyc').select('*').eq('fingerprint', fingerprint)
-	if (!kycResponse || kycResponse.data?.length === 0) logger.error(ErrorCodes.db_select_failed, `User ${currentUserId} has no fingerprint in database.`)
 	if (kycResponse.error) logger.error(ErrorCodes.db_select_failed, kycResponse.error)
 
 	if(kycResponse && kycResponse.data && kycResponse.data.length > 0) {

@@ -35,9 +35,8 @@ Deno.serve(async (req) => {
 		/** KYC data */
 		let userKyc: KycRecord | undefined
 		const kycResponse = await supabase.from('kyc').select().eq('user_id', user.id)
-		if (!kycResponse) return logger.fatalError(ErrorCodes.kyc_not_found, 'Select kyc has failed.')
-		if (kycResponse.error) return logger.fatalError(ErrorCodes.kyc_not_found, kycResponse.error)
-		if (kycResponse.data && kycResponse.data.length > 0) {
+		if (kycResponse && kycResponse.error) return logger.fatalError(ErrorCodes.kyc_not_found, kycResponse.error)
+		if (kycResponse && kycResponse.data && kycResponse.data.length > 0) {
 			userKyc = kycResponse.data[0]
 			logger.debug(`User ${user.id} have KYC id ${userKyc.id}.`)
 		}
@@ -52,7 +51,7 @@ Deno.serve(async (req) => {
 
 			/** Check if user fingerprint is a duplicate */
 			const foundedSimilarFingerprint = await supabaseService.from('kyc').select().eq('fingerprint', fingerprint)
-			if (foundedSimilarFingerprint.error) return logger.fatalError(ErrorCodes.db_select_failed, foundedSimilarFingerprint.error)
+			if (foundedSimilarFingerprint.error) return logger.fatalError(ErrorCodes.internal_server_error, foundedSimilarFingerprint.error)
 			if (foundedSimilarFingerprint && foundedSimilarFingerprint.data.length > 0) {
 				return logger.fatalError(
 					ErrorCodes.kyc_already_exists,
@@ -62,9 +61,8 @@ Deno.serve(async (req) => {
 
 			/** Get the user wallet */
 			const userWalletResponse = await supabase.from('wallet').select().eq('user_id', user.id)
-			if (!userWalletResponse) return logger.fatalError(ErrorCodes.wallet_not_found, `Wallet of user ${user.id} not found.`)
-			if (userWalletResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, userWalletResponse.error)
-			if (!userWalletResponse.data || userWalletResponse.data.length === 0)
+			if (userWalletResponse && userWalletResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, userWalletResponse.error)
+			if (!userWalletResponse || !userWalletResponse.data || userWalletResponse.data.length === 0)
 				return logger.fatalError(ErrorCodes.wallet_not_found, `Wallet of user ${user.id} not found.`)
 			const wallet = userWalletResponse.data[0]
 
