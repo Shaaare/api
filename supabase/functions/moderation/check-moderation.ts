@@ -33,8 +33,8 @@ export interface ModerationResponse {
 	labels: ModerationLabel[]
 }
 
-export const checkModeration = async (url: string, imageBytes: Uint8Array, logger: Logger): Promise<ModerationResponse> => {
-	if (!url) throw new Error('URL is required.')
+export const checkModeration = async (path: string, imageBytes: Uint8Array, logger: Logger): Promise<ModerationResponse> => {
+	if (!path) throw new Error('Path is required.')
 	if (!imageBytes) throw new Error('Image bytes are required.')
 
 	/** Init Rekognition Client */
@@ -45,7 +45,7 @@ export const checkModeration = async (url: string, imageBytes: Uint8Array, logge
 			secretAccessKey: AWS_SECRET_ACCESS_KEY,
 		},
 	})
-	if (!client) throw new Error(`RekognitionClient not initialized from ${url}`)
+	if (!client) throw new Error(`RekognitionClient not initialized from ${path}`)
 
 	/** Create parameters for image moderation detection */
 	const labelsCommand = new DetectModerationLabelsCommand({
@@ -53,7 +53,7 @@ export const checkModeration = async (url: string, imageBytes: Uint8Array, logge
 			Bytes: imageBytes,
 		},
 	})
-	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${url}`)
+	if (!labelsCommand) throw new Error(`DetectModerationLabelsCommand not initialized from ${path}`)
 
 	/** Call Rekognition */
 	const response = await client.send(labelsCommand)
@@ -63,7 +63,7 @@ export const checkModeration = async (url: string, imageBytes: Uint8Array, logge
 	const isValid = checkModerationLabels(moderationLabels)
 	logger.debug({
 		rekognition_response: {
-			url,
+			path,
 			response,
 			isValid,
 		},

@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 			/** Moderation check */
 			let moderation: ModerationResponse
 			try {
-				moderation = await checkModeration(NEW_POST.media_url, imageBytes, logger)
+				moderation = await checkModeration(path, imageBytes, logger)
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
 			/** Moderation check */
 			let moderation: ModerationResponse
 			try {
-				moderation = await checkModeration(NEW_USER.profile_pic, imageBytes, logger)
+				moderation = await checkModeration(path, imageBytes, logger)
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
