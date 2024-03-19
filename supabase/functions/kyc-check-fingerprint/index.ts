@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
 	logger.debug('Start `kyc-check-fingerprint` EF')
 
 	try {
-		// Get value from webhook
+		/** Get value from webhook */
 		const { type, table, record, old_record, schema } = (await req.json()) as IKycCheckFingerprintRequest
 
 		/** Check type */
@@ -49,14 +49,13 @@ Deno.serve(async (req) => {
 		/** Check fullname and dob */
 		if (record.birthdate || record.full_name) {
 			const kycResponse = await supabaseService.from('kyc').select().eq('user_id', record.id)
-			if (!kycResponse) return logger.fatalError(ErrorCodes.db_select_failed, `User ${record.id} do not have kyc entry.`)
-			if (kycResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycResponse.error)
-			if (!kycResponse.data || kycResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, `User ${record.id} do not have kyc entry.`)
+			if (kycResponse && kycResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycResponse.error)
+			if (!kycResponse || !kycResponse.data || kycResponse.data.length === 0) return logger.fatalWarn(ErrorCodes.kyc_not_found, `User ${record.id} do not have kyc entry.`)
 
 			/** IF KYC === bad_user_input */
 			const foundedKyc = kycResponse.data[0]
 			if (foundedKyc.status === 'bad_user_input') {
-				//  Verify fingerprint
+				/**  Verify fingerprint */
 				let verifyData: VerifyDocumentSessionResponse
 				try {
 					verifyData = await verifyDocumentSession(record, foundedKyc.session_id, logger)
@@ -66,7 +65,7 @@ Deno.serve(async (req) => {
 				const { isUniqueFingerprint, isTrueFullname, isTrueDob, documentFingerprint } = verifyData
 
 				if (isUniqueFingerprint && isTrueFullname && isTrueDob) {
-					// Update KYC status to verified
+					/** Update KYC status to verified */
 					const kycUpdateDbResponse = await supabaseService.from('kyc').update({
 						status: 'verified',
 						fingerprint: documentFingerprint,
