@@ -161,9 +161,7 @@ export class ImageOptimizer {
 
 			/** Base64 */
 			try {
-				const base64String = await this.base64Process(blob)
-				this.logger.debug(`Base64 height: ${base64String ? base64String.length : 0}.`)
-				return base64String
+				return await this.base64Process(blob)
 			} catch (e) {
 				this.logger.error(ErrorCodes.internal_server_error, e)
 				return null
