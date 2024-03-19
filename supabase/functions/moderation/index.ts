@@ -98,8 +98,14 @@ Deno.serve(async (req) => {
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			
 			/** Image bytes */
-			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
-			const imageBytes = await imageOptimizer.fetchUint8Array()
+			let imageBytes: Uint8Array | null = null
+			if (IMAGE_OPTIMIZATION) {
+				imageBytes = await ImageOptimizer.fetchUint8ArrayFromTxt(NEW_USER.profile_pic)
+			}
+			if (!IMAGE_OPTIMIZATION || !imageBytes) {
+				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
+				imageBytes = await imageOptimizer.fetchUint8Array()
+			}
 			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')
 
 			/** Moderation check */
