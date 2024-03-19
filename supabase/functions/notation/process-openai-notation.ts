@@ -1,4 +1,4 @@
-import OpenAI from 'npm:openai@^4.25.0'
+import OpenAI from 'npm:openai@^4.28.4'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { INotationResponse } from './interfaces/notation-response.interface.ts'
 import { notationPrompt } from './prompts/notation.ts'
@@ -9,12 +9,16 @@ const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 export type OpenAIDetail = 'low' | 'high' | 'auto'
 
 interface IOpenAINotationRequest {
-	media_url: string
-	profile_pic?: string | null
+	mediaBase64: string
+	profilePicBase64?: string | null
 	detail: OpenAIDetail
 }
 
-const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationRequest): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
+const prepareRequest = ({
+	media_base64,
+	profile_pic_base64,
+	detail,
+}: { media_base64: string; profile_pic_base64?: string | null | undefined; detail: OpenAIDetail }): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
 	/** Prepare request */
 	const request: OpenAI.Chat.Completions.ChatCompletionMessageParam = {
 		role: 'user',
@@ -29,11 +33,11 @@ const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationReque
 	/** Prepare content from request */
 	const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
 	// Add profile_pic content if exist
-	if (profile_pic) {
+	if (profile_pic_base64) {
 		content.push({
 			type: 'image_url',
 			image_url: {
-				url: profile_pic,
+				url: profile_pic_base64,
 				detail,
 			},
 		})	
@@ -42,7 +46,7 @@ const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationReque
 	content.push({
 		type: 'image_url',
 		image_url: {
-			url: media_url,
+			url: media_base64,
 			detail,
 		},
 	})
@@ -52,23 +56,24 @@ const prepareRequest = ({ media_url, profile_pic, detail }: IOpenAINotationReque
 
 const formatResponse = (
 	gptResponse: OpenAI.Chat.Completions.ChatCompletion,
-	media_url: string,
 	logger: Logger
 ): INotationResponse => {
 	let dataString = ''
 	if (gptResponse) {
 		if (gptResponse.choices && gptResponse.choices.length > 0) {			
-			logger.debug(`There are ${gptResponse.choices.length} choices for ${media_url}.`)
+			logger.debug(`There are ${gptResponse.choices.length} choices in GPT response.`)
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''
 		}
 	}
 
-	logger.debug(`Choice selected for ${media_url}: ${dataString}`)
+	logger.debug(`Choice selected: ${dataString}`)
 
 	let output: INotationResponse
 	try {
-		const outputString = dataString.replace(/```json|```|\n|\t/g, '')
+		const outputString = dataString
+			.replace(/```json|```|\n|\t/g, '')
+			.replace(/": undefined/g, '": null')
 		output = JSON.parse(outputString)
 	} catch (e) {
 		logger.error(ErrorCodes.internal_server_error, e)
@@ -77,14 +82,25 @@ const formatResponse = (
 	return output
 }
 
-export const processOpenAINotation = async ({ media_url, profile_pic, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
-
+	if (!mediaBase64) throw new Error('Missing media base64.')
 	try {
-		const request = prepareRequest({ media_url, profile_pic, detail })
+		/** Media base64 */
+		const media_base64 = 'data:image/jpeg;base64,' + mediaBase64
+
+		/** Profile Pic base64 */
+		let profile_pic_base64: string | null = null
+		if (profilePicBase64) {
+			profile_pic_base64 = 'data:image/jpeg;base64,' + profilePicBase64
+		}
+
+		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
+		logger.debug({ openaiRequest: request })
 
 		/** Send request */
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
+		logger.debug('OpenAI client initialized.')
 		try {
 			gptResponse = await openai.chat.completions.create({
 				model: 'gpt-4-vision-preview',
@@ -98,6 +114,7 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 				],
 				max_tokens: 2000,
 			})
+			logger.debug({ gptResponse })
 		}	catch (e) {
 			const { type, message, status, error, headers } = e
 			if (type) {
@@ -114,5 +131,7 @@ export const processOpenAINotation = async ({ media_url, profile_pic, detail }: 
 	}
 
 	/** Response */
-	return formatResponse(gptResponse, media_url, logger)
+	const response = formatResponse(gptResponse, logger)
+	logger.debug({ gptResponseFormated: response })
+	return response
 }

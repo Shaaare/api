@@ -2,29 +2,31 @@ import { Logger } from '../utils/error/logger.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createVectors } from './create-vector.ts'
+import { VectorInsert } from '../utils/types/common-types.ts'
 
-const DISTANCE_THRESHOLD = Deno.env.get('PDQHASH_DISTANCE_THRESHOLD') || '0.85'
+const DISTANCE_THRESHOLD = parseFloat(Deno.env.get('PDQHASH_DISTANCE_THRESHOLD') || '0.85')
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('PDQHASH_DIHEDRAL_AMOUNT')) || 8
+
 export interface CheckIsDuplicateResponse {
 	isUnique: boolean
 	vectorsId: number[]
 }
 
 export const checkIsDuplicate = async (
-	path: string,
+	base64: string,
 	logger: Logger,
 	postId?: number | null,
 	userId?: number | null,
 ): Promise<CheckIsDuplicateResponse> => {
-	const vectorsId = []
+	const vectorsId: number[] = []
 	const isUnique = false
 
 	try {
-		// Handle vectors creation
-		const vectorsArray: number[][] = await createVectors(path, logger)
+		/** Handle vectors creation */
+		const vectorsArray: number[][] = await createVectors(base64, logger)
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
 
-			// Check if the vector of original image is already in the database
+			/** Check if the vector of original image is already in the database */
 			if(userId){
 				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
 				if(foundedVector.error) logger.fatalError(ErrorCodes.db_select_failed, foundedVector.error.message)
@@ -34,31 +36,33 @@ export const checkIsDuplicate = async (
 				}
 			}
 
-			// Insert the vector in the database
+			/** Insert the vector in the database */
+			const vectors: VectorInsert[] = []
 			for (let i = 0; i < vectorsArray.length; i++) {
 				const vector = vectorsArray[i]
-				const insertResponse = await supabaseService
-					.from('media_vector')
-					.insert({
-						vector: JSON.stringify(vector),
-						post_id: postId,
-						user_id: userId,
-					})
-					.select()
-
-				/** Error response */
-				const { data, error } = insertResponse
-				if (error) {
-					logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
-					return { isUnique, vectorsId }
-				}
-				logger.debug(`vector inserted in database with id ${data[0].id}`)
-				vectorsId.push(data[0].id)
+				vectors.push({
+					vector: JSON.stringify(vector),
+					post_id: postId,
+					user_id: userId,
+				})
 			}
+			const insertResponse = await supabaseService
+				.from('media_vector')
+				.insert(vectors)
+				.select()
+
+			/** Error response */
+			const { data, error } = insertResponse
+			if (data && data.length > 0) data.forEach((vector) => vectorsId.push(vector.id))
+			if (error) {
+				logger.error(ErrorCodes.db_insert_failed, insertResponse.error.message)
+				return { isUnique, vectorsId }
+			}
+			logger.debug(`${data.length} vectors inserted in database.`)
 		}
 	} catch (error) {
 		logger.error(ErrorCodes.internal_server_error, `Error inserting vector in database: ${error}`)
-		// Clean the already push if there is an error
+		/** Clean the already push if there is an error */
 		if (vectorsId.length > 0) {
 			const deleteResponse = await supabaseService.from('media_vector').delete().in('id', vectorsId).select()
 
@@ -69,21 +73,26 @@ export const checkIsDuplicate = async (
 		return { isUnique, vectorsId }
 	}
 
+	/** Post vectors response */
 	if (postId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const postDuplicateCount = await supabaseService.rpc('get_post_duplicate_count', {
 			p_post_id: postId,
-			p_threshold: parseFloat(DISTANCE_THRESHOLD),
+			p_threshold: DISTANCE_THRESHOLD,
 		})
 		logger.info(`Media of post ${postId} have ${postDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
 	}
+
+	/** User vectors response */
 	if (userId && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const userDuplicateCount = await supabaseService.rpc('get_user_duplicate_count', {
 			p_user_id: userId,
-			p_threshold: parseFloat(DISTANCE_THRESHOLD),
+			p_threshold: DISTANCE_THRESHOLD,
 		})
 		logger.info(`Media of user ${userId} have ${userDuplicateCount} duplicate vectors`)
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
 	}
+
+	/** Default vectors response */
 	return { isUnique, vectorsId }
 }

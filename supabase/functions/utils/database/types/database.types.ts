@@ -635,23 +635,10 @@ export type Database = {
         Row: {
           display_name: string | null
           id: number | null
+          kyc_status: Database["public"]["Enums"]["kyc_status"] | null
           presentation: string | null
           profile_pic: string | null
           settings: Json | null
-        }
-        Insert: {
-          display_name?: string | null
-          id?: number | null
-          presentation?: string | null
-          profile_pic?: string | null
-          settings?: Json | null
-        }
-        Update: {
-          display_name?: string | null
-          id?: number | null
-          presentation?: string | null
-          profile_pic?: string | null
-          settings?: Json | null
         }
         Relationships: []
       }

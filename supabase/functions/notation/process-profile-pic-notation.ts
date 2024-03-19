@@ -1,14 +1,14 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { getSignedUrl } from '../utils/functions/getSignedUrl.ts'
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord, UserUpdate } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
-const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '720')
+const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 const OPENAI_INPUT_IMAGE_DETAIL = (Deno.env.get('OPENAI_INPUT_IMAGE_DETAIL') || 'low') as OpenAIDetail
 
 const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord, logger: Logger): boolean => {
@@ -43,15 +43,21 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		/** Prepare profile picture notation */
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
-    
 		logger.debug({ user: id, profile_pic })
   
+		/** Profile pic base64 */
+		let profilePicBase64: string | null
+		if (IMAGE_OPTIMIZATION) {
+			profilePicBase64 = await ImageOptimizer.fetchBase64FromTxt(profile_pic)
+		} else {
+			const imageOptimizer = new ImageOptimizer({ path: profile_pic, supabase: supabaseService, logger })
+			profilePicBase64 = await imageOptimizer.fetchBase64()
+		}
+		if (!profilePicBase64) throw new Error(`Media ${profile_pic} from user ${id} not found.`)
 
 		/** Notation */
-		const path = retrieveMediaPath(profile_pic, table)
-		const resizedProfilePicUrl = await getSignedUrl(path, IMAGE_RESIZE_HEIGHT_MAX)
-		if (!resizedProfilePicUrl) throw new Error(`Resized profile pic not found for user ${id}`)
-		const notationResponse = await processOpenAINotation({ media_url: resizedProfilePicUrl, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
+		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
+		const notationResponse = await processOpenAINotation({ mediaBase64: profilePicBase64, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
 		const score = notationResponse.overallScore
 		logger.info(`User ${id} profile pic score: ${score}`)
 

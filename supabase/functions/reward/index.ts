@@ -1,4 +1,4 @@
-import { isAddress, parseEther } from 'npm:ethers@6.9.1'
+import { isAddress, parseEther } from 'npm:ethers@6.11.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'

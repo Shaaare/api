@@ -38,6 +38,7 @@ export const userPictureHandler = async (
 				profile_pic: userOldRecord.profile_pic, // Rollback to old value
 				profile_pic_score: userOldRecord.profile_pic_score, // Rollback to old value
 				profile_pic_moderation: 'duplicate',
+				has_user_approval: false,
 			})
 			.eq('id', userRecord.id)
 			.select()

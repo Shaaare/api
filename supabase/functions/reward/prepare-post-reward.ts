@@ -1,4 +1,4 @@
-import { isAddress } from 'npm:ethers@6.9.1'
+import { isAddress } from 'npm:ethers@6.11.1'
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord, TxType } from '../utils/types/common-types.ts'
@@ -75,19 +75,6 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
 
-	/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
-	const postsToday = await supabaseService
-		.from('post')
-		.select('id, transaction!inner(hash)')
-		.eq('user_id', user_id)
-		.eq('transaction.user_id', user_id)
-		.eq('transaction.type', 'reward_post')
-		.in('transaction.status', ['success', 'pending'])
-		.gte('created_at', new Date().toISOString().split('T')[0])
-		.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
-	if (postsToday.error) throw new Error(postsToday.error.message)
-	if (postsToday.data?.length >= 3) throw new Error(`User ${user_id} have already 3 rewards today.`)
-
 	/** Check IF already rewarded */
 	const transactions = await supabaseService
 		.from('transaction')
@@ -102,6 +89,19 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		})				
 		throw new Error(`Post ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
+
+	/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+	const postsToday = await supabaseService
+		.from('post')
+		.select('id, transaction!inner(hash)')
+		.eq('user_id', user_id)
+		.eq('transaction.user_id', user_id)
+		.eq('transaction.type', 'reward_post')
+		.in('transaction.status', ['success', 'pending'])
+		.gte('created_at', new Date().toISOString().split('T')[0])
+		.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+	if (postsToday.error) throw new Error(postsToday.error.message)
+	if (postsToday.data?.length >= 3) throw new Error(`User ${user_id} have already 3 rewards today.`)
 
 	return {
 		rewardType,

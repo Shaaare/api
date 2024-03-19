@@ -1,4 +1,4 @@
-import { parseUnits } from 'npm:ethers@6.9.1'
+import { parseUnits } from 'npm:ethers@6.11.1'
 
 const BLOCKCHAIN_GAS_STATION_URL = Deno.env.get('BLOCKCHAIN_GAS_STATION_URL') || ''
 const BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR = parseFloat(Deno.env.get('BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR') || '1')

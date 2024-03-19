@@ -5,6 +5,7 @@ export type KycRecord = Database['public']['Tables']['kyc']['Row']
 export type PostRecord = Database['public']['Tables']['post']['Row']
 export type UserRecord = Database['public']['Tables']['user']['Row']
 export type UserUpdate = Database['public']['Tables']['user']['Update']
+export type VectorInsert = Database['public']['Tables']['media_vector']['Insert']
 
 /** Enums */
 export type TxStatus = Database['public']['Enums']['tx_status']

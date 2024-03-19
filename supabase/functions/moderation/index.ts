@@ -8,6 +8,10 @@ import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ModerationResponse } from './check-moderation.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
+
+const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -25,7 +29,7 @@ Deno.serve(async (req) => {
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 	try {
-		// Get value from webhook
+		/** Get value from webhook */
 		const payload: WebhookPayload = await req.json()
 
 		/** Handle Post */
@@ -33,11 +37,11 @@ Deno.serve(async (req) => {
 			const NEW_POST = payload.record as PostRecord
 			const OLD_POST = payload.old_record as PostRecord
 
-			// Verify if the post media is marked as unique
+			/** Verify if the post media is marked as unique */
 			if (NEW_POST.moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_POST.id}.`)
 			else if (NEW_POST.moderation === OLD_POST.moderation) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${OLD_POST.id} moderation status not changed.`)
 
-			// Verify if the post has an updated media
+			/** Verify if the post has an updated media */
 			if (NEW_POST.media_url === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			
 			/** Require has_user_approval === false */
@@ -45,14 +49,30 @@ Deno.serve(async (req) => {
 
 			/** Post media_url moderation */
 			const path = retrieveMediaPath(NEW_POST.media_url as string, payload.table)
-			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_POST.media_url, path })
+			logger.debug({ path })
 
+			/** Image bytes */
+			let imageBytes: Uint8Array | null = null
+			if (IMAGE_OPTIMIZATION) {
+				imageBytes = await ImageOptimizer.fetchUint8ArrayFromTxt(NEW_POST.media_url)
+			}	
+			if (!IMAGE_OPTIMIZATION || !imageBytes) {
+				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
+				imageBytes = await imageOptimizer.fetchUint8Array()
+			}
+			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')	
+			logger.debug(`Uint8Array length: ${imageBytes.length}.`)
+
+			/** Moderation check */
 			let moderation: ModerationResponse
 			try {
-				moderation = await checkModeration(path, logger)
+				moderation = await checkModeration(path, imageBytes, logger)
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
+			logger.debug({ moderationCheck: moderation })
+
+			/** Format response */
 			return await postHandler(NEW_POST, moderation, path, logger)
 		}
 		/** Handle User */
@@ -60,7 +80,7 @@ Deno.serve(async (req) => {
 			const NEW_USER = payload.record as UserRecord
 			const OLD_USER = payload.old_record as UserRecord
 
-			// Verify if the post media is marked as unique
+			/** Verify if the post media is marked as unique */
 			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_USER.id}.`)
 			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
 				return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
@@ -71,13 +91,25 @@ Deno.serve(async (req) => {
 			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			
-			/** User profile_pic moderation */
+			/** User profile_pic path */
 			const path = retrieveMediaPath(NEW_USER.profile_pic as string, payload.table)
 			logger.debug({ table: payload.table, type: payload.type, media_url: NEW_USER.profile_pic, path })
 			
+			/** Image bytes */
+			let imageBytes: Uint8Array | null = null
+			if (IMAGE_OPTIMIZATION) {
+				imageBytes = await ImageOptimizer.fetchUint8ArrayFromTxt(NEW_USER.profile_pic)
+			}
+			if (!IMAGE_OPTIMIZATION || !imageBytes) {
+				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
+				imageBytes = await imageOptimizer.fetchUint8Array()
+			}
+			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')
+
+			/** Moderation check */
 			let moderation: ModerationResponse
 			try {
-				moderation = await checkModeration(path, logger)
+				moderation = await checkModeration(path, imageBytes, logger)
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
