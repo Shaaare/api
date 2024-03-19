@@ -50,7 +50,7 @@ export const genFingerprintFromRecord = (user: UserRecord, logger: Logger): Prom
 		if (!full_name) throw new Error('User has no fullname.')
 		if(!birthdate) throw new Error('User has no birthdate.')
 		const dob = convertBirthdayToDob(birthdate)
-		return genFingerprint(full_name, dob)		
+		return genFingerprint(full_name, dob)
 	} catch (e) {
 		logger.debug(e)
 		throw new Error(`Fail to create fingerprint of user ${user.id}.`)
@@ -74,5 +74,5 @@ export const checkUniqueFingerprint = async (
 		}
 		return { isUnique: kycResponse.data.length === 0 }
 	}
-	return { isUnique: true}
+	return { isUnique: true }
 }

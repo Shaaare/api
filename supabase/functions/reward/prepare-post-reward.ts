@@ -18,7 +18,7 @@ const verifyPostRewardable = ({
 	has_user_approval,
 }: PostRecord, logger: Logger): boolean => {
 	let isRewardable = true
-	
+
 	/** Check user approved */
 	if (!has_user_approval) {
 		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} not approved by user ${user_id}.`)
@@ -58,7 +58,7 @@ const verifyPostRewardable = ({
 	return isRewardable
 }
 
-export async function preparePostReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {	
+export async function preparePostReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
 	const rewardType: TxType = 'reward_post'
 
 	const NEW_POST = record as PostRecord
@@ -86,7 +86,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		const hashList: string[] = []
 		transactions.data.forEach(transaction => {
 			if (transaction.hash) hashList.push(transaction.hash)
-		})				
+		})
 		throw new Error(`Post ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
@@ -108,6 +108,6 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		post_id: id,
 		user_id,
 		amount: score,
-		to: userWallet?.address
+		to: userWallet?.address,
 	}
 }

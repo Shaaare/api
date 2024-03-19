@@ -89,7 +89,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		/** If not valid score */
 		else {
 			logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
-  
+
 			/** Delete image in storage */
 			const path = retrieveMediaPath(media_url, table)
 			if (!path || path === '') throw new Error(`Path found from ${media_url}`)
@@ -99,7 +99,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				throw new Error(`Media deletion of post ${id} failed`)
 			}
 			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
-			
+
 			/** Update the post */
 			const updatedPost = await supabaseService
 				.from('post')
@@ -108,7 +108,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 					moderation: null,
 					score,
 					has_user_approval: false,
-					status: 'unpublished'
+					status: 'unpublished',
 				})
 				.eq('id', id)
 				.eq('media_url', media_url)
@@ -119,7 +119,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				throw new Error(`Upadate of post ${id} failed.`)
 			}
 			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
-			
+
 			logger.success(`'media_url' of post ${id} has been reset.`)
 		}
 	}

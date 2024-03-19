@@ -28,7 +28,7 @@ export class GasStation {
 			maxFeePerGas: undefined,
 			maxPriorityFeePerGas: undefined,
 		}
-    
+
 		/** Gas station request */
 		try {
 			const gasstationResponse = await fetch(BLOCKCHAIN_GAS_STATION_URL)

@@ -16,7 +16,7 @@ export class ImageOptimizer {
 	constructor({
 		path,
 		supabase,
-		logger
+		logger,
 	}: { path: string, supabase: SupabaseClient, logger: Logger }) {
 		this.path = path
 		this.pathNoExt = path.replace(/\.[^.]+$/, '')
@@ -62,10 +62,10 @@ export class ImageOptimizer {
 		const signedUrl = await getSignedUrl({
 			path: this.path,
 			height: IMAGE_RESIZE_HEIGHT_MAX,
-			supabase: this.supabase
+			supabase: this.supabase,
 		})
 		if (!signedUrl) throw new Error(`No signedUrl from ${this.path}`)
-		const response = await fetch(signedUrl)		
+		const response = await fetch(signedUrl)
 		if (!response || response.status !== 200) this.logger.error(ErrorCodes.internal_server_error, 'Cannot fetch image from storage.')
 		return response.blob()
 	}
@@ -80,7 +80,7 @@ export class ImageOptimizer {
 		try {
 			const arrayBuffer = await blob.arrayBuffer()
 			const base64String = base64.encodeBase64(arrayBuffer)
-			
+
 			if (IMAGE_OPTIMIZATION) {
 				/** Save base64 in txt file */
 				const base64Path = this.pathNoExt + '-base64.txt'
@@ -132,7 +132,7 @@ export class ImageOptimizer {
 	public async fetchBase64 (): Promise<string | null> {
 		try {
 			const blob = await this.getBlob()
-			if (blob) {			
+			if (blob) {
 				/** Generate base64 */
 				const arrayBuffer = await blob.arrayBuffer()
 				return base64.encodeBase64(arrayBuffer)
@@ -147,7 +147,7 @@ export class ImageOptimizer {
 	/** @dev return base64 string */
 	public async startOptimization (): Promise<string | null> {
 		const blob = await this.getBlob()
-		if (blob) {		
+		if (blob) {
 			this.logger.debug(`File loaded from path: ${this.path}`)
 
 			/** Uint8Array */

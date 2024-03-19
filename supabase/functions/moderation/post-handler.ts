@@ -13,9 +13,9 @@ export const postHandler = async (
 	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
 	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels.length || 0} moderation label(s)`)
 	if (labels) logger.debug({ labels })
-	
+
 	if (!moderationResponse.isValid) {
-		/** Delete image of storage */ 
+		/** Delete image of storage */
 		const deletedMedia = await supabaseService.storage.from('global').remove([path])
 		if(deletedMedia.error) logger.error(ErrorCodes.storage_error, deletedMedia.error)
 		if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
@@ -40,15 +40,15 @@ export const postHandler = async (
 	/** Post approved */
 	const updatedPost = await supabaseService
 		.from('post')
-		.update({ 
+		.update({
 			rekognition_response: JSON.stringify(moderationResponse.labels),
-			moderation: 'approved', 
+			moderation: 'approved',
 		})
 		.eq('id', currentPost.id)
 		.select()
 	if(updatedPost.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedPost.error)
 	if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`)
-	
+
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
 	return new Response(

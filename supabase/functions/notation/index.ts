@@ -24,9 +24,9 @@ Deno.serve(async (req) => {
 
 	const isServiceRole = await verifyServiceRole(req)
 	if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
-	
+
 	const { type, table, record, old_record, schema } = await req.json() as INotationRequest
-	
+
 	/** Check type */
 	if (!type) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing type.')
 	if (type !== 'UPDATE') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid type.')

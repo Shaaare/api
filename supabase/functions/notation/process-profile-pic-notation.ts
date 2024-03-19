@@ -44,7 +44,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
 		logger.debug({ user: id, profile_pic })
-  
+
 		/** Profile pic base64 */
 		let profilePicBase64: string | null
 		if (IMAGE_OPTIMIZATION) {
@@ -65,7 +65,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (score >= NOTATION_SCORE_MIN) {
 			/** New score */
 			const values: UserUpdate = { profile_pic_score: score }
-			
+
 			/** Initialize original score */
 			if (
 				OLD.profile_pic === NEW.profile_pic &&
@@ -74,7 +74,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			) values.profile_pic_score_original = score
 
 			logger.debug({ user: id, new_values: values })
-	
+
 			/** Save notation */
 			const updateUser = await supabaseService
 				.from('user')
@@ -99,7 +99,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				throw new Error(`Media deletion of post ${id} failed`)
 			}
 			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
-			
+
 			/** Update user */
 			const updateUser = await supabaseService
 				.from('user')
@@ -116,7 +116,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
 			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
-      
+
 			logger.error(ErrorCodes.profile_pic_rejected, `Score ${score} less than ${NOTATION_SCORE_MIN}. Profile picture of user ${id} has been reset.`)
 		}
 	}

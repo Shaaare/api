@@ -24,7 +24,7 @@ export const kycEventProcessing = ({ event, kyc }: KycEventProcessingRequest): K
 	const retries = kyc.retries || 0
 	const newLastError = (event?.data?.object as Stripe.Identity.VerificationSession)?.last_error || null
 	const last_error = (newLastError && newLastError.code) ? newLastError.code : kyc.last_error || null
-	
+
 	switch (event.type) {
 		case 'identity.verification_session.requires_input':
 			if (retries < KYC_RETRIES_LIMIT)
@@ -64,15 +64,15 @@ export const kycEventVerifiedProcessing = async ({ session_id, user, logger }: K
 		isTrueDob,
 		documentFingerprint,
 	} = await verifyDocumentSession(user, session_id, logger)
-	
+
 	if (!isTrueFullname || !isTrueDob) {
 		return { status: 'bad_user_input', fingerprint: documentFingerprint }
 	}
-	
+
 	if (!isUniqueFingerprint && isTrueFullname && isTrueDob) {
 		return { status: 'duplicate' }
 	}
-	
+
 	/** add fingerprint to user KYC */
 	const response: KycEventVerifiedData = {
 		status: 'verified',

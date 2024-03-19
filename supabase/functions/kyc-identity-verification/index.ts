@@ -11,7 +11,7 @@ import { DeletionReason } from '../utils/types/common-types.ts'
 Deno.serve(async (req: Request) => {
 	const logger = new Logger()
 	logger.debug('Start `kyc-identity-verification` EF')
-	
+
 	try {
 		const signature = req.headers.get('stripe-signature')
 		if (!signature) return logger.fatalError(ErrorCodes.bad_request, 'Missing stripe signature.')
@@ -46,8 +46,8 @@ Deno.serve(async (req: Request) => {
 		/** If document is valid */
 		if (data.status === 'verified') {
 			logger.debug(`Event KYC for user ${user.id} is verified.`)
-			const verifiedData = await kycEventVerifiedProcessing({session_id: data.session_id, user, logger})
-			
+			const verifiedData = await kycEventVerifiedProcessing({ session_id: data.session_id, user, logger })
+
 			/** 1 Update KYC  */
 			const kycUpdateDbResponse = await supabaseService.from('kyc').update({
 				status: verifiedData.status,
@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
 				const userUpdateDbResponse = await supabaseService.from('user').update({
 					deletion_reason: [DeletionReason.kyc_is_duplicate],
 					deletion_time: new Date().toISOString(),
-					account_status: 'deleted'
+					account_status: 'deleted',
 				}).eq('id', user.id).select()
 				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${user.id}.`)
 				if (userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
 			return logger.fatalError(ErrorCodes.kyc_duplicate, `User ${user.id} KYC is ${data.status}.`)
 
 		}
-		
+
 		/** If document !== valid | redacted */
 		else {
 			const kycUpdateDbReponse = await supabaseService.from('kyc').update({

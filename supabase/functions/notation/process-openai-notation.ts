@@ -29,7 +29,7 @@ const prepareRequest = ({
 			},
 		],
 	}
-	
+
 	/** Prepare content from request */
 	const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
 	// Add profile_pic content if exist
@@ -40,7 +40,7 @@ const prepareRequest = ({
 				url: profile_pic_base64,
 				detail,
 			},
-		})	
+		})
 	}
 	// Add media_url content
 	content.push({
@@ -56,11 +56,11 @@ const prepareRequest = ({
 
 const formatResponse = (
 	gptResponse: OpenAI.Chat.Completions.ChatCompletion,
-	logger: Logger
+	logger: Logger,
 ): INotationResponse => {
 	let dataString = ''
 	if (gptResponse) {
-		if (gptResponse.choices && gptResponse.choices.length > 0) {			
+		if (gptResponse.choices && gptResponse.choices.length > 0) {
 			logger.debug(`There are ${gptResponse.choices.length} choices in GPT response.`)
 			const choice = gptResponse.choices[0]
 			if (choice) dataString = choice.message?.content || ''

@@ -3,10 +3,9 @@ import { createUserClient } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 
-console.log('Start `_create-post` EF')
-
 /** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
+	console.log('Start `_create-post` EF')
 	const { url } = await req.json()
 
 	if (!url) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing url.')
@@ -34,7 +33,7 @@ Deno.serve(async (req) => {
 
 	const newPostResponse = await supabase.from('post')
 		.insert({
-			user_id: user.id
+			user_id: user.id,
 		})
 		.select()
 	if (newPostResponse.error) {

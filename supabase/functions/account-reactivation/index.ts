@@ -6,14 +6,14 @@ import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	
+
 	logger.debug('Start `account-reactivation` EF')
 
 	try {
 		/** Translations */
 		const i18n = i18nInitializer()
 		const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
-    
+
 		/** Authenticate user */
 		let authUser: User
 		const supabase = createUserClient(req)
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
 			return logger.fatalError(ErrorCodes.unauthorized, e)
 		}
 		logger.debug(`User uuid: ${authUser.id}`)
-  
+
 		/** User user deletion_time */
 		const userDbResponse = await supabase
 			.from('user')
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, userDbResponse.error)
 		if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, 'User not found')
 		logger.success(`User ${userDbResponse.data[0].id} deletion is cancelled.`)
-    
+
 		return new Response(
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },

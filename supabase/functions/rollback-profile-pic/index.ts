@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 	if (userDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, userDbResponse.error)
 	if (!userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_select_failed, MSG_USER_NOT_FOUND)
 	const user = userDbResponse.data[0]
-	
+
 	/** Check if already original */
 	const { profile_pic, profile_pic_original, profile_pic_score, profile_pic_score_original } = user
 	logger.debug({ user_id: user.id, profile_pic, profile_pic_original, profile_pic_score, profile_pic_score_original })
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 			profile_pic: profile_pic_original,
 			profile_pic_score: profile_pic_score_original,
 			profile_pic_moderation: 'approved',
-			has_user_approval
+			has_user_approval,
 		})
 		.eq('id', user.id)
 		.select()
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
 	logger.debug({
 		user_id: userUpdateResponse.data[0].id,
 		profile_pic: userUpdateResponse.data[0].profile_pic,
-		profile_pic_score: userUpdateResponse.data[0].profile_pic_score
+		profile_pic_score: userUpdateResponse.data[0].profile_pic_score,
 	})
 
 	logger.success(`Rollback profile pic for user ${user.id} successful.`)

@@ -20,7 +20,7 @@
         "indent": [
             "error",
             "tab",
-            { "SwitchCase": 1 }
+            { "SwitchCase": 1, "MemberExpression": 1 }
         ],
         "linebreak-style": [
             "error",
@@ -28,11 +28,15 @@
         ],
         "quotes": [
             "error",
-            "single"
+            "single",
+            { "avoidEscape": true, "allowTemplateLiterals": true }
         ],
         "semi": [
             "error",
             "never"
-        ]
+        ],
+        "comma-dangle": ["error", "always-multiline"],
+        "object-curly-spacing": ["error", "always"],
+        "no-trailing-spaces": ["error"]
     }
 }

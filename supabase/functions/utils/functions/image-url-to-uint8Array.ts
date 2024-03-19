@@ -3,7 +3,7 @@ const IMAGE_TYPE_WHITELISTED = JSON.parse(Deno.env.get('IMAGE_TYPE_WHITELISTED')
 export const imageUrlToUint8Array = async (url: string): Promise<Uint8Array> => {
 	try {
 		const response = await fetch(url)
-		
+
 		if (response.status !== 200)
 			throw new Error(`Fetch error ${response.status} from ${url}: ${response.statusText}`)
 

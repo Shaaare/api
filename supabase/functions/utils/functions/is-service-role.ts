@@ -9,7 +9,7 @@ export const verifyServiceRole = async (req: Request) => {
 	const token = req.headers.get('Authorization')?.split(' ')[1] || ''
 	const decoded = decode(token) as { role: string } | null
 	if(decoded && decoded.role ==='service_role') isServiceRoleJwt = true
-  
+
 	/** Check admin access */
 	const client = createUserClient(req)
 	if (client) {

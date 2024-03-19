@@ -12,7 +12,7 @@ const USER_DELETION_EMAIL_HTML = Deno.env.get('USER_DELETION_EMAIL_HTML')
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	
+
 	logger.debug('Start `account-deletion-email` EF')
 
 	const isServiceRole = await verifyServiceRole(req)

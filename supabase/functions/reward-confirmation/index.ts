@@ -44,14 +44,14 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 
 	logger.debug('Start `reward-confirmation` EF')
-	
+
 	try {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		logger.debug(`IP: ${ip}`)
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
 		const i18n = i18nInitializer()
-	
+
 		/** Check hook ip address */
 		if (!verifyHookWhitelisted(ip)) return logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
 
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
 			sendNotification({ user_id, body: message }, supabaseService, logger)
 				.then((res) => {
 					logger.success(`Notification sent to user ${user_id}.`)
-					logger.debug({notification: res})
+					logger.debug({ notification: res })
 				})
 				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
 		}

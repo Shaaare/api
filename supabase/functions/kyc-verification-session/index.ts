@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
 				},
 			)
 		}
-		
+
 		/** USE_CASE_2 */
 		if (userKyc.status === 'redacted') return logger.fatalError(ErrorCodes.kyc_redacted, `KYC session of user ${user.id} is redacted.`)
 
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
 				},
 			)
 		}
-	
+
 		/** USE_CASE_3 User have a KYC with status 'requires_input' or 'processing' or 'bad_user_input' */
 		const ephemeralKey = await createEphemeralKey(userKyc.session_id, stripe, logger)
 		logger.info(`Generate ephemeral key of user ${user.id}`)
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
 				headers: { 'Content-Type': 'application/json' },
 			},
 		)
-		
+
 	} catch (e) {
 		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}

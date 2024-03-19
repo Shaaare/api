@@ -4,7 +4,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 
 export const postHandler = async (currentPost: PostRecord, path: string, isUnique: boolean, newEntries: number[], logger: Logger) => {
-	
+
 	if (!isUnique) {
 		/** Delete vectors */
 		if(newEntries.length > 0) {

@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
 
 		try {
 			logger.debug(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
-			
+
 			/** Publish post */
 			if (table === 'post' && post_id) {
 				const updateStatusResponse = await supabaseService
@@ -173,14 +173,14 @@ Deno.serve(async (req) => {
 					sent_at,
 				})
 				.select()
-	
+
 			const { data, error } = insertResponse
 			const transaction = data? data[0] : undefined
-	
+
 			/** Error response */
 			if (error) return logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
 			if (!transaction) return logger.fatalError(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
-			
+
 			/** Success */
 			logger.success(`Transaction ${transaction.hash} from ${table} ${post_id || user_id} saved to database.`)
 		} catch (e) {
