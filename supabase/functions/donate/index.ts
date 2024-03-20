@@ -202,7 +202,10 @@ Deno.serve(async (req) => {
 	logger.success(`Donation transaction ${tx.hash} is sent.`)
 
 	return new Response(
-		JSON.stringify('ok'),
+		JSON.stringify({
+			hash: tx.hash,
+			status: 'pending',
+		}),
 		{ headers: { 'Content-Type': 'application/json' } },
 	)
 })
