@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
 		.select()
 		.eq('auth_id', authUser.id)
 	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
-	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found, MSG_USER_NOT_FOUND)
+	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
 	const user = userDbResponse.data[0]
 
 	/** User wallet */
