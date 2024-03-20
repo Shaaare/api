@@ -1,3 +1,3 @@
-export const scoringPrompt = `
+export const scoringUserPrompt = `
 xxx
 `
