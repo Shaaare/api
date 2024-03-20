@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
 	if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
 	if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
 	const wallet = walletDbResponse.data[0]
-	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.blockchain_wallet_invalid)
+	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
 	logger.debug({ signer: wallet.address })
 
 	/** XKO Contract */
@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
 
 	if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
 		return logger.fatalError(
-			ErrorCodes.blockchain_unauthorized,
+			ErrorCodes.unauthorized,
 			`This transaction is corrupted or user ${user.id} is not the owner.`,
 		)
 
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
 	if (!tx) {
 		return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
 	}
-	logger.info(`Transaction ${tx.hash} sent donation from ${from.address} to ${to}.`)
+	logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from.address} to ${to}.`)
 
 	/** Save transaction to database */
 	const chain_id = parseInt((await xko.chainId()).toString())
@@ -197,9 +197,9 @@ Deno.serve(async (req) => {
 			sent_at,
 		})
 		.select()
-	if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error)
-	if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_insert_failed)
-	logger.success(`Donation transaction ${tx.hash} is sent.`)
+	if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, insertResponse.error)
+	if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Cannot insert transaction ${tx.hash.toLowerCase()}.`)
+	logger.success(`Donation transaction ${tx.hash.toLowerCase()} is sent.`)
 
 	return new Response(
 		JSON.stringify({

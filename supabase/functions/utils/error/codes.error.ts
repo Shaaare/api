@@ -5,8 +5,6 @@ export enum ErrorCodes {
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
-	blockchain_unauthorized = 'blockchain/unauthorized', /** Blockchain transaction: unauthorized */
-	blockchain_wallet_invalid = 'blockchain/invalid-wallet', /** Blockchain wallet: invalid */
 	blockchain_wallet_not_found = 'blockchain/wallet-not-found', /** Blockchain wallet: not found */
 	db_delete_failed = 'database/delete-failed', /** Database delete: execution as faild */
 	db_insert_failed = 'database/insert-failed', /** Database insert: execution as faild */
@@ -48,6 +46,7 @@ export enum ErrorCodes {
 	user_verification_failed = 'user/verification-failed', /** User verification failed */
 	user_verification_phone_already_used = 'phone-already-used', /** User verification failed: invalid mobile phone */
 	wallet_not_found = 'wallet/not-found', /** Wallet not found */
+	wallet_invalid = 'wallet/invalid', /** Wallet invalid */
 }
 
 export const HttpErrorCodes: { [key: string]: number } = {
