@@ -16,7 +16,7 @@ const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') 
 export interface IDonationRequest {
 	functionSignature: string
 	sig: string
-	nonce: number
+	nonce: string | number | bigint
 }
 
 const decodeFunctionSignature = (functionSignature: string): { to: string | undefined; amount: bigint | undefined } => {
