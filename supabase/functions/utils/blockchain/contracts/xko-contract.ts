@@ -9,6 +9,7 @@ const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_UR
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
 export class XKOContract {
+	static EIP721_VERSION = '1'
 	private logger: Logger | undefined
 	private contract: XKOPolygon
 	private provider: JsonRpcProvider
@@ -40,6 +41,13 @@ export class XKOContract {
 		if (!isAddress(address)) throw new Error('Invalid address.')
 
 		return this.contract.balanceOf(address)
+	}
+
+	getNonce(address: string): Promise<bigint> {
+		if (!address) throw new Error('Missing address.')
+		if (!isAddress(address)) throw new Error('Invalid address.')
+
+		return this.contract.getNonce(address)
 	}
 
 	private transferEstimateGas(from: Wallet, to: string, amount: bigint): Promise<bigint> {
