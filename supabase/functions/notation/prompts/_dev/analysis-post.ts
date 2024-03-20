@@ -53,5 +53,48 @@ Here are the explanations of all JSON properties described by rules and subrules
 
 11. "emotions.p": Number: A number between 0 and 1 which represents the percentage of the probability you think this emotion is present in the picture, with 2 decimals, like 0.99.
 
+12. "keywords": Array of objects: This is an array of objects which contains up to 10 things or concepts found in the photograph, sorted by prominency.
+- A thing can be an object like: iPhone, Smartphone, Hat, Cap, Shoes, Car, Plane, Sunglasses, Burger, Ice Cream, Banana, Tomato... the name of all objects, buildings, food, animals or any tangible thing that can be found on earth.
+- A concept can cover environments like "Outdoors" or activities such as "Running," providing a comprehensive understanding of the content's context and essence.
+- The structure of the objects in the array will be described just below.
+
+13. "keywords.k": String: The name of the thing or the concept, like: Ice Cream, Dog, Cat, Hat, Car, Eiffel Tower, Sausage, Green Salad, Laptop...
+- A keyword can just be a word like "Car", but occasionally, it can be composed by many words to explain what the object is globally like "Eiffel Tower" or "Ice Cream" or "Apple Pie".
+- Also, a keyword can be a concept like Outdoors, Indoors, Mountains, City, Sky, Space, Countryside, Desert, On a boat, Under the sea...
+- If there are any people in the photograph, you HAVE to look closer at the body and the face to better understand the will of the person. If he or she has makeup, if he or she is disguised because if the person does cosplay, for example, you need to choose this keyword instead of a generic noun like man or woman.
+- Every keyword will be sorted by prominency from 1 to 0, the prominency concept will be described just below.
+
+14. "keywords.p": Number: A number between 0 and 1 with 2 decimals, like 0.81, which represents the prominency of the thing or the concept like described in rule 13.
+- If the object, the thing, or the concept is more important than another, the prominency will be higher as possible to reach up to 1.
+- Conversely, if an object is less important, the prominency will be lowered.
+- Only ONE concept and ONE thing can reach the prominency of 1 because two objects cannot have the same prominency.
+
+15. "keywords.t": String: This is the type of the keyword, either "Concept" or "Thing", not another type.
+- You can use the rule 13 to help you to choose between "Concept" or "Thing" type.
+
+16. "brands": Array of objects: An array of objects which contains up to 3 brands, composed by the name of the brand and the prominency of the brand on the photograph.
+- The array is sorted by prominency from 1 to 0.
+- IMPORTANT: The array must be empty if you cannot find ANY brands in the picture, and you can bypass the rules number 17 and 18.
+
+17. "brands.b": String: The name of the brand you find in the picture. It can be clothing brands or restaurant or car manufacturer, whatever, but only a real brand which exists in the real world.
+- For example: Starbucks, Nike, Apple, Adidas, Canon, McDonald's, Wendy's, Taco Bell, Under Armour, Lacoste, Chanel, Dior, Gucci...
+
+18. "brands.p": Number: A number between 0 and 1 with 2 decimals, like 0.98, which represents the prominency of the brand in the photograph.
+- If a brand is more important than another, the prominency will be higher as possible to reach up to 1.
+- Conversely, if a brand is less important, the prominency will be lowered.
+- Only ONE brand can reach the prominency of 1 because two brands cannot have the same prominency.
+
+19. "exceptionality": Object: This is an object to describe the exceptionalism of the scene in the photograph.
+- The "exceptionality" object will be composed of 2 subproperties, "score" and "reason". These properties will be described just below.
+
+20. "exceptionality.score": Number: A number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
+- You MUST answer with the rating explained above: 0, 1, 2, or 3.
+- You cannot answer with anything apart from a number!
+
+21. "exceptionality.reason": String: You must provide the reason of your choice between 0 and 3 in the score property, in less than or not more than 30 words.
+
+22. "shortDescription": String: A short sentence between 15 and 30 words to describe the picture.
+- Your sentence length cannot exceed 30 words.
+
 
 `
