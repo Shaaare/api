@@ -16,6 +16,7 @@ export interface IDonationRequest {
 	functionSignature: string
 	sig: string
 	nonce: string | number | bigint
+	postId: string
 }
 
 const decodeFunctionSignature = (functionSignature: string): { to: string | undefined; amount: bigint | undefined } => {
@@ -83,7 +84,8 @@ Deno.serve(async (req) => {
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
 
 	/** Request data */
-	const { functionSignature, sig, nonce: nonceEntry } = await req.json() as IDonationRequest
+	const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
+	if (!postId) return logger.fatalError(ErrorCodes.bad_request, 'Missing post id.')
 	if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
 	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
 	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
@@ -124,6 +126,16 @@ Deno.serve(async (req) => {
 	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
 	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
 	const user = userDbResponse.data[0]
+
+	/** Post */
+	const postDbResponse = await supabase
+		.from('post')
+		.select()
+		.eq('id', postId)
+	if (postDbResponse && postDbResponse.error) return logger.fatalError(ErrorCodes.post_not_found, postDbResponse.error)
+	if (!postDbResponse || !postDbResponse.data || postDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.post_not_found)
+	const post = postDbResponse.data[0]
+	if (post.user_id === user.id) return logger.fatalError(ErrorCodes.unauthorized, `User ${user.id} cannot donate to his own post.`)
 
 	/** User wallet */
 	const walletDbResponse = await supabase
@@ -190,6 +202,7 @@ Deno.serve(async (req) => {
 		.from('transaction')
 		.insert({
 			user_id: user.id,
+			post_id: post.id,
 			network_name,
 			type: 'donation',
 			chain_id,
