@@ -1,9 +1,9 @@
+import { isAddress } from 'npm:ethers@6.11.1'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
-import {isAddress } from 'npm:ethers@6.11.1'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
@@ -46,10 +46,10 @@ Deno.serve(async (req) => {
 	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
 	logger.debug({ signer: wallet.address })
 
-	let nonce: bigint
+	let nonce: bigint | undefined | null
 	const xko = new XKOContract(logger)
 	nonce = await xko.getNonce(wallet.address)
-	if (!nonce) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
+	if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 	logger.debug(`Blockchain nonce: ${nonce}`)
 
 	/** Increment nonce with pending transaction length */
