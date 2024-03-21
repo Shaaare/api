@@ -107,35 +107,7 @@ Here are the explanations of all JSON properties described by rules and subrules
 - Evaluation Process: 1. Subject: Static object = "Thing"; Dynamic scene = "Moment". | 2. Reproducibility: Easily replicated = "Thing"; Unique, fleeting = "Moment". | 3. Description: Named by subject = "Thing"; Explained by scene or emotion = "Moment". | 4. Dominance: Determine which aspect (Thing or Moment) predominates based on the previous criteria.
 - Conclusion: Classify the photograph as "Thing" or "Moment" based on its dominant characteristic, acknowledging that some photographs may blend both but should be categorized by their most pronounced feature.
 
-26. "quality.colorsHarmony": String: Apply a rigorous professional standard to assess the use of color in a photograph, examining color harmony, temperature, and mood impact with a critical eye, using a scale of "very bad" to "very good."
-- Evaluation Criteria:
-=> Very Bad: Colors clash aggressively with no evidence of a color strategy. The use of color is a distraction, making the photograph aesthetically displeasing and disjointed from any potential mood or narrative.
-=> Bad: Colors do not work well together, with apparent mismatches and a lack of intentional color contrast or complement. The color choices fail to create a coherent mood and may indicate a lack of understanding of color theory.
-=> Medium: Colors exhibit a basic level of harmony with some thought to coordination, but lack the finesse and subtlety that elevate a photograph's composition. The mood conveyed by color temperature is noticeable, but not fully realized or utilized.
-=> Good: There is evidence of careful color choice regarding color theory, showing balance and intention. However, the photograph stops short of leveraging the full emotional potential of color temperature and relationships.
-=> Very Good: The photograph displays a superior understanding and application of color harmony, with a sophisticated use of color relationships that enhance the visual storytelling. The color temperature is masterfully chosen to evoke a strong, intentional mood.
-- Evaluation Process:
-=> Advanced Color Harmony Analysis: Scrutinize the colors for advanced harmony techniques beyond basic complementary colors, such as analogous, triadic, or split-complementary schemes that contribute to a more sophisticated composition.
-=> Precision in Color Temperature: Evaluate the precision with which the photograph's color temperature has been selected and manipulated to enhance the image's emotional weight and thematic undertones.
-=> Depth of Mood and Narrative: Critically assess how the colors enhance the photograph's narrative, looking for a depth of story that can only be conveyed through meticulous color choice.
-=> Professional Standard Assignment: Rate the photograph against professional standards of color use. Only images that show a high level of expertise in both technical execution and emotional resonance should be rated as "Good" or "Very Good."
-- Conclusion: This enhanced rule requires a high level of color use sophistication, reflecting professional photography standards. A photograph must demonstrate technical excellence and a deep understanding of color's emotional language to be rated favorably.
-
-27. "quality.composition": String: Evaluate and rate the composition of a photograph on a scale from "very bad" to "very good," incorporating advanced compositional techniques and the impact on the photograph's narrative and aesthetic.
-- Scale and Criteria:
-=> Very Bad: Composition lacks any discernible structure or intent, failing to draw the viewer’s eye or tell a story effectively. There is no apparent use of compositional techniques or understanding of visual balance.
-=> Bad: Basic composition is present, but there is a significant lack of creative or technical execution. The image fails to engage the viewer due to poor application of compositional rules and techniques.
-=> Medium: Composition shows an understanding of basic rules like the Rule of Thirds, but the image lacks the sophisticated use of advanced techniques like dynamic symmetry, leading lines, or effective framing.
-=> Good: The composition is strong and deliberate, utilizing advanced techniques to create visual interest. There's evidence of thoughtful consideration of negative space, depth, and layering, enhancing the narrative.
-=> Very Good: The composition is exceptional, demonstrating a masterful use of advanced techniques. The structure is purposeful, creating a compelling narrative and emotional resonance. Every element is placed with precision, and the composition contributes significantly to the image's success.
-- Evaluation Process:
-=> Evaluate Technical Sophistication: Assess the application of both foundational and advanced compositional techniques, such as the Rule of Thirds, symmetry, leading lines, and framing.
-=> Consider Narrative and Aesthetic Impact: Determine how the composition enhances the storytelling and aesthetic appeal of the photograph.
-=> Analyze Balance and Structure: Reflect on the balance and structure within the composition, including the use of negative space and the interaction of elements across the frame.
-=> Assign Rating: Based on the sophistication of compositional techniques and the overall effectiveness of the composition, assign a rating from "very bad" to "very good."
-- Conclusion: This rule recognizes the art of composition as a critical element in professional photography, where the intentional arrangement of visual elements creates an image that is both technically sound and emotionally engaging.
-
-28. "quality.authenticity": String: Determine whether a photograph is "Authentic," representing a real, honest moment as it occurred, or "Fabricated," meaning it's been constructed or significantly altered to convey a specific message or aesthetic.
+26. "quality.authenticity": String: Determine whether a photograph is "Authentic," representing a real, honest moment as it occurred, or "Fabricated," meaning it's been constructed or significantly altered to convey a specific message or aesthetic.
 - Evaluation Criteria:
 => "Authentic" Photograph: Real Scenes and Honest Moments: The photograph captures events or scenes as they naturally occur, without deliberate staging or significant intervention by the photographer. | Minimal Manipulation: Adjustments to lighting or minor scene alterations (like turning on a light) are acceptable, but they don't fundamentally change the reality of the scene. | Candid Nature: The image feels spontaneous, capturing life as it happens, often without subjects being aware of the camera.
 => "Fabricated" Photograph: Constructed Scenes: The photograph features scenes or subjects that have been intentionally staged, conceptualized, or altered to achieve a specific effect or narrative. | Significant Manipulation: Use of techniques like Photoshop, studio setups, artificial lighting, and direction to subjects or alteration of the environment to enhance the scene or narrative. | Commercial and Conceptual Intent: The image is created with a particular purpose in mind, often seen in commercial or artistic photography where the authenticity of the scene is secondary to the message or aesthetic being conveyed.
@@ -145,79 +117,6 @@ Here are the explanations of all JSON properties described by rules and subrules
 => Intention and Execution: Reflect on the photographer's intent and how the photograph was executed. Was the goal to document reality, or to create something beyond it?
 - Final Determination: Based on the scene's realism, level of manipulation, and the photographer's intent, classify the photograph as either "Authentic" or "Fabricated."
 - Conclusion: This evaluation recognizes the continuum between authenticity and fabrication in photography, acknowledging that while some photographs aim to truthfully document reality, others are created to convey specific visions or narratives.
-
-29. "quality.exposure": String: Critically assess a photograph's exposure level with an exacting professional standard, considering the nuanced use of light and shadow, technical skill, and the photographer's intent, using a scale of "very bad" to "very good".
-- Scale and Criteria:
-=> Very Bad: The exposure is so poorly managed that it detracts significantly from the image. There is a total disregard for detail retention in both highlights and shadows, with no artistic or technical merit.
-=> Bad: Exposure mistakes are evident, with poor handling of either shadows or highlights. The image fails to convey a deliberate mood or narrative, suggesting a lack of control over the exposure settings.
-=> Medium: The exposure shows competency, with an adequate balance of light and shadow, but it lacks the refinement expected in professional work. The intent behind the exposure is ambiguous or not fully realized.
-=> Good: The exposure is skillfully handled, showing good control of lighting and a clear understanding of its impact on the image's narrative and mood. However, it may not reach the level of mastery that commands a "very good" rating.
-=> Very Good: The exposure demonstrates a masterful control of light, with exquisite detail preservation and dynamic range. It reflects a deliberate and sophisticated choice to elevate the narrative and emotional resonance of the image to the highest standard.
-- Evaluation Process:
-=> Technical Mastery of Light: Examine the technical proficiency demonstrated in the exposure, including the dynamic range, highlight and shadow detail, and absence of digital noise.
-=> Purposeful Exposure Choices: Consider how intentional the exposure is in terms of artistic vision. Does the exposure level add to the image's narrative, or is it merely a result of technical execution?
-=> Contribution to Artistic Narrative: Evaluate the contribution of exposure to the overall artistic narrative of the image. Does it enhance the story or concept in a way that could only be achieved with precise exposure control?
-=> Professional Standard Rating: Rate the photograph against the highest standards of photographic exposure. Only award the highest ratings to images that exemplify exceptional expertise and artistic intention.
-- Conclusion: This enhanced rule elevates the evaluation of exposure in photography to a professional level, requiring an image to not only be technically precise but also to utilize exposure as an expressive tool that enhances the photograph's narrative and emotive power.
-
-30. "quality.focus": String: Critically evaluate the sharpness of the subject and the depth of field in a photograph, judging how well these elements serve the artistic intent and technical execution, from "very bad" to "very good".
-- Scale and Criteria:
-=> Very Bad: The focus is poorly executed; the subject is unintentionally blurry or indistinct. Depth of field is mismanaged, resulting in a confusing or unappealing image with no clear focus point.
-=> Bad: The subject is in focus, but the depth of field is inadequately considered, leading to a distracting background or a flat image lacking depth. The focus does not appear deliberate or thoughtfully applied.
-=> Medium: Focus on the subject is achieved, and the depth of field is acceptable, but not used creatively. The image is competent but does not showcase any particular artistry or intentional control over focus.
-=> Good: The focus is sharp where it needs to be, and the depth of field is used effectively to enhance the subject or scene. The use of focus shows a level of professional understanding and contributes positively to the photograph.
-=> Very Good: The photograph demonstrates exceptional control and creativity with focus. The subject is impeccably sharp, with a depth of field that perfectly complements the artistic vision. The focus adds a distinguished quality to the image and enhances its narrative impact.
-- Evaluation Process:
-=> Subject Sharpness: Verify that the subject is sharply focused, except when artistic intention justifies otherwise.
-=> Depth of Field Use: Examine the depth of field and its effect on the photograph's aesthetic and emotional qualities.
-=> Intentionality and Technique: Consider if the focus and depth of field reflect a high level of technical skill and a clear artistic intention.
-=> Rate the Focus: Apply the scale from "very bad" to "very good," assessing how the focus contributes to the overall quality and impact of the photograph.
-- Conclusion: This rule holds the use of focus in photography to a high professional standard, recognizing that the clarity of the subject and the manipulation of the depth of field are central to creating an impactful and visually compelling image.
-
-31. "quality.light": String: Evaluate the quality of lighting in a photograph, considering light direction, strength, color, and its impact on the subject and overall image, from "very bad" to "very good".
-- Scale and Criteria:
-=> Very Bad: The lighting creates unflattering effects, with no discernible purpose or artistic intention. It causes problematic shadows or highlights that obscure details and detract from the subject.
-=> Bad: The lighting in the photograph is poorly managed, with harsh shadows or overblown highlights that fail to support the mood or composition. The light direction seems accidental, not a conscious artistic choice.
-=> Medium: Lighting is adequate with an even exposure but lacks creativity or interest. It serves the basic need for illumination without enhancing the photograph artistically.
-=> Good: The light direction and quality add interest and depth to the photograph. Shadows and highlights are used effectively to define forms and convey a sense of dimension.
-=> Very Good: The lighting is masterfully controlled and used creatively, contributing to the mood, narrative, and emotional impact of the image. The light's direction, color, and quality are in perfect harmony with the subject and the photographer's vision.
-- Evaluation Process:
-=> Light Direction and Quality: Assess the direction from which the light is coming and the quality it imparts to the image—be it flat or dynamic, soft or hard.
-=> Light and Shadow Interplay: Observe how light and shadow interact to create depth, texture, and interest in the composition.
-=> Color and White Balance: Evaluate how the lighting affects the colors within the photograph and whether the white balance has been adjusted appropriately to maintain color accuracy.
-=> Artistic and Emotional Impact: Consider the emotional tone set by the lighting—is it dramatic, moody, ethereal, etc.—and how this aligns with the artistic intent of the image.
-=> Rate the Lighting: Using the scale from "very bad" to "very good," rate how effectively the lighting is utilized in the photograph, considering both technical execution and artistic expression.
-- Conclusion: This rule applies a professional standard to the assessment of lighting in photography. Effective lighting is recognized as a critical element that shapes the visual impact, emotional tone, and narrative clarity of an image.
-
-32. "quality.attentionToDetail": String: Judge the effectiveness of a photograph's attention to detail, considering how well it captures the intricacies of the subject and whether those details contribute to a deeper appreciation of the image, from "very bad" to "very good".
-- Scale and Criteria:
-=> Very Bad: The photograph neglects important details or the details are lost due to poor focus or composition, failing to capture the viewer's attention or interest.
-=> Bad: Details may be present but are not highlighted effectively. The photograph does not draw the viewer in or encourage them to appreciate the finer elements of the scene.
-=> Medium: The photograph shows an average representation of details. It captures the scene but does not convey the depth or beauty of the details that might otherwise make the image stand out.
-=> Good: Attention to detail is evident and enhances the photograph. Details are used to draw the viewer's interest and add a level of sophistication to the image.
-=> Very Good: The photograph demonstrates exceptional attention to detail, highlighting subtleties that might typically go unnoticed. The fine details are showcased in a way that elevates the photograph to a professional and breathtaking level.
-- Evaluation Process:
-=> Identify the Details: Recognize and evaluate the fine details captured in the photograph, such as textures, patterns, and small objects.
-=> Detail Enhancement: Assess how lighting, focus, and composition have been used to enhance and draw attention to the details.
-=> Emotional and Narrative Contribution: Consider how the details contribute to the emotional depth or narrative of the image. Are they integral to the story being told?
-=> Technical Execution: Evaluate the technical aspects, such as the use of macro lenses or creative lighting, that have been employed to capture the details.
-=> Rate the Detail Attention: Using the scale from "very bad" to "very good," rate the photograph on its ability to capture and accentuate details, enhancing the overall impact of the image.
-- Conclusion: This rule imposes a high standard for evaluating the attention to detail in photography. A photograph rated "very good" must not only showcase the finer points of its subject but also engage the viewer in a way that transcends the ordinary, demonstrating the true art of observation and craftsmanship.
-
-33. "quality.uniquePerspective": String: Assess the uniqueness of the perspective in a photograph, evaluating how the chosen viewpoint contributes to the narrative, composition, and engagement of the image, from "very bad" to "very good".
-- Scale and Criteria:
-=> Very Bad: The perspective is mundane and typical, offering no unique view or fresh angle. It fails to add any interest or narrative strength to the photograph.
-=> Bad: The perspective is slightly different from the norm, but doesn't significantly enhance the photograph's storytelling or visual interest.
-=> Medium: The photograph shows an effort to provide a unique perspective, creating an image that is more engaging than one taken from a standard viewpoint, but the perspective might not be fully leveraged to its potential.
-=> Good: The perspective is thoughtfully chosen and successfully creates a captivating composition. It provides insight or a viewpoint that elevates the photograph, drawing the viewer into the scene.
-=> Very Good: The perspective is highly innovative, offering a view that is rarely seen and excellently executed. It adds a distinct dimension to the narrative, greatly enhancing the viewer's experience and engagement.
-- Evaluation Process:
-=> Consider the Angle of View: Evaluate whether the photograph was taken from a unique angle that differs from the standard human eye level, such as a low ground-level perspective or a high aerial view.
-=> Assess the Narrative Impact: Determine how the perspective contributes to the story of the photograph. Does it add depth, reveal unseen details, or create a more immersive experience?
-=> Composition and Engagement: Analyze the composition for how it leverages the perspective to create an engaging and visually pleasing image.
-=> Technical Execution and Creativity: Consider the technical aspects and creativity involved in achieving the perspective, including the use of any specific techniques or equipment.
-=> Rate the Perspective: Using the scale from "very bad" to "very good," rate the photograph on its effectiveness in utilizing a unique perspective to enhance the overall impact of the image.
-- Conclusion: This rule evaluates the unique perspective in photography with a critical eye, understanding that a powerful viewpoint can transform an ordinary scene into a compelling story that resonates with the audience.
 </explanations>
 
 Here is the template of the output:
@@ -260,14 +159,7 @@ Here is the template of the output:
     "longDescription": undefined,
     "quality": {
         "type": undefined,
-        "colorsHarmony": undefined,
-        "composition": undefined,
-        "authenticity": undefined,
-        "exposure": undefined,
-        "focus": undefined,
-        "light": undefined,
-        "attentionToDetail": undefined,
-        "uniquePerspective": undefined
+        "authenticity": undefined
     }
 }
 </json-template>
