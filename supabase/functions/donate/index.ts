@@ -1,11 +1,10 @@
+import { ethers, Wallet, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
-import { recoverTypedSignature, SignTypedDataVersion } from 'npm:@metamask/eth-sig-util@7.0.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
-import { ethers, Wallet, isAddress, TypedDataDomain, TypedDataField } from 'npm:ethers@6.11.1'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { formatEther } from 'npm:ethers@6.11.1'
@@ -36,6 +35,43 @@ const decodeFunctionSignature = (functionSignature: string): { to: string | unde
 	}
 
 	return { to, amount }
+}
+
+const verifySignature = async ({
+	contractAddress,
+	tokenName,
+	chainId,
+	functionSignature,
+	from,
+	nonce,
+	signature,
+}: { contractAddress: string, tokenName: string; chainId: bigint, functionSignature: string, from: string, nonce: bigint, signature: string }) => {
+
+	const domain: ethers.TypedDataDomain = {
+		name: tokenName,
+		version: XKOContract.EIP721_VERSION,
+		chainId,
+		verifyingContract: contractAddress,
+	}
+
+	const MetaTransactionType = [
+		{ name: 'nonce', type: 'uint256' },
+		{ name: 'from', type: 'address' },
+		{ name: 'functionSignature', type: 'bytes' },
+	]
+
+	const types: Record<string, ethers.TypedDataField[]> = {
+		MetaTransaction: MetaTransactionType,
+	}
+
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const message: Record<string, any> = {
+		nonce: nonce.toString(),
+		from,
+		functionSignature,
+	}
+
+	return verifyTypedData(domain, types, message, signature)
 }
 
 Deno.serve(async (req) => {
@@ -111,45 +147,18 @@ Deno.serve(async (req) => {
 	logger.debug({ nonce, currentNonce })
 
 	/** Verify signature */
-	const domain: TypedDataDomain = {
-		name,
-		version: XKOContract.EIP721_VERSION,
+	const signerAddress = await verifySignature({
+		contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS,
+		tokenName: name,
 		chainId,
-		verifyingContract: BLOCKCHAIN_CONTRACT_ADDRESS,
-	}
-	const types: Record<string, TypedDataField[]> = {
-		EIP712Domain: [
-			{ name: 'name', type: 'string' },
-			{ name: 'version', type: 'string' },
-			{ name: 'chainId', type: 'uint256' },
-			{ name: 'verifyingContract', type: 'address' },
-		],
-		MetaTransaction: [
-			{ name: 'nonce', type: 'uint256' },
-			{ name: 'from', type: 'address' },
-			{ name: 'functionSignature', type: 'bytes' },
-		],
-	}
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const data: any = {
-		types,
-		domain,
-		primaryType: 'MetaTransaction',
-		message: {
-			nonce: nonce.toString(),
-			from: wallet.address,
-			functionSignature,
-		},
-	}
-	const signerAddress = recoverTypedSignature({
-		data,
+		functionSignature,
+		from: wallet.address,
+		nonce,
 		signature: sig,
-		version: SignTypedDataVersion.V4,
 	})
+	logger.debug({ signerAddress })
 	if (!signerAddress || !isAddress(signerAddress))
 		return logger.fatalError(ErrorCodes.blockchain_invalid_signature, `Signer address ${signerAddress} is not a valid signer address.`)
-	logger.debug({ signerAddress })
-
 	if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
 		return logger.fatalError(
 			ErrorCodes.unauthorized,
