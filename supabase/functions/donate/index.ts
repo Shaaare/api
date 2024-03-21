@@ -43,9 +43,8 @@ Deno.serve(async (req) => {
 	logger.debug('Start `donate` EF')
 
 	/** Requirement security check */
-	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS)) {
+	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
-	}
 
 	/** Request data */
 	const { functionSignature, sig, nonce: nonceEntry } = await req.json() as IDonationRequest
