@@ -40,7 +40,7 @@ const decodeFunctionSignature = (functionSignature: string): { to: string | unde
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `donation` EF')
+	logger.debug('Start `donate` EF')
 
 	/** Requirement security check */
 	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS)) {
