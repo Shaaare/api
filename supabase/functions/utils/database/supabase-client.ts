@@ -20,8 +20,8 @@ export const createUserClient = (req: Request): SupabaseClient<Database> | undef
 	)
 }
 
-export const getAuthUser = async (supabase: SupabaseClient, req: Request, i18n: i18n): Promise<User> => {
-	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+export const getAuthUser = async (supabase: SupabaseClient, req: Request, i18n?: i18n): Promise<User> => {
+	const MSG_AUTH_FAILED = i18n ? i18n.t('user.auth-failed') : 'Authentication failed'
 
 	const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '')
 	const userResponse = await supabase.auth.getUser(jwt)

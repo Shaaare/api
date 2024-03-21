@@ -1,0 +1,210 @@
+import { User } from 'npm:@supabase/supabase-js@2.39.7'
+import { recoverTypedSignature, SignTypedDataVersion } from 'npm:@metamask/eth-sig-util@7.0.1'
+import { Logger } from '../utils/error/logger.ts'
+import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
+import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
+import { ethers, Wallet, isAddress, TypedDataDomain, TypedDataField } from 'npm:ethers@6.11.1'
+import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { formatEther } from 'npm:ethers@6.11.1'
+import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+
+export interface IDonationRequest {
+	functionSignature: string
+	sig: string
+	nonce: string | number | bigint
+}
+
+const decodeFunctionSignature = (functionSignature: string): { to: string | undefined; amount: bigint | undefined } => {
+	let to: string | undefined
+	let amount: bigint | undefined
+
+	const abiInterface = new ethers.Interface(ERC20Artifact.abi)
+	const data = abiInterface.parseTransaction({ data: functionSignature })
+	if (!data || data.name !== 'transfer') throw new Error('Invalid function signature.')
+
+	if (data && data.args && data.args.length > 0) {
+		for (let index = 0; index < data.args.length; index++) {
+			const arg = data.args[index]
+			if (index === 0 && arg) to = arg
+			if (index === 1 && arg) amount = BigInt(arg)
+		}
+	}
+
+	return { to, amount }
+}
+
+Deno.serve(async (req) => {
+	const logger = new Logger()
+	logger.debug('Start `donate` EF')
+
+	/** Requirement security check */
+	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
+		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
+
+	/** Request data */
+	const { functionSignature, sig, nonce: nonceEntry } = await req.json() as IDonationRequest
+	if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
+	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
+	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
+	const nonce = BigInt(nonceEntry)
+
+	/** Decode function signature */
+	let to: string | undefined
+	let amount: bigint | undefined
+	try {
+		const args = decodeFunctionSignature(functionSignature)
+		if (args && args.to) to = args.to
+		if (args && args.amount) amount = args.amount
+	} catch (e) {
+		logger.error(ErrorCodes.bad_request, e)
+		return logger.fatalError(ErrorCodes.bad_request, 'Invalid function signature.')
+	}
+	if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing to address.')
+	if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
+	logger.debug({ to })
+	logger.debug({ amount })
+
+	/** Authenticate user */
+	let authUser: User
+	const supabase = createUserClient(req)
+	if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, 'Cannot initialize Supabase client.')
+	try {
+		authUser = await getAuthUser(supabase, req)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.unauthorized, e)
+	}
+	logger.debug(`User uuid: ${authUser.id}`)
+
+	/** User data */
+	const userDbResponse = await supabase
+		.from('user')
+		.select()
+		.eq('auth_id', authUser.id)
+	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
+	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
+	const user = userDbResponse.data[0]
+
+	/** User wallet */
+	const walletDbResponse = await supabase
+		.from('wallet')
+		.select()
+		.eq('user_id', user.id)
+	if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
+	if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
+	const wallet = walletDbResponse.data[0]
+	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
+	logger.debug({ signer: wallet.address })
+
+	/** XKO Contract */
+	const xko = new XKOContract(logger)
+	const name = await xko.name() // TODO: Optimisation, set in Doppler
+	const chainId = await xko.chainId() // TODO: Optimisation, set in Doppler
+
+	/** Check nonce */
+	const currentNonce = await xko.getNonce(wallet.address)
+	if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
+	logger.debug({ nonce, currentNonce })
+
+	/** Verify signature */
+	const domain: TypedDataDomain = {
+		name,
+		version: XKOContract.EIP721_VERSION,
+		chainId,
+		verifyingContract: BLOCKCHAIN_CONTRACT_ADDRESS,
+	}
+	const types: Record<string, TypedDataField[]> = {
+		EIP712Domain: [
+			{ name: 'name', type: 'string' },
+			{ name: 'version', type: 'string' },
+			{ name: 'chainId', type: 'uint256' },
+			{ name: 'verifyingContract', type: 'address' },
+		],
+		MetaTransaction: [
+			{ name: 'nonce', type: 'uint256' },
+			{ name: 'from', type: 'address' },
+			{ name: 'functionSignature', type: 'bytes' },
+		],
+	}
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const data: any = {
+		types,
+		domain,
+		primaryType: 'MetaTransaction',
+		message: {
+			nonce: nonce.toString(),
+			from: wallet.address,
+			functionSignature,
+		},
+	}
+	const signerAddress = recoverTypedSignature({
+		data,
+		signature: sig,
+		version: SignTypedDataVersion.V4,
+	})
+	if (!signerAddress || !isAddress(signerAddress))
+		return logger.fatalError(ErrorCodes.blockchain_invalid_signature, `Signer address ${signerAddress} is not a valid signer address.`)
+	logger.debug({ signerAddress })
+
+	if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
+		return logger.fatalError(
+			ErrorCodes.unauthorized,
+			`This transaction is corrupted or user ${user.id} is not the owner.`,
+		)
+
+	/** XKO Execute Meta-transaction */
+	const sent_at = new Date().toISOString()
+	const from: Wallet = xkoRelayer
+
+	/** Decompose signature */
+	const r = `0x${sig.slice(2, 66)}`
+	const s = `0x${sig.slice(66, 130)}`
+	const v = sig.slice(130, 132)
+	console.log({ r, s, v })
+
+	/** Send Meta-transaction */
+	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
+	if (!tx) {
+		return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
+	}
+	logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from.address} to ${to}.`)
+
+	/** Save transaction to database */
+	const chain_id = parseInt((await xko.chainId()).toString())
+	const network_name = getBlockchainName(chain_id)
+	const token_symbol = await xko.symbol()
+	const insertResponse = await supabaseService
+		.from('transaction')
+		.insert({
+			user_id: user.id,
+			network_name,
+			type: 'donation',
+			chain_id,
+			hash: tx.hash.toLowerCase(),
+			status: 'pending',
+			contract_address: xko.address,
+			token_symbol,
+			from: from.address,
+			to,
+			amount: parseFloat(formatEther(amount)),
+			created_at: sent_at,
+			updated_at: sent_at,
+			sent_at,
+		})
+		.select()
+	if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, insertResponse.error)
+	if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Cannot insert transaction ${tx.hash.toLowerCase()}.`)
+	logger.success(`Donation transaction ${tx.hash.toLowerCase()} is sent.`)
+
+	return new Response(
+		JSON.stringify({
+			hash: tx.hash,
+			status: 'pending',
+		}),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
+})
