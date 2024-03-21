@@ -150,8 +150,8 @@ Deno.serve(async (req) => {
 
 	/** XKO Contract */
 	const xko = new XKOContract(logger)
-	const name = await xko.name() // TODO: Optimisation, set in Doppler
-	const chainId = await xko.chainId() // TODO: Optimisation, set in Doppler
+	const name = await xko.name()
+	const chainId = await xko.chainId()
 
 	/** Check nonce */
 	const currentNonce = await xko.getNonce(wallet.address)
