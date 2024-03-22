@@ -11,6 +11,7 @@ import { Logger } from '../utils/error/logger.ts'
 
 const BLOCKCHAIN_HOOK_ID = Deno.env.get('BLOCKCHAIN_HOOK_ID') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
+const BLOCKCHAIN_TRANSACTION_MAX_PENDING = parseInt(Deno.env.get('BLOCKCHAIN_TRANSACTION_MAX_PENDING') || '600')
 
 export interface IRewardWebhookRequest {
 	webhookId: string;
@@ -42,15 +43,16 @@ export interface IRewardWebhookRequest {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `reward-confirmation` EF')
+
+	/** I18n translator */
+	const i18n = i18nInitializer()
 
 	try {
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		logger.debug(`IP: ${ip}`)
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
-		const i18n = i18nInitializer()
 
 		/** Check hook ip address */
 		if (!verifyHookWhitelisted(ip)) return logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
@@ -112,6 +114,52 @@ Deno.serve(async (req) => {
 				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
 		}
 
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
+	}
+
+	try {
+	/** Pending transaction not processed for a few minutes */
+		const pendingTxDbResponse = await supabaseService
+			.from('transaction')
+			.select('*')
+			.eq('status', 'pending')
+			.lte('created_at', new Date(new Date().getTime() - BLOCKCHAIN_TRANSACTION_MAX_PENDING * 1000).toISOString())
+		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
+			for (const tx of pendingTxDbResponse.data) {
+				const { hash } = tx
+				if (hash) {
+					const tx = await getTransactionInfo(hash)
+					if (tx && (!tx.blockHash || tx.blockHash === '')) {
+						const date = new Date().toISOString()
+						const status = tx.status === 1 ? 'success' : 'failed'
+						const { data, error } = await supabaseService.from('transaction').update({
+							status,
+							updated_at: date,
+							completed_at: date,
+						}).match({
+							hash: hash.toLowerCase(),
+						}).select()
+						if (error) return logger.fatalError(ErrorCodes.db_update_failed, error)
+						if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${hash}`)
+						logger.success(`Transaction ${hash} with status failed updated in database.`)
+
+						/** Notify user */
+						if (status === 'success' && data) {
+							const { user_id, amount, token_symbol } = data[0]
+							const message = i18n.t('reward.user-reward-success', { amount, symbol: token_symbol })
+							sendNotification({ user_id, body: message }, supabaseService, logger)
+								.then((res) => {
+									logger.success(`Notification sent to user ${user_id}.`)
+									logger.debug({ notification: res })
+								})
+								.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+						}
+					}
+				}
+			}
+			logger.debug(`Pending transaction(s): ${pendingTxDbResponse.data.length}`)
+		}
 	} catch (e) {
 		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
