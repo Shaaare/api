@@ -184,11 +184,11 @@ Deno.serve(async (req) => {
 	/** Decompose signature */
 	const r = `${sig.substring(0, 66)}`
 	const s = `0x${sig.substring(66, 130)}`
-	const v = parseInt(sig.substring(130, 132), 16)
+	const v = BigInt(sig.substring(130, 132))
 	logger.debug({ r, s, v })
 
 	/** Send Meta-transaction */
-	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v.toString())
+	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
 	if (!tx) {
 		return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
 	}
