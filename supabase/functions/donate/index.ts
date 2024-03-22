@@ -89,7 +89,10 @@ Deno.serve(async (req) => {
 	if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
 	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
 	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
-	const nonce = BigInt(nonceEntry)
+
+	let nonce: bigint
+	if (typeof nonceEntry === 'string') nonce = BigInt(nonceEntry.replace(/\D/g, ''))
+	else nonce = BigInt(nonceEntry)
 
 	/** Decode function signature */
 	let to: string | undefined
@@ -184,7 +187,7 @@ Deno.serve(async (req) => {
 	/** Decompose signature */
 	const r = `${sig.substring(0, 66)}`
 	const s = `0x${sig.substring(66, 130)}`
-	const v = BigInt(sig.substring(130, 132))
+	const v = BigInt(parseInt(sig.substring(130, 132), 16))
 	logger.debug({ r, s, v })
 
 	/** Send Meta-transaction */
