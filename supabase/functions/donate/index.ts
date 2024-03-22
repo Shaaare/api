@@ -90,6 +90,7 @@ Deno.serve(async (req) => {
 	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
 	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
 
+	/** Parse nonce */
 	let nonce: bigint
 	if (typeof nonceEntry === 'string') nonce = BigInt(nonceEntry.replace(/\D/g, ''))
 	else nonce = BigInt(nonceEntry)
