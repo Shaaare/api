@@ -11,6 +11,7 @@ import { formatEther } from 'npm:ethers@6.11.1'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
 
 export interface IDonationRequest {
 	functionSignature: string
@@ -137,6 +138,20 @@ Deno.serve(async (req) => {
 	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
 	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
 	const user = userDbResponse.data[0]
+
+	/** Check max donate per day */
+	const now = new Date()
+	const twentyFourHours = 24 * 60 * 60 * 1000
+	const twentyFourHoursAgo = new Date(now.getTime() - twentyFourHours).toISOString().replace(/Z$/, '')
+	const donationDbResponse = await supabase
+		.from('transaction')
+		.select('amount')
+		.eq('user_id', user.id)
+		.eq('type', 'donation')
+		.gte('created_at', twentyFourHoursAgo)
+	if (donationDbResponse && donationDbResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, donationDbResponse.error)
+	if (donationDbResponse && donationDbResponse.data && donationDbResponse.data.length >= DONATE_MAX_PER_DAY)
+		return logger.fatalError(ErrorCodes.donate_max_per_day_exceeded, `User ${user.id} cannot donate more than ${DONATE_MAX_PER_DAY} times per day.`)
 
 	/** Post */
 	const postDbResponse = await supabase
