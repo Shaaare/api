@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 						}).select()
 						if (error) return logger.fatalError(ErrorCodes.db_update_failed, error)
 						if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Transaction not found for hash: ${hash}`)
-						logger.success(`Transaction ${hash} with status failed updated in database.`)
+						logger.success(`Transaction ${hash} with status ${status} updated in database.`)
 
 						/** Notify user */
 						if (status === 'success' && data) {
