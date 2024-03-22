@@ -38,7 +38,7 @@ const decodeFunctionSignature = (functionSignature: string): { to: string | unde
 	return { to, amount }
 }
 
-const verifySignature = async ({
+const verifySignature = ({
 	contractAddress,
 	tokenName,
 	chainId,
@@ -107,7 +107,14 @@ Deno.serve(async (req) => {
 		return logger.fatalError(ErrorCodes.bad_request, 'Invalid function signature.')
 	}
 	if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing to address.')
+	if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid to address.')
 	if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
+	if (to) {
+		/** Check if wallet from to address exist in database */
+		const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
+		if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
+		if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0) return logger.fatalError(ErrorCodes.unauthorized, `Wallet from to address ${to} not found.`)
+	}
 	logger.debug({ to })
 	logger.debug({ amount })
 
@@ -163,7 +170,7 @@ Deno.serve(async (req) => {
 	logger.debug({ nonce, currentNonce })
 
 	/** Verify signature */
-	const signerAddress = await verifySignature({
+	const signerAddress = verifySignature({
 		contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS,
 		tokenName: name,
 		chainId,
