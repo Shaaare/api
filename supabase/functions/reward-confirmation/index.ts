@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
 		logger.debug(`IP: ${ip}`)
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''
 		const request = await req.json() as IRewardWebhookRequest
+		logger.debug({ request })
 
 		/** Check hook ip address */
 		if (!verifyHookWhitelisted(ip)) return logger.fatalError(ErrorCodes.unauthorized, `IP not authorized: ${ip}`)
@@ -66,6 +67,8 @@ Deno.serve(async (req) => {
 		/** Check alchemy signature */
 		const isValidSignature = verifySignature(JSON.stringify(request), alchemySignature, BLOCKCHAIN_HOOK_SIGNING_KEY)
 		if (!isValidSignature) return logger.fatalError(ErrorCodes.unauthorized, `Signature not authorized: ${alchemySignature}`)
+
+		logger.debug({ event: request?.event })
 
 		/** Fees */
 		let fees = 0.0
