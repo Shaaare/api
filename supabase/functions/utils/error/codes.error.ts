@@ -10,7 +10,7 @@ export enum ErrorCodes {
 	db_insert_failed = 'database/insert-failed', /** Database insert: execution as faild */
 	db_update_failed = 'database/update-failed', /** Database update: execution as faild */
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
-	notification_failed = 'notification/failed', /** Notification: failed */
+	donate_max_per_day_exceeded = 'donate/max-per-day-exceeded', /** Donate max per day exceeded */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	kyc_already_exists = 'kyc/already-exists', /** KYC status: already exists */
 	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */
@@ -20,6 +20,7 @@ export enum ErrorCodes {
 	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
 	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
+	notification_failed = 'notification/failed', /** Notification: failed */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
