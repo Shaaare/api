@@ -77,11 +77,11 @@ export class XKOContract {
 		})
 	}
 
-	private executeMetaTransactionEstimateGas(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<bigint> {
+	private executeMetaTransactionEstimateGas(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: bigint): Promise<bigint> {
 		return this.contract.connect(from).executeMetaTransaction.estimateGas(signerAddress, functionSignature, sigR, sigS, sigV)
 	}
 
-	async executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: string): Promise<TransactionResponse> {
+	async executeMetaTransaction(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: bigint): Promise<TransactionResponse> {
 		if (!from) throw new Error('Missing from address.')
 		if (!isAddress(from.address)) throw new Error('Invalid from address.')
 		if (!signerAddress) throw new Error('Missing signer address.')

@@ -1,4 +1,4 @@
-import { isAddress } from 'npm:ethers@6.11.1'
+import { JsonRpcProvider, isAddress } from 'npm:ethers@6.11.1'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
@@ -6,6 +6,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -55,12 +56,21 @@ Deno.serve(async (req) => {
 	/** Increment nonce with pending transaction length */
 	const pendingTxDbResponse = await supabase
 		.from('transaction')
-		.select('id')
+		.select('*')
 		.eq('user_id', user.id)
 		.eq('status', 'pending')
 		.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
 	if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
-		nonce += BigInt(pendingTxDbResponse.data.length)
+		const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+		for (const tx of pendingTxDbResponse.data) {
+			const { hash } = tx
+			if (hash) {
+				const tx = await provider.getTransactionReceipt(hash)
+				if (tx && (!tx.blockHash || tx.blockHash === '')) {
+					nonce += BigInt(1)
+				}
+			}
+		}
 		logger.debug(`Pending transaction(s): ${pendingTxDbResponse.data.length}`)
 		logger.debug(`Nonce incremented: ${nonce}`)
 	}

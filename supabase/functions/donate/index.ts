@@ -89,7 +89,11 @@ Deno.serve(async (req) => {
 	if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
 	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
 	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
-	const nonce = BigInt(nonceEntry)
+
+	/** Parse nonce */
+	let nonce: bigint
+	if (typeof nonceEntry === 'string') nonce = BigInt(nonceEntry.replace(/\D/g, ''))
+	else nonce = BigInt(nonceEntry)
 
 	/** Decode function signature */
 	let to: string | undefined
@@ -184,11 +188,11 @@ Deno.serve(async (req) => {
 	/** Decompose signature */
 	const r = `${sig.substring(0, 66)}`
 	const s = `0x${sig.substring(66, 130)}`
-	const v = parseInt(sig.substring(130, 132), 16)
+	const v = BigInt(parseInt(sig.substring(130, 132), 16))
 	logger.debug({ r, s, v })
 
 	/** Send Meta-transaction */
-	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v.toString())
+	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
 	if (!tx) {
 		return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
 	}
