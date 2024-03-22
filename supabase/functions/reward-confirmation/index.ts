@@ -11,7 +11,7 @@ import { Logger } from '../utils/error/logger.ts'
 
 const BLOCKCHAIN_HOOK_ID = Deno.env.get('BLOCKCHAIN_HOOK_ID') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
-const BLOCKCHAIN_TRANSACTION_MAX_PENDING = parseInt(Deno.env.get('BLOCKCHAIN_TRANSACTION_MAX_PENDING') || '600')
+const BLOCKCHAIN_TRANSACTION_MAX_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_TRANSACTION_MAX_PENDING_TIME') || '600')
 
 export interface IRewardWebhookRequest {
 	webhookId: string;
@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
 			.from('transaction')
 			.select('*')
 			.eq('status', 'pending')
-			.lte('created_at', new Date(new Date().getTime() - BLOCKCHAIN_TRANSACTION_MAX_PENDING * 1000).toISOString())
+			.lte('created_at', new Date(new Date().getTime() - BLOCKCHAIN_TRANSACTION_MAX_PENDING_TIME * 1000).toISOString())
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
