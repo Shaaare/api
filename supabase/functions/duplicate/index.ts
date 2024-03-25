@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
 					/** Reset post retries limit */
 					await resetPostRetries({ user, supabase: supabaseService, logger })
 				} else {
-					return logger.fatalWarn(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
+					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
 				}
 			}
 
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
 					/** Reset profile pic retries limit */
 					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
 				} else {
-					return logger.fatalWarn(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${USER_PROFILE_PIC_MAX_RETRIES}).`)
+					return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${USER_PROFILE_PIC_MAX_RETRIES}).`)
 				}
 			}
 
