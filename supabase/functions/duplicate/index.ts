@@ -11,6 +11,10 @@ import { userPictureHandler } from './user-picture-handler.ts'
 import { resetPostModeration } from '../utils/functions/reset-moderation.ts'
 import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
+import { check24HoursProfilePicRetries, resetProfilePicRetries } from '../notation/utils/update-profile-pic-retries.ts'
+import { check24HoursPostRetries, resetPostRetries } from '../notation/utils/update-post-retries.ts'
+
+const USER_PROFILE_PIC_MAX_RETRIES = parseInt(Deno.env.get('USER_PROFILE_PIC_MAX_RETRIES') || '2')
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -28,7 +32,7 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 
-		// Get value from webhook
+		/** Get value from webhook */
 		const payload: WebhookPayload = await req.json()
 
 		/** Handle Post */
@@ -36,9 +40,26 @@ Deno.serve(async (req) => {
 			const NEW_POST = payload.record as PostRecord
 			const OLD_POST = payload.old_record as PostRecord
 
-			// Verify if the post has an updated media
+			/** Verify if the post has an updated media */
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
+
+			/** Check post retries limit */
+			const userResponse = await supabaseService
+				.from('user')
+				.select('*')
+				.eq('id', NEW_POST.user_id)
+			if (userResponse && userResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userResponse.error)
+			if (!userResponse || !userResponse.data || userResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found, `User ${NEW_POST.user_id} not found.`)
+			const user = userResponse.data[0]
+			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
+				if (check24HoursPostRetries(user)) {
+					/** Reset post retries limit */
+					await resetPostRetries({ user, supabase: supabaseService, logger })
+				} else {
+					return logger.fatalWarn(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
+				}
+			}
 
 			/** Reset old value moderation (handle trigger) */
 			if (
@@ -79,6 +100,16 @@ Deno.serve(async (req) => {
 				NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
 				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
+
+			/** Check profile pic retries limit */
+			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= USER_PROFILE_PIC_MAX_RETRIES) {
+				if (check24HoursProfilePicRetries(OLD_USER)) {
+					/** Reset profile pic retries limit */
+					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
+				} else {
+					return logger.fatalWarn(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${USER_PROFILE_PIC_MAX_RETRIES}).`)
+				}
+			}
 
 			/** Reset old value moderation (handle trigger) */
 			if (

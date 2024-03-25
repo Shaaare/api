@@ -8,8 +8,6 @@ import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
-import { check24HoursPostRetries } from './utils/update-post-retries.ts';
-import { resetPostRetries } from './utils/update-post-retries.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -57,11 +55,6 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		/** User data */
 		const { data: user } = await supabaseService.from('user').select().eq('id', user_id).single()
 		if (!user) throw new Error(`User ${user_id} not found.`)
-
-		/** Reset post retries */
-		if (check24HoursPostRetries(user)) {
-			await resetPostRetries({ user, supabase: supabaseService, logger })
-		}
 
 		/** Media base64 */
 		let mediaBase64: string | null

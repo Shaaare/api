@@ -27,7 +27,9 @@ export enum ErrorCodes {
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	post_not_found = 'post/not-found', /** Post not found */
 	post_rejected = 'post/rejected', /** Post rejected */
+	post_retries_exceeded = 'post/retries-exceeded', /** Post retries limit exceeded */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
+	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_error = 'storage/error', /** Storage error */
