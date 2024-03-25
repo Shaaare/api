@@ -7,6 +7,7 @@ import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { updatePostRetries } from './utils/update-post-retries.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -51,6 +52,10 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 		logger.debug({ post: id, media_url })
 
+		/** User data */
+		const { data: user } = await supabaseService.from('user').select().eq('id', user_id).single()
+		if (!user) throw new Error(`User ${user_id} not found.`)
+
 		/** Media base64 */
 		let mediaBase64: string | null
 		if (IMAGE_OPTIMIZATION) {
@@ -67,6 +72,11 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		const notationResponse = await processOpenAINotation({ mediaBase64, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
 		const score = notationResponse.overallScore || 0
 		logger.info(`User ${id} profile pic score: ${score}`)
+
+		/** Update retries values */
+		updatePostRetries({ user, supabase: supabaseService, logger })
+			.then(() => logger.success(`User ${user_id} retries updated.`))
+			.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
@@ -90,6 +100,11 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		/** If not valid score */
 		else {
 			logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
+
+			/** Update retries values */
+			updatePostRetries({ user, supabase: supabaseService, logger })
+				.then(() => logger.success(`User ${user_id} retries updated.`))
+				.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 			/** Delete image in storage */
 			const path = retrieveMediaPath(media_url, table)

@@ -49,8 +49,8 @@ Deno.serve(async (req) => {
 			processPostNotation({ type, table, record, old_record, schema, logger })
 				.then()
 				.catch((e) => {
-					logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
-					logger.error(ErrorCodes.internal_server_error, e)
+					logger.error(ErrorCodes.notation_failed, e)
+					logger.error(ErrorCodes.notation_failed, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
 				})
 		}
 
@@ -60,8 +60,8 @@ Deno.serve(async (req) => {
 			processProfilePicNotation({ type, table, record, old_record, schema }, logger)
 				.then()
 				.catch((e) => {
-					logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
-					logger.error(ErrorCodes.internal_server_error, e)
+					logger.error(ErrorCodes.notation_failed, e)
+					logger.error(ErrorCodes.notation_failed, `User ${OLD.id} profile picture notation process failed.`)
 				})
 		}
 

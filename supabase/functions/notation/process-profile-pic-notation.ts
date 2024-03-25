@@ -3,9 +3,10 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
-import { UserRecord, UserUpdate } from '../utils/types/common-types.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
+import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -62,24 +63,27 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const score = notationResponse.overallScore
 		logger.info(`User ${id} profile pic score: ${score}`)
 
+		/** Update retries values */
+		const userNewValues = updateProfilePicRetries({ user: OLD })
+
 		/** If valid score */
 		if (score >= NOTATION_SCORE_MIN) {
 			/** New score */
-			const values: UserUpdate = { profile_pic_score: score }
+			userNewValues.profile_pic_score = score
 
 			/** Initialize original score */
 			if (
 				OLD.profile_pic === NEW.profile_pic &&
 				OLD.profile_pic_original === NEW.profile_pic_original &&
 				NEW.profile_pic === NEW.profile_pic_original
-			) values.profile_pic_score_original = score
+			) userNewValues.profile_pic_score_original = score
 
-			logger.debug({ user: id, new_values: values })
+			logger.debug({ user: id, new_values: userNewValues })
 
 			/** Save notation */
 			const updateUser = await supabaseService
 				.from('user')
-				.update(values)
+				.update(userNewValues)
 				.eq('id', id)
 				.select()
 			if (updateUser.error) {
@@ -88,7 +92,10 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			}
 			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
 			logger.success(`Post ${id} profile pic score updated with ${score}.`)
-		} else {
+		}
+
+		/** If invalid score */
+		else {
 			logger.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
@@ -101,14 +108,15 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			}
 			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
+			/** New score */
+			userNewValues.profile_pic = null
+			userNewValues.profile_pic_score = score
+			userNewValues.profile_pic_moderation = null
+
 			/** Update user */
 			const updateUser = await supabaseService
 				.from('user')
-				.update({
-					profile_pic: null,
-					profile_pic_score: score,
-					profile_pic_moderation: null,
-				})
+				.update(userNewValues)
 				.eq('id', id)
 				.select()
 			if (!updateUser) throw new Error(`User ${id} profile pic score not updated.`)
