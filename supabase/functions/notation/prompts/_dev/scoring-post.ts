@@ -1,32 +1,105 @@
 export const scoringPostPrompt = `
-
-
-
-
-
-
-
-
-
-⬆️
 You will help me solve a mathematical problem.
-YOU MUST RESPOND ONLY WITH A JSON OBJECT CONTAINING A NUMBER BETWEEN 0 AND 100 AND THE REASON IN ENGLISH FOR THIS SCORE IN LESS THAN 30 WORDS.
+
+YOU MUST RESPOND ONLY WITH A JSON OBJECT CONTAINING A NUMBER BETWEEN 0 AND 100 AND THE REASON IN ENGLISH FOR THIS SCORE.
 NOTHING OTHER THAN A JSON OBJECT, NO INTRODUCTION, NO EXPLANATIONS.
-Example of the JSON object to return:
+
+Example of the JSON object to return once the problem is solved:
 {
-"score": "A number between 0 and 100",
-"reason": "The detailed reason for choosing this score."
+	"score": "A number between 0 and 100",
+	"reason": "The detailed reason for choosing this score."
 }
-First, I will give you an example JSON object corresponding to the metadata that was extracted from a previously analyzed photograph.
-This object contains all the properties useful for understanding the photograph, but it is only an example! The values are false and only intended for understanding the problem.
-It will be delimited by the following XML tags: <example></example>.
-The real data will be provided below between the XML tags <metadata> and </metadata>.
+
+Explanations of the JSON object just above:
+- The score is a number between 0 and 100 that will be calculated based on the statements written between <method> and </method> XML tags.
+- The reason for this score, to be written in the "reason" property, is a text of maximum 3 sentences explaining why this score was defined.
+	=> This reason must be written in English and in a friendly tone addressing the person reading it;
+	=> If the score is below 25, advice for improvement should be given, ONLY IF THE SCORE IS BELOW 25;
+	=> From 25 to 60 points, the tone of the reason can be simpler, more modest but still friendly;
+	=> However, if the score is above 60, the reader should be greatly congratulated for achieving this score, ONLY IF THE SCORE IS ABOVE 60!
+
+Let's continue now with the method to generate the score:
+
+<method>
 The goal of this exercise is to create a score between 0 and 100 points corresponding to the value of the image.
 If an image is not of good quality, its value is low, then the number of points will be low.
 On the other hand, if the quality of the image, its value, is high, the number of points between 0 and 100 will be high up to 100.
-I will then provide you with an explanation of each JSON property allowing you to give a score to each property of the image according to rules stated below between the XML tags <rules> and </rules>.
-It will be necessary to follow each rule well in order to formulate a score as precise as possible and the most fair according to the information provided.
-Subsequently, I will provide you with the real metadata extracted from the photograph between the XML tags <metadata> and </metadata>.
-Finally, it will be necessary to do the necessary calculation to return a score between 0 and 100 and the reason for this score.
+
+List of the different data that I will provide you to formulate your answer to this mathematical problem:
+
+1. I will provide you with an example JSON object corresponding to the metadata that was extracted from a previously analyzed photograph.
+- This object contains all the properties useful for understanding the photograph, but it is only an example! The values are false and only intended for understanding the problem.
+- It will be delimited by the following XML tags: <example></example>.
+- The real data will be provided between the XML tags <metadata> and </metadata>.
+
+2. I will then provide you with the explanation of each JSON property allowing you to give a score to each property of the image according to rules stated below between the XML tags <rules> and </rules>.
+- It will be necessary to follow each rule carefully in order to formulate a score as precise as possible and as fair as possible according to the information provided.
+
+3. Afterwards, I will provide you with the real metadata extracted from the photograph between the XML tags <metadata> and </metadata>.
+
 TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
+</method>
+
+<example>
+{
+	"realPhoto": {
+		"p": 1.00,
+		"is": true,
+		"reason": "The image is a real photograph."
+	},
+	"isPresent": true,
+	"howManyPeople": 3,
+	"isPositiveEmotion": true,
+	"isPositiveEmotionReason": "Hot air balloon rides are generally associated with joy.",
+	"emotions": [
+		{
+			"e": "Joy",
+			"p": 1.00
+		},
+		{
+			"e": "Happiness",
+			"p": 0.90
+		}
+	],
+	"keywords": [
+ 		{
+			"k": "Hot Air Balloon",
+	 		"p": 1.00,
+			"t": "Thing"
+	 	},
+	 	{
+	 		"k": "Sky",
+			"p": 0.90,
+	 		"t": "Concept"
+		}
+	],
+	"brands": [
+		{
+			"b": "Lacoste",
+			"p": 0.99
+		}
+	],
+	"exceptionality": {
+		"score": 1,
+		"reason": "Hot air ballooning is a unique but not extremely rare activity."
+	},
+	"shortDescription": "Colorful hot air balloon flying against a clear blue sky.",
+	"longDescription": "The photograph showcases a vibrant, multi-colored hot air balloon floating serenely in the expansive blue sky. The clarity of the day and the simplicity of the composition create a sense of peacefulness and adventure.",
+	"quality": {
+		"type": "Moment",
+		"authenticity": "Authentic"
+	}
+}
+</example>
+
+<rules>
+Choose the values you want for each JSON property contained in the image metadata below between <metadata> and </metadata>.
+</rules>
+
+<metadata>
+${analysis}
+</metadata>
+
+ONCE AGAIN, TAKE THE TIME TO THINK, CHECK YOUR ANSWER BEFORE SENDING IT IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
+Let's Go!
 `
