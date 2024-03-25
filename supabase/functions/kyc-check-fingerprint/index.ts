@@ -5,6 +5,8 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 
+const KYC_MAX_POSTS_PER_DAY = parseInt(Deno.env.get('KYC_MAX_POSTS_PER_DAY') || '5')
+
 interface IKycCheckFingerprintRequest {
 	type: 'UPDATE'
 	table: 'user'
@@ -73,8 +75,20 @@ Deno.serve(async (req) => {
 					if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.db_update_failed, `Failed to update kyc of user ${record.id}.`)
 					if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, kycUpdateDbResponse.error)
 					if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Failed to update kyc of user ${record.id}.`)
+
+					/** Update user */
+					const userUpdateDbResponse = await supabaseService
+						.from('user')
+						.update({
+							max_posts_per_day: KYC_MAX_POSTS_PER_DAY,
+						})
+						.eq('id', record.id)
+						.select()
+					if (userUpdateDbResponse && userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
+					if (!userUpdateDbResponse || !userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${record.id}.`)
+					logger.info(`User ${record.id} max_posts_per_day setted at ${KYC_MAX_POSTS_PER_DAY}.`)
 					logger.success(`Successfull update KYC of user ${record.id} with status verified.`)
-				} else{
+				} else {
 					return logger.fatalWarn(ErrorCodes.kyc_bad_user_input, `User ${record.id} KYC failed to verify fingerprint.`)
 				}
 			}
