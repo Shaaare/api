@@ -80,179 +80,183 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `donate` EF')
 
-	/** Requirement security check */
-	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
-		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
-
-	/** Request data */
-	const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
-	if (!postId) return logger.fatalError(ErrorCodes.bad_request, 'Missing post id.')
-	if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
-	if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
-	if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
-
-	/** Parse nonce */
-	let nonce: bigint
-	if (typeof nonceEntry === 'string') nonce = BigInt(nonceEntry.replace(/\D/g, ''))
-	else nonce = BigInt(nonceEntry)
-
-	/** Decode function signature */
-	let to: string | undefined
-	let amount: bigint | undefined
 	try {
-		const args = decodeFunctionSignature(functionSignature)
-		if (args && args.to) to = args.to
-		if (args && args.amount) amount = args.amount
-	} catch (e) {
-		logger.error(ErrorCodes.bad_request, e)
-		return logger.fatalError(ErrorCodes.bad_request, 'Invalid function signature.')
-	}
-	if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing to address.')
-	if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid to address.')
-	if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
-	if (to) {
+		/** Requirement security check */
+		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
+			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
+
+		/** Request data */
+		const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
+		if (!postId) return logger.fatalError(ErrorCodes.bad_request, 'Missing post id.')
+		if (!functionSignature) return logger.fatalError(ErrorCodes.bad_request, 'Missing function signature.')
+		if (!sig) return logger.fatalError(ErrorCodes.bad_request, 'Missing signature.')
+		if (!nonceEntry) return logger.fatalError(ErrorCodes.bad_request, 'Missing nonce.')
+
+		/** Parse nonce */
+		let nonce: bigint
+		if (typeof nonceEntry === 'string') nonce = BigInt(nonceEntry.replace(/\D/g, ''))
+		else nonce = BigInt(nonceEntry)
+
+		/** Decode function signature */
+		let to: string | undefined
+		let amount: bigint | undefined
+		try {
+			const args = decodeFunctionSignature(functionSignature)
+			if (args && args.to) to = args.to
+			if (args && args.amount) amount = args.amount
+		} catch (e) {
+			logger.error(ErrorCodes.bad_request, e)
+			return logger.fatalError(ErrorCodes.bad_request, 'Invalid function signature.')
+		}
+		if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing to address.')
+		if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid to address.')
+		if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
+		if (to) {
 		/** Check if wallet from to address exist in database */
-		const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
-		if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
-		if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0) return logger.fatalError(ErrorCodes.unauthorized, `Wallet from to address ${to} not found.`)
-	}
-	logger.debug({ to })
-	logger.debug({ amount })
+			const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
+			if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
+			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0) return logger.fatalError(ErrorCodes.unauthorized, `Wallet from to address ${to} not found.`)
+		}
+		logger.debug({ to })
+		logger.debug({ amount })
 
-	/** Authenticate user */
-	let authUser: User
-	const supabase = createUserClient(req)
-	if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, 'Cannot initialize Supabase client.')
-	try {
-		authUser = await getAuthUser(supabase, req)
-	} catch (e) {
-		return logger.fatalError(ErrorCodes.unauthorized, e)
-	}
-	logger.debug(`User uuid: ${authUser.id}`)
+		/** Authenticate user */
+		let authUser: User
+		const supabase = createUserClient(req)
+		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, 'Cannot initialize Supabase client.')
+		try {
+			authUser = await getAuthUser(supabase, req)
+		} catch (e) {
+			return logger.fatalError(ErrorCodes.unauthorized, e)
+		}
+		logger.debug(`User uuid: ${authUser.id}`)
 
-	/** User data */
-	const userDbResponse = await supabase
-		.from('user')
-		.select()
-		.eq('auth_id', authUser.id)
-	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
-	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
-	const user = userDbResponse.data[0]
+		/** User data */
+		const userDbResponse = await supabase
+			.from('user')
+			.select()
+			.eq('auth_id', authUser.id)
+		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
+		if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
+		const user = userDbResponse.data[0]
 
-	/** Check max donate per day */
-	const now = new Date()
-	const twentyFourHours = 24 * 60 * 60 * 1000
-	const twentyFourHoursAgo = new Date(now.getTime() - twentyFourHours).toISOString().replace(/Z$/, '')
-	const donationDbResponse = await supabase
-		.from('transaction')
-		.select('amount')
-		.eq('user_id', user.id)
-		.eq('type', 'donation')
-		.gte('created_at', twentyFourHoursAgo)
-	if (donationDbResponse && donationDbResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, donationDbResponse.error)
-	if (donationDbResponse && donationDbResponse.data && donationDbResponse.data.length >= DONATE_MAX_PER_DAY)
-		return logger.fatalError(ErrorCodes.donate_max_per_day_exceeded, `User ${user.id} cannot donate more than ${DONATE_MAX_PER_DAY} times per day.`)
+		/** Check max donate per day */
+		const now = new Date()
+		const twentyFourHours = 24 * 60 * 60 * 1000
+		const twentyFourHoursAgo = new Date(now.getTime() - twentyFourHours).toISOString().replace(/Z$/, '')
+		const donationDbResponse = await supabase
+			.from('transaction')
+			.select('amount')
+			.eq('user_id', user.id)
+			.eq('type', 'donation')
+			.gte('created_at', twentyFourHoursAgo)
+		if (donationDbResponse && donationDbResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, donationDbResponse.error)
+		if (donationDbResponse && donationDbResponse.data && donationDbResponse.data.length >= DONATE_MAX_PER_DAY)
+			return logger.fatalError(ErrorCodes.donate_max_per_day_exceeded, `User ${user.id} cannot donate more than ${DONATE_MAX_PER_DAY} times per day.`)
 
-	/** Post */
-	const postDbResponse = await supabase
-		.from('post')
-		.select()
-		.eq('id', postId)
-	if (postDbResponse && postDbResponse.error) return logger.fatalError(ErrorCodes.post_not_found, postDbResponse.error)
-	if (!postDbResponse || !postDbResponse.data || postDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.post_not_found)
-	const post = postDbResponse.data[0]
-	if (post.user_id === user.id) return logger.fatalError(ErrorCodes.unauthorized, `User ${user.id} cannot donate to his own post.`)
+		/** Post */
+		const postDbResponse = await supabase
+			.from('post')
+			.select()
+			.eq('id', postId)
+		if (postDbResponse && postDbResponse.error) return logger.fatalError(ErrorCodes.post_not_found, postDbResponse.error)
+		if (!postDbResponse || !postDbResponse.data || postDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.post_not_found)
+		const post = postDbResponse.data[0]
+		if (post.user_id === user.id) return logger.fatalError(ErrorCodes.unauthorized, `User ${user.id} cannot donate to his own post.`)
 
-	/** User wallet */
-	const walletDbResponse = await supabase
-		.from('wallet')
-		.select()
-		.eq('user_id', user.id)
-	if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
-	if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
-	const wallet = walletDbResponse.data[0]
-	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
-	logger.debug({ signer: wallet.address })
+		/** User wallet */
+		const walletDbResponse = await supabase
+			.from('wallet')
+			.select()
+			.eq('user_id', user.id)
+		if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
+		if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
+		const wallet = walletDbResponse.data[0]
+		if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
+		logger.debug({ signer: wallet.address })
 
-	/** XKO Contract */
-	const xko = new XKOContract(logger)
-	const name = await xko.name()
-	const chainId = await xko.chainId()
+		/** XKO Contract */
+		const xko = new XKOContract(logger)
+		const name = await xko.name()
+		const chainId = await xko.chainId()
 
-	/** Check nonce */
-	const currentNonce = await xko.getNonce(wallet.address)
-	if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
-	logger.debug({ nonce, currentNonce })
+		/** Check nonce */
+		const currentNonce = await xko.getNonce(wallet.address)
+		if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
+		logger.debug({ nonce, currentNonce })
 
-	/** Verify signature */
-	const signerAddress = verifySignature({
-		contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS,
-		tokenName: name,
-		chainId,
-		functionSignature,
-		from: wallet.address,
-		nonce,
-		signature: sig,
-	})
-	logger.debug({ signerAddress })
-	if (!signerAddress || !isAddress(signerAddress))
-		return logger.fatalError(ErrorCodes.blockchain_invalid_signature, `Signer address ${signerAddress} is not a valid signer address.`)
-	if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
-		return logger.fatalError(
-			ErrorCodes.unauthorized,
-			`This transaction is corrupted or user ${user.id} is not the owner.`,
-		)
-
-	/** XKO Execute Meta-transaction */
-	const sent_at = new Date().toISOString()
-	const from: Wallet = xkoRelayer
-
-	/** Decompose signature */
-	const r = `${sig.substring(0, 66)}`
-	const s = `0x${sig.substring(66, 130)}`
-	const v = BigInt(parseInt(sig.substring(130, 132), 16))
-	logger.debug({ r, s, v })
-
-	/** Send Meta-transaction */
-	const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
-	if (!tx) {
-		return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
-	}
-	logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from.address} to ${to}.`)
-
-	/** Save transaction to database */
-	const chain_id = parseInt((await xko.chainId()).toString())
-	const network_name = getBlockchainName(chain_id)
-	const token_symbol = await xko.symbol()
-	const insertResponse = await supabaseService
-		.from('transaction')
-		.insert({
-			user_id: user.id,
-			post_id: post.id,
-			network_name,
-			type: 'donation',
-			chain_id,
-			hash: tx.hash.toLowerCase(),
-			status: 'pending',
-			contract_address: xko.address,
-			token_symbol,
-			from: from.address,
-			to,
-			amount: parseFloat(formatEther(amount)),
-			created_at: sent_at,
-			updated_at: sent_at,
-			sent_at,
+		/** Verify signature */
+		const signerAddress = verifySignature({
+			contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS,
+			tokenName: name,
+			chainId,
+			functionSignature,
+			from: wallet.address,
+			nonce,
+			signature: sig,
 		})
-		.select()
-	if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, insertResponse.error)
-	if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Cannot insert transaction ${tx.hash.toLowerCase()}.`)
-	logger.success(`Donation transaction ${tx.hash.toLowerCase()} is sent.`)
+		logger.debug({ signerAddress })
+		if (!signerAddress || !isAddress(signerAddress))
+			return logger.fatalError(ErrorCodes.blockchain_invalid_signature, `Signer address ${signerAddress} is not a valid signer address.`)
+		if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
+			return logger.fatalError(
+				ErrorCodes.unauthorized,
+				`This transaction is corrupted or user ${user.id} is not the owner.`,
+			)
 
-	return new Response(
-		JSON.stringify({
-			hash: tx.hash,
-			status: 'pending',
-		}),
-		{ headers: { 'Content-Type': 'application/json' } },
-	)
+		/** XKO Execute Meta-transaction */
+		const sent_at = new Date().toISOString()
+		const from: Wallet = xkoRelayer
+
+		/** Decompose signature */
+		const r = `${sig.substring(0, 66)}`
+		const s = `0x${sig.substring(66, 130)}`
+		const v = BigInt(parseInt(sig.substring(130, 132), 16))
+		logger.debug({ r, s, v })
+
+		/** Send Meta-transaction */
+		const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
+		if (!tx) {
+			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
+		}
+		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from.address} to ${to}.`)
+
+		/** Save transaction to database */
+		const chain_id = parseInt((await xko.chainId()).toString())
+		const network_name = getBlockchainName(chain_id)
+		const token_symbol = await xko.symbol()
+		const insertResponse = await supabaseService
+			.from('transaction')
+			.insert({
+				user_id: user.id,
+				post_id: post.id,
+				network_name,
+				type: 'donation',
+				chain_id,
+				hash: tx.hash.toLowerCase(),
+				status: 'pending',
+				contract_address: xko.address,
+				token_symbol,
+				from: from.address,
+				to,
+				amount: parseFloat(formatEther(amount)),
+				created_at: sent_at,
+				updated_at: sent_at,
+				sent_at,
+			})
+			.select()
+		if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, insertResponse.error)
+		if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Cannot insert transaction ${tx.hash.toLowerCase()}.`)
+		logger.success(`Donation transaction ${tx.hash.toLowerCase()} is sent.`)
+
+		return new Response(
+			JSON.stringify({
+				hash: tx.hash,
+				status: 'pending',
+			}),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
+	}
 })
