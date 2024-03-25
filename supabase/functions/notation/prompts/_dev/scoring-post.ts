@@ -97,45 +97,32 @@ All the rules are listed in the same order as the JSON properties in the example
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
-2. "isPresent": If the value of "isPresent" is 'false', the score loose 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty.
+2. "isPresent": If the value of "isPresent" is 'false', the score loose 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty, the score will not be affected.
 
 3. "howManyPeople": 
 - If the "howManyPeople" value is 0, the score loose 10 points, directly.
-- If the "howManyPeople" value is 1
+- If the "howManyPeople" value is 1, there will not be any penalty, the score will not be affected.
+- If the "howManyPeople" value is above 1, you will give 5 bonus points to the score.
 
+4. "isPositiveEmotion":
+- If the value of "isPositiveEmotion" is 'false', the score loose 10 points, directly.
+- If the value of "isPositiveEmotion" is 'null', the score loose 5 points.
+- If the value of "isPositiveEmotion" is 'true', there will not be any penalty, the score will not be affected.
 
+5. "emotions":
+- If the list of "emotions" is rich of positive emotions, you can give a bonus of 10 points to the score.
+- If the list contains mainly neutral emotions, you mustn't give a bonus.
+- If the list contains mainly negative emotions, you have to subtract 10 points from the score.
+
+6. "keywords":
+- If the list of "keywords" contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
+- If the list of "keywords" contains common items, you have to subtract 10 points from the score.
+To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
 
 
 
 {
-	
-	
-	"howManyPeople": 3,
-	"isPositiveEmotion": true,
-	"isPositiveEmotionReason": "Hot air balloon rides are generally associated with joy.",
-	"emotions": [
-		{
-			"e": "Joy",
-			"p": 1.00
-		},
-		{
-			"e": "Happiness",
-			"p": 0.90
-		}
-	],
-	"keywords": [
- 		{
-			"k": "Hot Air Balloon",
-	 		"p": 1.00,
-			"t": "Thing"
-	 	},
-	 	{
-	 		"k": "Sky",
-			"p": 0.90,
-	 		"t": "Concept"
-		}
-	],
 	"brands": [
 		{
 			"b": "Lacoste",
@@ -146,8 +133,6 @@ All the rules are listed in the same order as the JSON properties in the example
 		"score": 1,
 		"reason": "Hot air ballooning is a unique but not extremely rare activity."
 	},
-	"shortDescription": "Colorful hot air balloon flying against a clear blue sky.",
-	"longDescription": "The photograph showcases a vibrant, multi-colored hot air balloon floating serenely in the expansive blue sky. The clarity of the day and the simplicity of the composition create a sense of peacefulness and adventure.",
 	"quality": {
 		"type": "Moment",
 		"authenticity": "Authentic"
