@@ -42,22 +42,21 @@ const checkVerificationNumber = (user: UserRecord, phoneNumber: string): boolean
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `sms-verification` EF')
 
-	/** Translations */
-	const i18n = i18nInitializer()
-	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
-	const MSG_FAILED_TO_SEND_SMS = i18n.t('sms-verification.failed-to-send-sms')
-	const MSG_INVALID_PHONE_NUMBER = i18n.t('sms-verification.invalid-phone-number')
-	const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
-
-	/** Check parameter(s) */
-	const { phoneNumber } = await req.json() as ISmsVerificationRequest
-	if (!phoneNumber || phoneNumber === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_PHONE_NUMBER)
-
 	try {
-	/** Authenticate user */
+		/** Translations */
+		const i18n = i18nInitializer()
+		const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+		const MSG_FAILED_TO_SEND_SMS = i18n.t('sms-verification.failed-to-send-sms')
+		const MSG_INVALID_PHONE_NUMBER = i18n.t('sms-verification.invalid-phone-number')
+		const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
+
+		/** Check parameter(s) */
+		const { phoneNumber } = await req.json() as ISmsVerificationRequest
+		if (!phoneNumber || phoneNumber === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_PHONE_NUMBER)
+
+		/** Authenticate user */
 		let authUser: User
 		const supabase = createUserClient(req)
 		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, MSG_AUTH_FAILED)

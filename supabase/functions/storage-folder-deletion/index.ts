@@ -10,7 +10,6 @@ import { userFolderDeletionProcessing } from './user-folder-deletion-processing.
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `storage-folder-deletion` EF')
 
 	try {

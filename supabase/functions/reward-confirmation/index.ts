@@ -45,10 +45,10 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `reward-confirmation` EF')
 
-	/** I18n translator */
-	const i18n = i18nInitializer()
-
 	try {
+		/** I18n translator */
+		const i18n = i18nInitializer()
+
 		const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || ''
 		logger.debug(`IP: ${ip}`)
 		const alchemySignature = req.headers.get('x-alchemy-signature') || ''

@@ -11,10 +11,12 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `kyc-verification-session` EF')
 
-	/** Translations */
-	const i18n = i18nInitializer()
-	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
 	try {
+		/** Translations */
+		const i18n = i18nInitializer()
+		const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+
+
 		/** Authenticate user */
 		let authUser: User
 		const supabase = createUserClient(req)

@@ -50,13 +50,12 @@ const verifyAmount = (rewardType: TxType, amount: number): boolean => {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `reward` EF')
 
-	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
-
 	try {
+		const isServiceRole = await verifyServiceRole(req)
+		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
+
 		const { type, table, record, old_record, schema } = await req.json() as IRewardRequest
 
 		/** Check type */

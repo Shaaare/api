@@ -19,54 +19,57 @@ const verifyTable = (table: string): boolean => {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `notation` EF')
 
-	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
+	try {
+		const isServiceRole = await verifyServiceRole(req)
+		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-	const { type, table, record, old_record, schema } = await req.json() as INotationRequest
+		const { type, table, record, old_record, schema } = await req.json() as INotationRequest
 
-	/** Check type */
-	if (!type) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing type.')
-	if (type !== 'UPDATE') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid type.')
+		/** Check type */
+		if (!type) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing type.')
+		if (type !== 'UPDATE') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid type.')
 
-	/** Check is valid table */
-	if (!table) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing table.')
-	if (!verifyTable(table)) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid table.')
+		/** Check is valid table */
+		if (!table) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing table.')
+		if (!verifyTable(table)) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid table.')
 
-	/** Check records */
-	if (!record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing record.')
-	if (!old_record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing old_record.')
+		/** Check records */
+		if (!record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing record.')
+		if (!old_record) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing old_record.')
 
-	/** Check schema */
-	if (!schema) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing schema.')
-	if (schema !== 'public') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid schema.')
+		/** Check schema */
+		if (!schema) return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Missing schema.')
+		if (schema !== 'public') return logger.fatalWarn(ErrorCodes.parameter_invalid, 'Invalid schema.')
 
-	/** Post processing */
-	if (table === 'post') {
-		const OLD = old_record as PostRecord
-		processPostNotation({ type, table, record, old_record, schema, logger })
-			.then()
-			.catch((e) => {
-				logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
-				logger.error(ErrorCodes.internal_server_error, e)
-			})
+		/** Post processing */
+		if (table === 'post') {
+			const OLD = old_record as PostRecord
+			processPostNotation({ type, table, record, old_record, schema, logger })
+				.then()
+				.catch((e) => {
+					logger.error(ErrorCodes.internal_server_error, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
+					logger.error(ErrorCodes.internal_server_error, e)
+				})
+		}
+
+		/** User processing */
+		if (table === 'user') {
+			const OLD = old_record as UserRecord
+			processProfilePicNotation({ type, table, record, old_record, schema }, logger)
+				.then()
+				.catch((e) => {
+					logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
+					logger.error(ErrorCodes.internal_server_error, e)
+				})
+		}
+
+		return new Response(
+			JSON.stringify('ok'),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
-
-	/** User processing */
-	if (table === 'user') {
-		const OLD = old_record as UserRecord
-		processProfilePicNotation({ type, table, record, old_record, schema }, logger)
-			.then()
-			.catch((e) => {
-				logger.error(ErrorCodes.internal_server_error, `User ${OLD.id} profile picture notation process failed.`)
-				logger.error(ErrorCodes.internal_server_error, e)
-			})
-	}
-
-	return new Response(
-		JSON.stringify('ok'),
-		{ headers: { 'Content-Type': 'application/json' } },
-	)
 })
