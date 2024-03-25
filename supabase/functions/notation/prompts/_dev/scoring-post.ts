@@ -112,15 +112,30 @@ All the rules are listed in the same order as the JSON properties in the example
 5. "emotions":
 - If the list of "emotions" is rich of positive emotions, you can give a bonus of 10 points to the score.
 - If the list contains mainly neutral emotions, you mustn't give a bonus.
-- If the list contains mainly negative emotions, you have to subtract 10 points from the score.
+- If the list contains mainly negative emotions, you have to subtract 15 points from the score.
 
 6. "keywords":
 - If the list of "keywords" contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
 - If the list of "keywords" contains common items, you have to subtract 10 points from the score.
 To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
+7. "brands":
+
+8. "exceptionality":
+
+9. "quality.type":
+
+10. "quality.authenticity":
 
 
+
+
+Expliquer comment avoir 100 points.
+Expliquer comment avoir 0
+Expliquer comment avoir - de 25 points
+Bref, donner des exemples pour aider l'AI
+
+"exceptionality" on va diviser
 
 {
 	"brands": [
@@ -131,21 +146,12 @@ To help you to understand the "keywords" array: a thing can be an object like: i
 	],
 	"exceptionality": {
 		"score": 1,
-		"reason": "Hot air ballooning is a unique but not extremely rare activity."
 	},
 	"quality": {
 		"type": "Moment",
 		"authenticity": "Authentic"
 	}
 }
-
-
-
-
-
-
-
-
 
 </rules>
 
