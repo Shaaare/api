@@ -93,7 +93,75 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 </example>
 
 <rules>
-Choose the values you want for each JSON property contained in the image metadata below between <metadata> and </metadata>.
+All the rules are listed in the same order as the JSON properties in the example object.
+
+1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
+
+2. "isPresent": If the value of "isPresent" is 'false', the score loose 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty.
+
+3. "howManyPeople": 
+- If the "howManyPeople" value is 0, the score loose 10 points, directly.
+- If the "howManyPeople" value is 1
+
+
+
+
+
+
+{
+	
+	
+	"howManyPeople": 3,
+	"isPositiveEmotion": true,
+	"isPositiveEmotionReason": "Hot air balloon rides are generally associated with joy.",
+	"emotions": [
+		{
+			"e": "Joy",
+			"p": 1.00
+		},
+		{
+			"e": "Happiness",
+			"p": 0.90
+		}
+	],
+	"keywords": [
+ 		{
+			"k": "Hot Air Balloon",
+	 		"p": 1.00,
+			"t": "Thing"
+	 	},
+	 	{
+	 		"k": "Sky",
+			"p": 0.90,
+	 		"t": "Concept"
+		}
+	],
+	"brands": [
+		{
+			"b": "Lacoste",
+			"p": 0.99
+		}
+	],
+	"exceptionality": {
+		"score": 1,
+		"reason": "Hot air ballooning is a unique but not extremely rare activity."
+	},
+	"shortDescription": "Colorful hot air balloon flying against a clear blue sky.",
+	"longDescription": "The photograph showcases a vibrant, multi-colored hot air balloon floating serenely in the expansive blue sky. The clarity of the day and the simplicity of the composition create a sense of peacefulness and adventure.",
+	"quality": {
+		"type": "Moment",
+		"authenticity": "Authentic"
+	}
+}
+
+
+
+
+
+
+
+
+
 </rules>
 
 <metadata>
