@@ -20,6 +20,7 @@ export enum ErrorCodes {
 	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
 	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
+	notation_failed = 'notation/failed', /** Notation failed */
 	notification_failed = 'notification/failed', /** Notification: failed */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
