@@ -6,6 +6,8 @@ import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
+import { resetProfilePicRetries } from './utils/update-profile-pic-retries.ts';
+import { check24HoursProfilePicRetries } from './utils/update-profile-pic-retries.ts';
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
@@ -45,6 +47,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
 		logger.debug({ user: id, profile_pic })
+
+		/** Reset profile pic retries */
+		if (check24HoursProfilePicRetries(OLD)) {
+			await resetProfilePicRetries({ user: OLD, supabase: supabaseService, logger })
+		}
 
 		/** Profile pic base64 */
 		let profilePicBase64: string | null
