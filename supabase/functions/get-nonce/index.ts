@@ -12,71 +12,75 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `get-nonce` EF')
 
-	/** Requirement security check */
-	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
-		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid smart contract address.')
-
-	/** Authenticate user */
-	let authUser: User
-	const supabase = createUserClient(req)
-	if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, 'Cannot initialize Supabase client.')
 	try {
-		authUser = await getAuthUser(supabase, req)
-	} catch (e) {
-		return logger.fatalError(ErrorCodes.unauthorized, e)
-	}
-	logger.debug(`User uuid: ${authUser.id}`)
+		/** Requirement security check */
+		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
+			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid smart contract address.')
 
-	/** User data */
-	const userDbResponse = await supabase
-		.from('user')
-		.select()
-		.eq('auth_id', authUser.id)
-	if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
-	if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
-	const user = userDbResponse.data[0]
+		/** Authenticate user */
+		let authUser: User
+		const supabase = createUserClient(req)
+		if (!supabase) return logger.fatalError(ErrorCodes.unauthorized, 'Cannot initialize Supabase client.')
+		try {
+			authUser = await getAuthUser(supabase, req)
+		} catch (e) {
+			return logger.fatalError(ErrorCodes.unauthorized, e)
+		}
+		logger.debug(`User uuid: ${authUser.id}`)
 
-	/** User wallet */
-	const walletDbResponse = await supabase
-		.from('wallet')
-		.select()
-		.eq('user_id', user.id)
-	if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
-	if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
-	const wallet = walletDbResponse.data[0]
-	if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
-	logger.debug({ signer: wallet.address })
+		/** User data */
+		const userDbResponse = await supabase
+			.from('user')
+			.select()
+			.eq('auth_id', authUser.id)
+		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
+		if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
+		const user = userDbResponse.data[0]
 
-	let nonce: bigint | undefined | null
-	const xko = new XKOContract(logger)
-	nonce = await xko.getNonce(wallet.address)
-	if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
-	logger.debug(`Blockchain nonce: ${nonce}`)
+		/** User wallet */
+		const walletDbResponse = await supabase
+			.from('wallet')
+			.select()
+			.eq('user_id', user.id)
+		if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
+		if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
+		const wallet = walletDbResponse.data[0]
+		if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
+		logger.debug({ signer: wallet.address })
 
-	/** Increment nonce with pending transaction length */
-	const pendingTxDbResponse = await supabase
-		.from('transaction')
-		.select('*')
-		.eq('user_id', user.id)
-		.eq('status', 'pending')
-		.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
-	if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
-		const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
-		for (const tx of pendingTxDbResponse.data) {
-			const { hash } = tx
-			if (hash) {
-				const tx = await provider.getTransactionReceipt(hash)
-				if (tx && (!tx.blockHash || tx.blockHash === '')) {
-					nonce += BigInt(1)
+		let nonce: bigint | undefined | null
+		const xko = new XKOContract(logger)
+		nonce = await xko.getNonce(wallet.address)
+		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
+		logger.debug(`Blockchain nonce: ${nonce}`)
+
+		/** Increment nonce with pending transaction length */
+		const pendingTxDbResponse = await supabase
+			.from('transaction')
+			.select('*')
+			.eq('user_id', user.id)
+			.eq('status', 'pending')
+			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
+		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
+			const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+			for (const tx of pendingTxDbResponse.data) {
+				const { hash } = tx
+				if (hash) {
+					const tx = await provider.getTransactionReceipt(hash)
+					if (tx && (!tx.blockHash || tx.blockHash === '')) {
+						nonce += BigInt(1)
+					}
 				}
 			}
+			logger.debug(`Pending transaction(s): ${pendingTxDbResponse.data.length}`)
+			logger.debug(`Nonce incremented: ${nonce}`)
 		}
-		logger.debug(`Pending transaction(s): ${pendingTxDbResponse.data.length}`)
-		logger.debug(`Nonce incremented: ${nonce}`)
-	}
 
-	return new Response(
-		JSON.stringify({ nonce: nonce.toString() }),
-		{ headers: { 'Content-Type': 'application/json' } },
-	)
+		return new Response(
+			JSON.stringify({ nonce: nonce.toString() }),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
+	}
 })

@@ -23,12 +23,12 @@ interface WebhookPayload {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `moderation` EF')
 
-	const isServiceRole = await verifyServiceRole(req)
-	if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 	try {
+		const isServiceRole = await verifyServiceRole(req)
+		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
+
 		/** Get value from webhook */
 		const payload: WebhookPayload = await req.json()
 

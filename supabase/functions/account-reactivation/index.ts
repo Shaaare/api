@@ -6,7 +6,6 @@ import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `account-reactivation` EF')
 
 	try {

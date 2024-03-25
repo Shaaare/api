@@ -17,21 +17,20 @@ interface ISmsConfirmationRequest {
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-
 	logger.debug('Start `sms-confirmation` EF')
 
-	/** Translations */
-	const i18n = i18nInitializer()
-	const MSG_ALREADY_REGISTERED = i18n.t('sms-verification.already-registered')
-	const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
-	const MSG_INVALID_CODE = i18n.t('sms-confirmation.invalid-code')
-	const MSG_INVALID_PHONE_NUMBER = i18n.t('sms-verification.invalid-phone-number')
-	const MSG_SMS_VERIFICATION_FAILED = i18n.t('sms-confirmation.verification-failed')
-	const MSG_SESSION_NOT_INITIALIZED = i18n.t('sms-confirmation.session-not-initialized')
-	const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
-
 	try {
-	/** Check parameter(s) */
+		/** Translations */
+		const i18n = i18nInitializer()
+		const MSG_ALREADY_REGISTERED = i18n.t('sms-verification.already-registered')
+		const MSG_AUTH_FAILED = i18n.t('user.auth-failed')
+		const MSG_INVALID_CODE = i18n.t('sms-confirmation.invalid-code')
+		const MSG_INVALID_PHONE_NUMBER = i18n.t('sms-verification.invalid-phone-number')
+		const MSG_SMS_VERIFICATION_FAILED = i18n.t('sms-confirmation.verification-failed')
+		const MSG_SESSION_NOT_INITIALIZED = i18n.t('sms-confirmation.session-not-initialized')
+		const MSG_USER_NOT_FOUND = i18n.t('user.not-found')
+
+		/** Check parameter(s) */
 		const { phoneNumber, code } = await req.json() as ISmsConfirmationRequest
 		if (!phoneNumber || phoneNumber === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_PHONE_NUMBER)
 		if (!code || code === '') return logger.fatalError(ErrorCodes.parameter_invalid, MSG_INVALID_CODE)
