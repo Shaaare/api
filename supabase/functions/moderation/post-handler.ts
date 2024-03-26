@@ -1,8 +1,10 @@
+import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.525.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { Json } from '../utils/database/types/database.types.ts';
 
 export const postHandler = async (
 	currentPost: PostRecord,
@@ -10,7 +12,7 @@ export const postHandler = async (
 	path: string,
 	logger: Logger,
 ): Promise<Response> => {
-	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
+	const labels: ModerationLabel[] | null = moderationResponse.labels.length > 0 ? moderationResponse.labels : null
 	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels.length || 0} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
@@ -36,12 +38,11 @@ export const postHandler = async (
 		/** Response */
 		return logger.fatalError(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
-
 	/** Post approved */
 	const updatedPost = await supabaseService
 		.from('post')
 		.update({
-			rekognition_response: JSON.stringify(moderationResponse.labels),
+			rekognition_response: labels as Json,
 			moderation: 'approved',
 		})
 		.eq('id', currentPost.id)
