@@ -4,7 +4,7 @@ import { ModerationResponse } from './check-moderation.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { Json } from '../utils/database/types/database.types.ts';
+import { Json } from '../utils/database/types/database.types.ts'
 
 export const postHandler = async (
 	currentPost: PostRecord,
