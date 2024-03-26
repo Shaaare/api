@@ -25,6 +25,7 @@ export enum ErrorCodes {
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
+	pdqhash_failed = 'pdqhash/failed', /** PDQHash failed */
 	post_not_found = 'post/not-found', /** Post not found */
 	post_rejected = 'post/rejected', /** Post rejected */
 	post_retries_exceeded = 'post/retries-exceeded', /** Post retries limit exceeded */

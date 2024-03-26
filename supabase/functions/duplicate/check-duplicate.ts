@@ -21,9 +21,15 @@ export const checkIsDuplicate = async (
 	const vectorsId: number[] = []
 	const isUnique = false
 
+	/** Handle vectors creation */
+	let vectorsArray: number[][] | undefined
+	try { vectorsArray = await createVectors(base64, logger) }
+	catch (e) {
+		logger.error(ErrorCodes.pdqhash_failed, `AWS Lambda PDQHash has failed with error: ${e.message}`)
+		throw new Error('Create vectors from base64 has failed.')
+	}
+
 	try {
-		/** Handle vectors creation */
-		const vectorsArray: number[][] = await createVectors(base64, logger)
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
 
 			/** Check if the vector of original image is already in the database */
