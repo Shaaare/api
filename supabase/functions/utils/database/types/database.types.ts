@@ -177,42 +177,48 @@ export type Database = {
       }
       post: {
         Row: {
+          analysis_response: Json | null
           created_at: string
           has_user_approval: boolean
           id: number
           media_url: string | null
           moderation: Database["public"]["Enums"]["media_moderation"] | null
-          openai_response: Json | null
           rekognition_response: Json | null
           score: number | null
+          scoring_reason: string | null
+          scoring_response: Json | null
           status: Database["public"]["Enums"]["post_status"]
           updated_at: string
           user_id: number
           video_poster_url: string | null
         }
         Insert: {
+          analysis_response?: Json | null
           created_at?: string
           has_user_approval?: boolean
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
-          openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
+          scoring_reason?: string | null
+          scoring_response?: Json | null
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
           user_id: number
           video_poster_url?: string | null
         }
         Update: {
+          analysis_response?: Json | null
           created_at?: string
           has_user_approval?: boolean
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
-          openai_response?: Json | null
           rekognition_response?: Json | null
           score?: number | null
+          scoring_reason?: string | null
+          scoring_response?: Json | null
           status?: Database["public"]["Enums"]["post_status"]
           updated_at?: string
           user_id?: number
@@ -383,6 +389,7 @@ export type Database = {
       user: {
         Row: {
           account_status: Database["public"]["Enums"]["user_account_status"]
+          analysis_response: Json | null
           auth_id: string
           birthdate: string | null
           created_at: string
@@ -396,6 +403,7 @@ export type Database = {
           is_email_verified: boolean | null
           locale: string | null
           max_posts_per_day: number
+          max_profile_pic_per_day: number
           mobile_phone: string
           ob_step: Database["public"]["Enums"]["user_ob_step"]
           presentation: string | null
@@ -411,6 +419,8 @@ export type Database = {
           retries_first_time_profile_pic: string | null
           retries_posts: number
           retries_profile_pic: number
+          scoring_reason: string | null
+          scoring_response: Json | null
           settings: Json
           sms_verification: Json | null
           updated_at: string
@@ -418,6 +428,7 @@ export type Database = {
         }
         Insert: {
           account_status?: Database["public"]["Enums"]["user_account_status"]
+          analysis_response?: Json | null
           auth_id: string
           birthdate?: string | null
           created_at?: string
@@ -431,6 +442,7 @@ export type Database = {
           is_email_verified?: boolean | null
           locale?: string | null
           max_posts_per_day?: number
+          max_profile_pic_per_day?: number
           mobile_phone: string
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
@@ -446,6 +458,8 @@ export type Database = {
           retries_first_time_profile_pic?: string | null
           retries_posts?: number
           retries_profile_pic?: number
+          scoring_reason?: string | null
+          scoring_response?: Json | null
           settings?: Json
           sms_verification?: Json | null
           updated_at?: string
@@ -453,6 +467,7 @@ export type Database = {
         }
         Update: {
           account_status?: Database["public"]["Enums"]["user_account_status"]
+          analysis_response?: Json | null
           auth_id?: string
           birthdate?: string | null
           created_at?: string
@@ -466,6 +481,7 @@ export type Database = {
           is_email_verified?: boolean | null
           locale?: string | null
           max_posts_per_day?: number
+          max_profile_pic_per_day?: number
           mobile_phone?: string
           ob_step?: Database["public"]["Enums"]["user_ob_step"]
           presentation?: string | null
@@ -481,6 +497,8 @@ export type Database = {
           retries_first_time_profile_pic?: string | null
           retries_posts?: number
           retries_profile_pic?: number
+          scoring_reason?: string | null
+          scoring_response?: Json | null
           settings?: Json
           sms_verification?: Json | null
           updated_at?: string
