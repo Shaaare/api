@@ -12,7 +12,7 @@ export const postHandler = async (
 	path: string,
 	logger: Logger,
 ): Promise<Response> => {
-	const labels: ModerationLabel[] | null = moderationResponse.labels.length > 0 ? moderationResponse.labels : null
+	const labels: ModerationLabel[] = moderationResponse.labels.length > 0 ? moderationResponse.labels : []
 	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels ? labels.length : 0} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
