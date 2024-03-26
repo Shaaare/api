@@ -37,11 +37,11 @@ export class ImageOptimizer {
 		const base64Url = ImageOptimizer.getBase64Url(url)
 
 		/** Fetch file */
-		const result = await fetch(base64Url)
-		if (result.status !== 200) return null
+		const response = await fetch(base64Url)
+		if (response.status !== 200) return null
 
 		/** Format data */
-		return await result.text()
+		return await response.text()
 	}
 
 	static async fetchUint8ArrayFromTxt (url: string): Promise<Uint8Array> {
@@ -49,11 +49,11 @@ export class ImageOptimizer {
 		const imageBytesUrl = ImageOptimizer.getUint8Url(url)
 
 		/** Fetch file */
-		const result = await fetch(imageBytesUrl)
-		if (result.status !== 200) throw new Error('Cannot fetch image from storage.')
+		const response = await fetch(imageBytesUrl)
+		if (response.status !== 200) throw new Error(`Cannot fetch image from storage with error ${response.status}: ${response.statusText}`)
 
 		/** Format data */
-		const string = await result.text()
+		const string = await response.text()
 		const uint8ArrayFromString = JSON.parse(`[${string}]`) as number[]
 		return new Uint8Array(uint8ArrayFromString)
 	}
@@ -98,10 +98,12 @@ export class ImageOptimizer {
 	}
 
 	private async uint8ArrayProcess (blob: Blob): Promise<Uint8Array | null> {
-		const arrayBuffer = await blob.arrayBuffer()
-		const uint8Array = new Uint8Array(arrayBuffer)
+		const uint8Array: Uint8Array | null = null
 
 		if (IMAGE_OPTIMIZATION) {
+			const arrayBuffer = await blob.arrayBuffer()
+			const uint8Array = new Uint8Array(arrayBuffer)
+
 			const uint8string = Array.from(uint8Array).toString()
 			const uint8Path = this.pathNoExt + '-uint8.txt'
 			const response = await this.saveStringToFile(uint8string, uint8Path)
@@ -151,19 +153,20 @@ export class ImageOptimizer {
 			this.logger.debug(`File loaded from path: ${this.path}`)
 			this.logger.debug({ IMAGE_OPTIMIZATION })
 
-			/** Uint8Array */
 			try {
-				const promises = [
+				/** Base64 && Uint8Array */
+				const promises: Promise<string | Uint8Array | null>[] = [
 					this.base64Process(blob),
-					IMAGE_OPTIMIZATION ? this.uint8ArrayProcess(blob) : undefined,
+					this.uint8ArrayProcess(blob),
 				]
-				const results = await Promise.all(promises)
 
-				/** Base64 */
+				/** Execute all promises */
+				const response = await Promise.all(promises)
+
+				/** Return Base64 */
 				let base64: string | null = null
-				if (typeof results[0] === 'string') base64 = results[0]
-				else if (typeof results[1] === 'string') base64 = results[1]
-
+				if (typeof response[0] === 'string') base64 = response[0]
+				else if (typeof response[1] === 'string') base64 = response[1]
 				return base64
 			} catch (e) {
 				this.logger.error(ErrorCodes.internal_server_error, e)
