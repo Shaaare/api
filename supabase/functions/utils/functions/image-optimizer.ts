@@ -149,20 +149,22 @@ export class ImageOptimizer {
 		const blob = await this.getBlob()
 		if (blob) {
 			this.logger.debug(`File loaded from path: ${this.path}`)
+			this.logger.debug({ IMAGE_OPTIMIZATION })
 
 			/** Uint8Array */
-			this.logger.debug({ IMAGE_OPTIMIZATION })
-			if (IMAGE_OPTIMIZATION) {
-				this.uint8ArrayProcess(blob).then((data) => {
-					this.logger.debug(`Uint8Array length: ${data ? data.length : 0}`)
-				}).catch((e) => {
-					this.logger.error(ErrorCodes.internal_server_error, e)
-				})
-			}
-
-			/** Base64 */
 			try {
-				return await this.base64Process(blob)
+				const promises = [
+					this.base64Process(blob),
+					IMAGE_OPTIMIZATION ? this.uint8ArrayProcess(blob) : undefined,
+				]
+				const results = await Promise.all(promises)
+
+				/** Base64 */
+				let base64: string | null = null
+				if (typeof results[0] === 'string') base64 = results[0]
+				else if (typeof results[1] === 'string') base64 = results[1]
+
+				return base64
 			} catch (e) {
 				this.logger.error(ErrorCodes.internal_server_error, e)
 				return null
