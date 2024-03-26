@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
 				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 				imageBytes = await imageOptimizer.fetchUint8Array()
 			}
-			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')
+			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Post image bytes not found.')
 			logger.debug(`Uint8Array length: ${imageBytes.length}.`)
 
 			/** Moderation check */
@@ -81,9 +81,9 @@ Deno.serve(async (req) => {
 			const OLD_USER = payload.old_record as UserRecord
 
 			/** Verify if the post media is marked as unique */
-			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Media not marked as unique for post ${NEW_USER.id}.`)
+			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Profile picture not unique for user ${NEW_USER.id}.`)
 			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
-				return logger.fatalWarn(ErrorCodes.parameter_invalid, `Post ${OLD_USER.id} moderation status not changed.`)
+				return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${OLD_USER.id} profile picture moderation status not changed.`)
 
 			/** Require has_user_approval === false */
 			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 				const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 				imageBytes = await imageOptimizer.fetchUint8Array()
 			}
-			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Image bytes not found.')
+			if (!imageBytes) return logger.fatalError(ErrorCodes.storage_error, 'Profile picture image bytes not found.')
 
 			/** Moderation check */
 			let moderation: ModerationResponse
