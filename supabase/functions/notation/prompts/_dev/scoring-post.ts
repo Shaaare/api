@@ -27,7 +27,7 @@ On the other hand, if the quality of the image, its value, is high, the number o
 
 List of the different data that I will provide you to formulate your answer to this mathematical problem:
 
-1. I will provide you with an example JSON object corresponding to the metadata that was extracted from a previously analyzed photograph.
+1. I will provide you with an example JSON object corresponding to the metadata of a photography.
 - This object contains all the properties useful for understanding the photograph, but it is only an example! The values are false and only intended for understanding the problem.
 - It will be delimited by the following XML tags: <example></example>.
 - The real data will be provided between the XML tags <metadata> and </metadata>.
@@ -36,6 +36,7 @@ List of the different data that I will provide you to formulate your answer to t
 - It will be necessary to follow each rule carefully in order to formulate a score as precise as possible and as fair as possible according to the information provided.
 
 3. Afterwards, I will provide you with the real metadata extracted from the photograph between the XML tags <metadata> and </metadata>.
+This is the data you must evalutate with the rules between the XML tags <rules> and </rules>.
 
 TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 </method>
