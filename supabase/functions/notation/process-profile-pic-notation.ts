@@ -7,7 +7,8 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
-import { Json } from '../utils/database/types/database.types.ts'
+import { getAnalysisUserPrompt } from './prompts/index.ts'
+import { getScoringUserPrompt } from './prompts/index.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -58,11 +59,36 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		}
 		if (!profilePicBase64) throw new Error(`Media ${profile_pic} from user ${id} not found.`)
 
-		/** Notation */
+		/** Image analysis */
 		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-		const notationResponse = await processOpenAINotation({ mediaBase64: profilePicBase64, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
-		const score = notationResponse.overallScore
-		logger.info(`User ${id} profile pic score: ${score}`)
+		const analysisPrompt = getAnalysisUserPrompt()
+		const analysisResponse = await processOpenAINotation({
+			mediaBase64: profilePicBase64,
+			prompt: analysisPrompt,
+			detail: OPENAI_INPUT_IMAGE_DETAIL,
+		}, logger)
+
+		/** Save analysis response to analysis_response from post in DB */
+		const saveAnalysisResponse = await supabaseService
+			.from('user')
+			.update({
+				analysis_response: analysisResponse,
+			})
+			.eq('id', id)
+			.select()
+		if (saveAnalysisResponse?.error) return logger.error(ErrorCodes.notation_failed, saveAnalysisResponse.error)
+		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `User ${id} profile picture analysis response saved has failed.`)
+		logger.info(`User ${id} profile picture analysis response saved.`)
+
+		/** Notation */
+		const scoringPrompt = getScoringUserPrompt(analysisResponse)
+		const scoringResponse = await processOpenAINotation({
+			prompt: scoringPrompt,
+			detail: OPENAI_INPUT_IMAGE_DETAIL,
+		}, logger )
+		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
+		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
+		logger.info(`User ${id} profile pic score ${score} with reason: ${reason}`)
 
 		/** Update retries values */
 		const userNewValues = updateProfilePicRetries({ user: OLD })
@@ -71,7 +97,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (score >= NOTATION_SCORE_MIN) {
 			/** New score */
 			userNewValues.profile_pic_score = score
-			userNewValues.analysis_response = notationResponse as unknown as Json
+			userNewValues.scoring_reason = reason
+			userNewValues.scoring_response = scoringResponse
 
 			/** Initialize original score */
 			if (
@@ -112,8 +139,10 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 			/** New score */
 			userNewValues.profile_pic = null
-			userNewValues.profile_pic_score = score
 			userNewValues.profile_pic_moderation = null
+			userNewValues.profile_pic_score = score
+			userNewValues.scoring_reason = reason
+			userNewValues.analysis_response = scoringResponse
 
 			/** Update user */
 			const updateUser = await supabaseService
@@ -128,7 +157,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			}
 			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
 
-			logger.error(ErrorCodes.profile_pic_rejected, `Score ${score} less than ${NOTATION_SCORE_MIN}. Profile picture of user ${id} has been reset.`)
+			logger.error(ErrorCodes.notation_score_too_low, `Score ${score} less than ${NOTATION_SCORE_MIN}. Profile picture of user ${id} has been reset.`)
 		}
 	}
 }

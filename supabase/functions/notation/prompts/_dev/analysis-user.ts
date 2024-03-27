@@ -1,4 +1,4 @@
-export const analysisUserPrompt = `
+export const _analysisUserPrompt = `
 YOU MUST ANSWER ME ONLY WITH A JSON OUTPUT AND WITH ENGLISH WORDS.
 
 I am providing a template for the output at the bottom of this request, delimited by XML tags <json-template> and </json-template>.
@@ -6,10 +6,10 @@ I am providing a template for the output at the bottom of this request, delimite
 I am providing explanations, referred to as rules and subrules, for all properties of the JSON output. These are delimited by XML tags <explanations> and </explanations>.
 
 Description of how all rules and subrules are written:
-Each rule starts with a number and a dot like this: `1.`.
+Each rule starts with a number and a dot like this: '1.'.
 Followed by the JSON property between quotes like this: "realPhoto".
 Then the type of the value: Object, Number, Boolean, String, Array of objects... and how the value must be calculated, "Here, you must provide an object with properties...".
-We continue with the subrules of the rule, which start with a hyphen character like this `-`.
+We continue with the subrules of the rule, which start with a hyphen character like this '-'.
 There may be several subrules that must be carefully followed.
 
 YOU MUST FOLLOW ALL THE RULES AND SUBRULES OF ALL JSON PROPERTIES CAREFULLY AND IN ORDER!

@@ -1,4 +1,4 @@
-export const scoringPostPrompt = `
+export const _scoringPostPrompt = `
 You will help me solve a mathematical problem.
 
 YOU MUST RESPOND ONLY WITH A JSON OBJECT CONTAINING A NUMBER BETWEEN 0 AND 100 AND THE REASON IN ENGLISH FOR THIS SCORE.
@@ -173,7 +173,7 @@ It's impossible to return a score outside the range 0 - 100.
 </rules>
 
 <metadata>
-${analysisResponse}
+$$analysisResponse$$
 </metadata>
 
 ONCE AGAIN, TAKE THE TIME TO THINK, CHECK YOUR ANSWER BEFORE SENDING IT IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.

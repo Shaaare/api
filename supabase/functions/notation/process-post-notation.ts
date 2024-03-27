@@ -8,7 +8,8 @@ import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
-import { Json } from '../utils/database/types/database.types.ts'
+import { getAnalysisPostPrompt } from './prompts/index.ts'
+import { getScoringPostPrompt } from './prompts/index.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -68,15 +69,51 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		}
 		if (!mediaBase64) throw new Error(`Media ${media_url} from user ${user_id} not found.`)
 
-		/** Notation */
+		/** Image analysis */
 		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-		const notationResponse = await processOpenAINotation({ mediaBase64, detail: OPENAI_INPUT_IMAGE_DETAIL }, logger )
-		const score = notationResponse.overallScore || 0
-		logger.info(`User ${id} profile pic score: ${score}`)
+		const analysisPrompt = getAnalysisPostPrompt()
+		const analysisResponse = await processOpenAINotation({
+			mediaBase64,
+			prompt: analysisPrompt,
+			detail: OPENAI_INPUT_IMAGE_DETAIL,
+		}, logger)
+
+		/** Save analysis response to analysis_response from post in DB */
+		const saveAnalysisResponse = await supabaseService
+			.from('post')
+			.update({
+				analysis_response: analysisResponse,
+			})
+			.eq('id', id)
+			.select()
+		if (saveAnalysisResponse?.error) return logger.error(ErrorCodes.notation_failed, saveAnalysisResponse.error)
+		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Post ${id} analysis response saved has failed.`)
+
+		/** Notation */
+		const scoringPrompt = getScoringPostPrompt(analysisResponse)
+		const scoringResponse = await processOpenAINotation({
+			prompt: scoringPrompt,
+			detail: OPENAI_INPUT_IMAGE_DETAIL,
+		}, logger)
+
+		/** Save scoring response to scoring_response from post in DB */
+		const saveScoringResponse = await supabaseService
+			.from('post')
+			.update({
+				scoring_response: scoringResponse,
+			})
+			.eq('id', id)
+			.select()
+		if (saveScoringResponse?.error) return logger.error(ErrorCodes.notation_failed, saveScoringResponse.error)
+		if (!saveScoringResponse.data || saveScoringResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Post ${id} scoring response saved has failed.`)
+
+		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
+		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
+		logger.info(`User ${id} profile pic score ${score} with reason: ${reason}`)
 
 		/** Update retries values */
 		updatePostRetries({ user, supabase: supabaseService, logger })
-			.then(() => logger.success(`User ${user_id} retries updated.`))
+			.then(() => logger.info(`User ${user_id} retries updated.`))
 			.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 		/** If valid score */
@@ -86,7 +123,8 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				.from('post')
 				.update({
 					score,
-					analysis_response: notationResponse as unknown as Json,
+					scoring_reason: reason,
+					scoring_response: scoringResponse,
 				})
 				.eq('id', id)
 				.select()
@@ -104,7 +142,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 			/** Update retries values */
 			updatePostRetries({ user, supabase: supabaseService, logger })
-				.then(() => logger.success(`User ${user_id} retries updated.`))
+				.then(() => logger.info(`User ${user_id} retries updated.`))
 				.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 			/** Delete image in storage */
@@ -124,6 +162,8 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 					media_url: null,
 					moderation: null,
 					score,
+					scoring_reason: reason,
+					scoring_response: scoringResponse,
 					has_user_approval: false,
 					status: 'unpublished',
 				})
@@ -136,8 +176,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				throw new Error(`Upadate of post ${id} failed.`)
 			}
 			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
-
-			logger.success(`'media_url' of post ${id} has been reset.`)
+			logger.error(ErrorCodes.notation_score_too_low, `Score ${score} less than ${NOTATION_SCORE_MIN}. Post ${id} has been reset.`)
 		}
 	}
 }
