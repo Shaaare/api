@@ -11,7 +11,7 @@ export const userPictureHandler = async (
 	path: string,
 	logger: Logger,
 ): Promise<Response> => {
-	const labels: ModerationLabel[] | null = moderationResponse.labels.length > 0 ? moderationResponse.labels : []
+	const labels: ModerationLabel[] = moderationResponse.labels.length > 0 ? moderationResponse.labels : []
 	logger.info(`User ${userRecord.id} profile picture have ${labels?.length || 0} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
