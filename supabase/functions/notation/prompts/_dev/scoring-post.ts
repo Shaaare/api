@@ -148,9 +148,17 @@ Now I will describe you what is the best condition to have the maximum score of 
 - "quality.type" value must be "Moment"
 - "quality.authenticity" value must be "Authentic"
 
-And the conditions to have a null score, less than or equal to 0:
-
-
+And the conditions to have the minimum score of 0:
+- "realPhoto.is" is 'false' or
+- "isPresent" is 'false'
+- "howManyPeople" value is less than or equal to 0
+- "isPositiveEmotion" is 'false'
+- "emotions" array contains mainly negative emotions
+- "keywords" array contains common items
+- "brands" array is empty
+- "exceptionality.score" value is less than or equal to 1
+- "quality.type" is "Thing"
+- "quality.authenticity" is "Fabricated"
 
 If your calculations give a score below 0, you MUST SET THE SCORE PROPERTY of your JSON answer at 0.
 If your calculations give a score above 100, you MUST SET THE SCORE PROPERTY of your JSON answer at 100.
