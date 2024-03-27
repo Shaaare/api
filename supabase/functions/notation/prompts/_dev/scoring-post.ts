@@ -122,7 +122,7 @@ The score always ranges between 0 and 100. You can follow Rule Number 2 to under
 6. "keywords":
 - If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
 - If the "keywords" array contains common items, you have to subtract 16 points from the score.
-To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
+To help you understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
 7. "brands":
 - If the "brands" array is empty, there will not be any penalty, the score will not be affected.
