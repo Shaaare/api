@@ -1,13 +1,11 @@
-# Get DB_URL from calling script arguments
 PROJECT_REF=$1
 
-# Ask for DB_URL
 if [ -z $PROJECT_REF ]; then
-  echo "Project ref :"
+  echo "Project ref ID:"
   read PROJECT_REF
 fi
 
-# Deploy EF
+# Deploy EFs
 npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF
 npx supabase functions deploy account-reactivation --project-ref $PROJECT_REF

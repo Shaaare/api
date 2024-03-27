@@ -2,7 +2,7 @@
 SCRIPT_DIR=$(dirname "$0")
 
 # Ask for DB_URL
-echo "Database URL :"
+echo "Database URL:"
 read DB_URL
 
 # Extract info from DB_URL
@@ -32,13 +32,13 @@ if [ -z "$PASSWORD" ]; then
 	exit 1
 fi
 
-# Ask for project ref
-echo "Project ref :"
+# Ask for Project ref ID
+echo "Project ref ID:"
 read PROJECT_REF
 
 if [ "$PROJECT_REF" ]; then
 	# Get API_URL from calling script arguments
-	echo "API url : "
+	echo "API url: "
 	read API_URL
 
 	if [ -z "$API_URL" ]; then
@@ -48,7 +48,7 @@ if [ "$PROJECT_REF" ]; then
 	fi
 
 	# Ask service_role token
-	echo "API service_role token :"
+	echo "API service_role token:"
 	read -s SERVICE_ROLE_TOKEN
 
 	# Ask service_role token
@@ -60,16 +60,16 @@ if [ "$PROJECT_REF" ]; then
 fi
 
 # Ask for LAMBDA_NAME
-echo "Lambda name:"
+echo "Lambda name (Stripe):"
 read LAMBDA_NAME
 if [ -z $LAMBDA_NAME ]; then
-	echo "Error: LAMBDA_NAME is not defined."
+	echo "Error: LAMBDA_NAME for Stripe is not defined."
 	echo ""
 	exit 1
 fi
 
 # Ask for LAMBDA_REGION
-echo "Lambda region:"
+echo "Lambda region (eu-west-1):"
 read LAMBDA_REGION
 if [ -z $LAMBDA_REGION ]; then
 	echo "Error: LAMBDA_REGION is not defined."
@@ -99,13 +99,13 @@ fi
 echo ""
 echo ">> Lambda values"
 echo "------------------"
-echo "Lambda name              :  $LAMBDA_NAME"
-echo "Lambda region            : $LAMBDA_REGION"
-echo "Lambda access key ID     : $LAMBDA_ACCESS_KEY_ID"
+echo "Lambda name: $LAMBDA_NAME"
+echo "Lambda region: $LAMBDA_REGION"
+echo "Lambda access key ID: $LAMBDA_ACCESS_KEY_ID"
 if [ -z "$LAMBDA_SECRET_ACCESS_KEY" ]; then
-	echo "Lambda secret access key : is empty ❗"
+	echo "Lambda secret access key: is empty ❗"
 else
-	echo "Lambda secret access key : ********"
+	echo "Lambda secret access key: ********"
 fi
 
 echo ""
@@ -113,37 +113,37 @@ echo ">> Supabase values"
 echo "------------------"
 
 if [ -z "$PROJECT_REF" ]; then
-echo "Project ref              : is empty ❗"
+echo "Project ref ID: is empty ❗"
 else
-echo "Project ref              : $PROJECT_REF"
+echo "Project ref ID: $PROJECT_REF"
 fi
 
 if [ -z "$API_URL" ]; then
-echo "API Url                  : is empty ❗"
+echo "API Url: is empty ❗"
 else
-echo "API Url                  : $API_URL"
+echo "API Url: $API_URL"
 fi
 
-echo "DB Host                  : $HOST"
-echo "DB Name                  : $DB"
-echo "DB Port                  : $PORT"
-echo "Db Protocole             : $PROTOCOL"
-echo "DB User                  : $USER"
+echo "DB Host: $HOST"
+echo "DB Name: $DB"
+echo "DB Port: $PORT"
+echo "Db Protocole: $PROTOCOL"
+echo "DB User: $USER"
 if [ -z "$PASSWORD" ]; then
-	echo "DB Password              : is empty ❗"
+	echo "DB Password: is empty ❗"
 else
-	echo "DB Password              : ********"
+	echo "DB Password: ********"
 fi
 if [ -z "$SERVICE_ROLE_TOKEN" ]; then
-	echo "API Service Role Token   : is empty ❗"
+	echo "API Service Role Token: is empty ❗"
 else
-	echo "API Service Role Token   : ********"
+	echo "API Service Role Token: ********"
 fi
 echo ""
 
-# Check project ref
+# Check project ref ID
 if [ -z "$PROJECT_REF" ]; then
-	echo "⚠️        Project ref is missing.         ⚠️"
+	echo "⚠️        Project ref ID is missing.         ⚠️"
 	echo "⚠️ Cannot start EF and webhook deployment ⚠️"
 	echo ""
 

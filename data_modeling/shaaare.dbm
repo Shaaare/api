@@ -4,7 +4,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
 <dbmodel pgmodeler-ver="1.1.1" use-changelog="false" max-obj-count="15"
-	 last-position="0,0" last-zoom="0.75" scene-rect="0,-20,1999.31,1307.92"
+	 last-position="0,-18" last-zoom="0.75" scene-rect="0,-24.4692,1999.31,1312.39"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -779,7 +779,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user_report" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="40" y="620"/>
+	<position x="40" y="520"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -839,7 +839,7 @@ SET DATA TYPE vector (256) USING (CASE
 END);
 
 ]]> </appended-sql>
-	<position x="320" y="1040"/>
+	<position x="160" y="920"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1001,7 +1001,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="tx_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-107.779" y="-58.6321"/>
+		<position x="-87.7791" y="-58.5332"/>
 	</label>
 </relationship>
 
@@ -1028,7 +1028,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="report_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-67.7721" y="245.816"/>
+		<position x="-67.7721" y="217.685"/>
 	</label>
 </relationship>
 
@@ -1037,7 +1037,7 @@ END);
 	 dst-table="public.post" reference-fk="reported_post_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="-107.272" y="-98.2679"/>
+		<position x="-7.27206" y="-55.9463"/>
 	</label>
 </relationship>
 
@@ -1046,7 +1046,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="reported_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="74.7279" y="-295.147"/>
+		<position x="54.7279" y="-271.178"/>
 	</label>
 </relationship>
 
@@ -1064,7 +1064,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="media_vector_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="-22.5024" y="96.9514"/>
+		<position x="-66.9539" y="144.508"/>
 	</label>
 </relationship>
 

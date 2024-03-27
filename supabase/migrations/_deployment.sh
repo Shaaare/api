@@ -1,4 +1,3 @@
-
 #!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
@@ -15,7 +14,7 @@ if [ "$OK" != "y" ] && [ "$OK" != "Y" ]; then
 fi
 
 # Ask for DB_URL
-echo "Database URL :"
+echo "Database URL:"
 read DB_URL
 
 # Extract info from DB_URL

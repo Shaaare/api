@@ -9,7 +9,7 @@ SERVICE_ROLE_TOKEN=$4
 
 # Ask DB_URL if null
 if [ -z $DB_URL ]; then
-	echo "Database URL :"
+	echo "Database URL:"
 	read DB_URL
 fi
 
@@ -27,13 +27,13 @@ fi
 
 # Get API_URL from calling script arguments
 if [ -z $API_URL ]; then
-	echo "API url : "
+	echo "API url: "
 	read API_URL
 fi
 
 # Ask service_role token
 if [ -z $SERVICE_ROLE_TOKEN ]; then
-	echo "API service_role token :"
+	echo "API service_role token:"
 	read -s SERVICE_ROLE_TOKEN
 fi
 

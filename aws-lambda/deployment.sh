@@ -18,12 +18,12 @@ done
 
 if [ -z $LAMBDA_NAME ]; then
   # Ask for LAMBDA_NAME
-  echo "Lambda name:"
+  echo "Lambda name (Stripe):"
   read LAMBDA_NAME
 fi
 
 if [ -z $LAMBDA_REGION ]; then
-  echo "Lambda region:"
+  echo "Lambda region (eu-west-1):"
   read LAMBDA_REGION
 fi
 
@@ -45,9 +45,9 @@ npm i
 
 # Generate zip file
 echo ""
-echo "📦 Creating zip file ..."
+echo "📦 Creating zip file..."
 zip -rq "../$LAMBDA_NAME.zip" .
-echo "   ... created!"
+echo "   ...created!"
 
 # Deploy to AWS
 cd ..
@@ -57,13 +57,13 @@ echo ""
 echo "🔑 Configuring AWS CLI..."
 aws configure --profile $LAMBDA_NAME set aws_access_key_id $LAMBDA_ACCESS_KEY_ID
 aws configure --profile $LAMBDA_NAME set aws_secret_access_key $LAMBDA_SECRET_ACCESS_KEY
-echo "   ... configured!"
+echo "   ...configured!"
 
 echo ""
 echo "🚀 Deploying to AWS Lambda..."
 DATE_NOW=$(date +"%Y-%m-%dT%H-%M-%S")
 aws lambda update-function-code --profile $LAMBDA_NAME --function-name $LAMBDA_NAME --region $LAMBDA_REGION --zip-file "fileb://$LAMBDA_NAME.zip" > "../logs/lambda/$LAMBDA_NAME/$DATE_NOW.txt"
-echo "   ... deployed!"
+echo "   ...deployed!"
 
 # Clean up
 echo ""
@@ -72,5 +72,5 @@ aws configure --profile $LAMBDA_NAME set aws_access_key_id ""
 aws configure --profile $LAMBDA_NAME set aws_secret_access_key ""
 rm -r ./stripe-sensitive-data/node_modules
 rm -r "./$LAMBDA_NAME.zip"
-echo "   ... done!"
+echo "   ...done!"
 echo ""
