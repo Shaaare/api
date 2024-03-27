@@ -120,39 +120,32 @@ All the rules are listed in the same order as the JSON properties in the example
 To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
 7. "brands":
+- If the "brands" array is empty, there will not be any penalty, the score will not be affected.
+- However, if the "brands" array contains one or more brands, you will give 4 bonus points for each brand to the score. For example, if there is 2 brands, you will give 8 points...
 
 8. "exceptionality":
+- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 15 points from the score.
+- If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
+- If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
 
 9. "quality.type":
+- If the property "quality.type" is equal to "Moment", you will give 4 bonus points to the score.
+- If the property "quality.type" is equal to "Thing", you have to subtract 4 points from the score.
 
 10. "quality.authenticity":
+- If the property "quality.authenticity" is equal to "Authentic", you will give 6 bonus points to the score.
+- If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 8 points from the score.
+
+Now I will describe you what is the best condition to have a 100 points score:
+
+
+And the conditions to have a null score, less than or equal to 0:
 
 
 
-
-Expliquer comment avoir 100 points.
-Expliquer comment avoir 0
-Expliquer comment avoir - de 25 points
-Bref, donner des exemples pour aider l'AI
-
-"exceptionality" on va diviser
-
-{
-	"brands": [
-		{
-			"b": "Lacoste",
-			"p": 0.99
-		}
-	],
-	"exceptionality": {
-		"score": 1,
-	},
-	"quality": {
-		"type": "Moment",
-		"authenticity": "Authentic"
-	}
-}
-
+If your calculations give a score below 0, you MUST SET THE SCORE PROPERTY of your JSON answer at 0.
+If your calculations give a score above 100, you MUST SET THE SCORE PROPERTY of your JSON answer at 100.
+It's impossible to return a score outside the range 0 - 100.
 </rules>
 
 <metadata>
