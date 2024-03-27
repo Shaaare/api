@@ -136,8 +136,17 @@ To help you to understand the "keywords" array: a thing can be an object like: i
 - If the property "quality.authenticity" is equal to "Authentic", you will give 6 bonus points to the score.
 - If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 8 points from the score.
 
-Now I will describe you what is the best condition to have a 100 points score:
-
+Now I will describe you what is the best condition to have the maximum score of 100 points:
+- "realPhoto.is" value must be 'true'
+- "isPresent" value must be 'true'
+- "howManyPeople" value is more than or equal to 1
+- "isPositiveEmotion" value must be 'true'
+- "emotions" array must be rich of positive emotions
+- "keywords" array must contains various fun, original, curious or interesting items
+- "brands" array must contains one or more brands
+- "exceptionality.score" is more than or equal to 2
+- "quality.type" value must be "Moment"
+- "quality.authenticity" value must be "Authentic"
 
 And the conditions to have a null score, less than or equal to 0:
 
