@@ -95,7 +95,7 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
-The score is always between 0 and 100, you an start with a base of 100 points and appl
+The score is always between 0 and 100, you can start with a base of 100 points and apply the bonuses and penalties described below.
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
