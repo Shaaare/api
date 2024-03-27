@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 
-			/** Check post retries limit */
+			/** User data */
 			const userResponse = await supabaseService
 				.from('user')
 				.select('*')
@@ -52,10 +52,22 @@ Deno.serve(async (req) => {
 			if (userResponse && userResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userResponse.error)
 			if (!userResponse || !userResponse.data || userResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found, `User ${NEW_POST.user_id} not found.`)
 			const user = userResponse.data[0]
+
+			/** Check post retries limit */
 			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
 				if (check24HoursPostRetries(user)) {
 					/** Reset post retries limit */
 					await resetPostRetries({ user, supabase: supabaseService, logger })
+				} else {
+					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
+				}
+			}
+
+			/** Check user progile picture retries limit */
+			if (user.retries_profile_pic && user.retries_profile_pic >= user.max_profile_pic_per_day) {
+				if (check24HoursProfilePicRetries(user)) {
+					/** Reset post retries limit */
+					await resetProfilePicRetries({ user, supabase: supabaseService, logger })
 				} else {
 					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
 				}

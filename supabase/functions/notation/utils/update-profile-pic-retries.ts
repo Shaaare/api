@@ -32,5 +32,11 @@ export const updateProfilePicRetries = ({ user }: { user: UserRecord }): UserUpd
 	const values: UserUpdate = {
 		retries_profile_pic: user.retries_profile_pic ? user.retries_profile_pic + 1 : 1,
 	}
+
+	if (!user.retries_first_time_profile_pic) {
+		const now = new Date()
+		values.retries_first_time_profile_pic = now.toISOString()
+	}
+
 	return values
 }

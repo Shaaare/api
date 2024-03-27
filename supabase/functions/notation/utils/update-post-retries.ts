@@ -32,6 +32,12 @@ export const updatePostRetries = async ({ user, supabase, logger }: { user: User
 	const userNewValues: UserUpdate = {
 		retries_posts: user.retries_posts ? user.retries_posts + 1 : 1,
 	}
+
+	if (!user.retries_first_time_post) {
+		const now = new Date()
+		userNewValues.retries_first_time_post = now.toISOString()
+	}
+
 	const updatedUser = await supabase
 		.from('user')
 		.update(userNewValues)
