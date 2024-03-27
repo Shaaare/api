@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 
-			/** Check post retries limit */
+			/** User data */
 			const userResponse = await supabaseService
 				.from('user')
 				.select('*')
@@ -52,6 +52,8 @@ Deno.serve(async (req) => {
 			if (userResponse && userResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userResponse.error)
 			if (!userResponse || !userResponse.data || userResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found, `User ${NEW_POST.user_id} not found.`)
 			const user = userResponse.data[0]
+
+			/** Check post retries limit */
 			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
 				if (check24HoursPostRetries(user)) {
 					/** Reset post retries limit */
@@ -85,8 +87,9 @@ Deno.serve(async (req) => {
 
 			return await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
+
 		/** Handle User */
-		if (payload.table === 'user' && payload.type === 'UPDATE') {
+		else if (payload.table === 'user' && payload.type === 'UPDATE') {
 			const NEW_USER = payload.record as UserRecord
 			const OLD_USER = payload.old_record as UserRecord
 
@@ -100,6 +103,16 @@ Deno.serve(async (req) => {
 				NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
 				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
+
+			/** Check user progile picture retries limit */
+			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= OLD_USER.max_profile_pic_per_day) {
+				if (check24HoursProfilePicRetries(OLD_USER)) {
+					/** Reset post retries limit */
+					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
+				} else {
+					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${OLD_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${OLD_USER.max_profile_pic_per_day}).`)
+				}
+			}
 
 			/** Check profile pic retries limit */
 			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= USER_PROFILE_PIC_MAX_RETRIES) {
@@ -135,14 +148,11 @@ Deno.serve(async (req) => {
 			logger.debug({ duplicate })
 
 			return await userPictureHandler(NEW_USER, OLD_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
+		} else {
+			return logger.fatalWarn(ErrorCodes.parameter_invalid, `Table ${payload.table} and type ${payload.type} not supported.`)
 		}
 	} catch (error) {
 		if (error instanceof StorageApiError) logger.fatalError(ErrorCodes.storage_error, error)
 		return logger.fatalError(ErrorCodes.internal_server_error, error)
 	}
-
-	return new Response(JSON.stringify('ok'), {
-		status: 200,
-		headers: { 'Content-Type': 'application/json' },
-	})
 })

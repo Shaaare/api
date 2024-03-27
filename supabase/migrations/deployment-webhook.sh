@@ -34,7 +34,7 @@ fi
 # Ask service_role token
 if [ -z $SERVICE_ROLE_TOKEN ]; then
 	echo "API service_role token :"
-	read SERVICE_ROLE_TOKEN
+	read -s SERVICE_ROLE_TOKEN
 fi
 
 if [ -z $SERVICE_ROLE_TOKEN ]; then
