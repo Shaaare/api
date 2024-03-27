@@ -42,11 +42,18 @@ BEGIN
     ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
     END IF;
 
-    -- Check profile_pic > share
-    IF NEW."ob_step" = 'share' AND (
+    -- Check profile_pic > kyc
+    IF NEW."ob_step" = 'kyc' AND (
         OLD."ob_step" != 'profile_pic' OR
         OLD."ob_step" IS NULL OR
         OLD."profile_pic" IS NULL
+    ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
+    END IF;
+
+    -- Check kyc > share
+    IF NEW."ob_step" = 'share' AND (
+        OLD."ob_step" != 'kyc' OR
+        OLD."ob_step" IS NULL
     ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
     END IF;
     
