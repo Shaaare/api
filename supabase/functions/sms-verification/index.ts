@@ -6,6 +6,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
+import { Json } from '../utils/database/types/database.types.ts';
 
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''
@@ -115,7 +116,9 @@ Deno.serve(async (req) => {
 			/** Save pendding verification data in db */
 			const updateResponse = await supabaseService
 				.from('user')
-				.update({ sms_verification: JSON.stringify(sendResponse.data) })
+				.update({
+					sms_verification: sendResponse.data as Json,
+				})
 				.eq('auth_id', authUser.id)
 				.select()
 			if (!updateResponse) logger.error(ErrorCodes.db_update_failed, `Failed to save sms verification data for user ${authUser.id}.`)
