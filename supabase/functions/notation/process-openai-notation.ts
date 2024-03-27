@@ -1,55 +1,60 @@
 import OpenAI from 'npm:openai@^4.28.4'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { INotationResponse } from './interfaces/notation-response.interface.ts'
-import { notationPrompt } from './prompts/notation.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { Json } from '../utils/database/types/database.types.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 
 export type OpenAIDetail = 'low' | 'high' | 'auto'
 
 interface IOpenAINotationRequest {
-	mediaBase64: string
+	mediaBase64?: string
 	profilePicBase64?: string | null
+	prompt: string
 	detail: OpenAIDetail
 }
 
 const prepareRequest = ({
-	media_base64,
-	profile_pic_base64,
+	mediaBase64,
+	profilePicBase64,
+	prompt,
 	detail,
-}: { media_base64: string; profile_pic_base64?: string | null | undefined; detail: OpenAIDetail }): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
+}: IOpenAINotationRequest): OpenAI.Chat.Completions.ChatCompletionMessageParam => {
 	/** Prepare request */
 	const request: OpenAI.Chat.Completions.ChatCompletionMessageParam = {
 		role: 'user',
 		content: [
 			{
 				type: 'text',
-				text: notationPrompt,
+				text: prompt,
 			},
 		],
 	}
 
 	/** Prepare content from request */
 	const content = request.content as OpenAI.Chat.Completions.ChatCompletionContentPart[]
-	// Add profile_pic content if exist
-	if (profile_pic_base64) {
+
+	/** Add profile_pic content if exist */
+	if (profilePicBase64) {
 		content.push({
 			type: 'image_url',
 			image_url: {
-				url: profile_pic_base64,
+				url: profilePicBase64,
 				detail,
 			},
 		})
 	}
-	// Add media_url content
-	content.push({
-		type: 'image_url',
-		image_url: {
-			url: media_base64,
-			detail,
-		},
-	})
+
+	/** Add media_url content */
+	if (mediaBase64) {
+		content.push({
+			type: 'image_url',
+			image_url: {
+				url: mediaBase64,
+				detail,
+			},
+		})
+	}
 
 	return request
 }
@@ -57,7 +62,7 @@ const prepareRequest = ({
 const formatResponse = (
 	gptResponse: OpenAI.Chat.Completions.ChatCompletion,
 	logger: Logger,
-): INotationResponse => {
+): Json => {
 	let dataString = ''
 	if (gptResponse) {
 		if (gptResponse.choices && gptResponse.choices.length > 0) {
@@ -69,7 +74,7 @@ const formatResponse = (
 
 	logger.debug(`Choice selected: ${dataString}`)
 
-	let output: INotationResponse
+	let output: Json
 	try {
 		const outputString = dataString
 			.replace(/```json|```|\n|\t/g, '')
@@ -82,12 +87,12 @@ const formatResponse = (
 	return output
 }
 
-export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, detail }: IOpenAINotationRequest, logger: Logger): Promise<INotationResponse> => {
+export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail }: IOpenAINotationRequest, logger: Logger): Promise<Json> => {
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
-	if (!mediaBase64) throw new Error('Missing media base64.')
+	// if (!mediaBase64) throw new Error('Missing media base64.')
 	try {
 		/** Media base64 */
-		const media_base64 = 'data:image/jpeg;base64,' + mediaBase64
+		const media_base64 = mediaBase64 ? 'data:image/jpeg;base64,' + mediaBase64 : undefined
 
 		/** Profile Pic base64 */
 		let profile_pic_base64: string | null = null
@@ -95,7 +100,12 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, det
 			profile_pic_base64 = 'data:image/jpeg;base64,' + profilePicBase64
 		}
 
-		const request = prepareRequest({ media_base64, profile_pic_base64, detail })
+		const request = prepareRequest({
+			mediaBase64: media_base64,
+			profilePicBase64: profile_pic_base64,
+			prompt,
+			detail,
+		})
 		logger.debug({ openaiRequest: request })
 
 		/** Send request */
@@ -112,7 +122,7 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, det
 					},
 					request,
 				],
-				max_tokens: 2000,
+				// max_tokens: 2000,
 			})
 			logger.debug({ gptResponse })
 		}	catch (e) {
