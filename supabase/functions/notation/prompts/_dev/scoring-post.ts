@@ -36,7 +36,7 @@ List of the different data that I will provide you to formulate your answer to t
 - It will be necessary to follow each rule carefully in order to formulate a score as precise as possible and as fair as possible according to the information provided.
 
 3. Afterwards, I will provide you with the real metadata extracted from the photograph between the XML tags <metadata> and </metadata>.
-This is the data you must evalutate with the rules between the XML tags <rules> and </rules>.
+This is the data you must evaluate with the rules between the XML tags <rules> and </rules>.
 
 TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 </method>
@@ -102,7 +102,7 @@ The score always ranges between 0 and 100. You can follow Rule Number 2 to under
 
 2. "isPresent" and the definition of the base score, where to start:
 - If the value of "isPresent" is 'true', THE BASE SCORE (TO START FROM) WILL BE 0 and you will give the first 50 bonus points.
-- If the value of "isPresent" is 'false', THE BASE SCORE (TO START FROM) WILL BE 100 and you have to subtract 50 points from the score, directly, the final score will be automatically lower than 50.
+- If the value of "isPresent" is 'false', THE BASE SCORE (TO START FROM) WILL BE 100 and you have to subtract 50 points from the score, directly.
 
 3. "howManyPeople": 
 - If the "howManyPeople" value is 0, the score loses 15 points, directly.
@@ -132,7 +132,7 @@ To help you to understand the "keywords" array: a thing can be an object like: i
 - If the property "exceptionality.score" is less than or equal to 1, you have to subtract 19 points from the score.
 - If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
 - If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
-To help you to understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
+To help you understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
 
 9. "quality.type":
 - If the property "quality.type" is equal to "Moment", you will give 7 bonus points to the score.
