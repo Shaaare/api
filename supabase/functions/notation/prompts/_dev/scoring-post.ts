@@ -17,6 +17,7 @@ Explanations of the JSON object just above:
 	=> If the score is below 25, advice for improvement should be given, ONLY IF THE SCORE IS BELOW 25;
 	=> From 25 to 60 points, the tone of the reason can be simpler, more modest but still friendly;
 	=> However, if the score is above 60, the reader should be greatly congratulated for achieving this score, ONLY IF THE SCORE IS ABOVE 60!
+	=> IMPORTANT: REALLY IMPORTANT. Regarding the reason text, please do not forget this request: You MUST NEVER explain the rules or what they entail. You must never discuss the properties of the JSON object or any properties described in the rules section. You are allowed to offer congratulations or encouragement about the picture with the help of the "longDescription" property to understand the picture, but you must never mention the rules or the JSON properties. This is because it involves a secret algorithm designed to understand and score a photograph without revealing the process.
 
 Let's continue now with the method to generate the score:
 
