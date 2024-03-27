@@ -95,28 +95,30 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
+The score is always between 0 and 100, you an start with a base of 100 points and appl
+
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
-2. "isPresent": If the value of "isPresent" is 'false', the score loose 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty, the score will not be affected.
+2. "isPresent": If the value of "isPresent" is 'false', the score loses 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty, the score will not be affected.
 
 3. "howManyPeople": 
-- If the "howManyPeople" value is 0, the score loose 10 points, directly.
+- If the "howManyPeople" value is 0, the score loses 10 points, directly.
 - If the "howManyPeople" value is 1, there will not be any penalty, the score will not be affected.
 - If the "howManyPeople" value is above 1, you will give 5 bonus points to the score.
 
 4. "isPositiveEmotion":
-- If the value of "isPositiveEmotion" is 'false', the score loose 10 points, directly.
-- If the value of "isPositiveEmotion" is 'null', the score loose 5 points.
+- If the value of "isPositiveEmotion" is 'false', the score loses 10 points, directly.
+- If the value of "isPositiveEmotion" is 'null', the score loses 5 points.
 - If the value of "isPositiveEmotion" is 'true', there will not be any penalty, the score will not be affected.
 
 5. "emotions":
-- If the list of "emotions" is rich of positive emotions, you can give a bonus of 10 points to the score.
-- If the list contains mainly neutral emotions, you mustn't give a bonus.
-- If the list contains mainly negative emotions, you have to subtract 15 points from the score.
+- If the "emotions" array contains mainly positive emotions, you can give a bonus of 10 points to the score.
+- If the "emotions" array contains mainly neutral emotions, you mustn't give a bonus.
+- If the "emotions" array contains mainly negative emotions, you have to subtract 15 points from the score.
 
 6. "keywords":
-- If the list of "keywords" contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
-- If the list of "keywords" contains common items, you have to subtract 10 points from the score.
+- If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
+- If the "keywords" array contains common items, you have to subtract 10 points from the score.
 To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
 7. "brands":
@@ -127,6 +129,7 @@ To help you to understand the "keywords" array: a thing can be an object like: i
 - If the property "exceptionality.score" is less than or equal to 1, you have to subtract 15 points from the score.
 - If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
 - If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
+To help you to understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
 
 9. "quality.type":
 - If the property "quality.type" is equal to "Moment", you will give 4 bonus points to the score.
@@ -141,7 +144,7 @@ Now I will describe you what is the best condition to have the maximum score of 
 - "isPresent" value must be 'true'
 - "howManyPeople" value is more than or equal to 1
 - "isPositiveEmotion" value must be 'true'
-- "emotions" array must be rich of positive emotions
+- "emotions" array must contains positive emotions
 - "keywords" array must contains various fun, original, curious or interesting items
 - "brands" array must contains one or more brands
 - "exceptionality.score" is more than or equal to 2
