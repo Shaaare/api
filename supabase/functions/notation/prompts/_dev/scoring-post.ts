@@ -96,14 +96,16 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
-The score is always between 0 and 100, you can start with a base of 100 points and apply the bonuses and penalties from the rules described below.
+The score always ranges between 0 and 100. You can follow Rule Number 2 to understand the base scoring to start from.
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
-2. "isPresent": If the value of "isPresent" is 'false', the score loses 50 points, directly. The final score will be automatically lower than 50. If the value of "isPresent" is 'true', there will not be any penalty, the score will not be affected.
+2. "isPresent" and the definition of the base score, where to start:
+- If the value of "isPresent" is 'true', THE BASE SCORE (TO START FROM) WILL BE 0 and you will give the first 50 bonus points.
+- If the value of "isPresent" is 'false', THE BASE SCORE (TO START FROM) WILL BE 100 and you have to subtract 50 points from the score, directly, the final score will be automatically lower than 50.
 
 3. "howManyPeople": 
-- If the "howManyPeople" value is 0, the score loses 10 points, directly.
+- If the "howManyPeople" value is 0, the score loses 15 points, directly.
 - If the "howManyPeople" value is 1, there will not be any penalty, the score will not be affected.
 - If the "howManyPeople" value is above 1, you will give 5 bonus points to the score.
 
@@ -119,7 +121,7 @@ The score is always between 0 and 100, you can start with a base of 100 points a
 
 6. "keywords":
 - If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
-- If the "keywords" array contains common items, you have to subtract 10 points from the score.
+- If the "keywords" array contains common items, you have to subtract 16 points from the score.
 To help you to understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
 7. "brands":
@@ -127,18 +129,18 @@ To help you to understand the "keywords" array: a thing can be an object like: i
 - However, if the "brands" array contains one or more brands, you will give 4 bonus points for each brand to the score. For example, if there is 2 brands, you will give 8 points...
 
 8. "exceptionality":
-- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 15 points from the score.
+- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 19 points from the score.
 - If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
 - If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
 To help you to understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
 
 9. "quality.type":
-- If the property "quality.type" is equal to "Moment", you will give 4 bonus points to the score.
-- If the property "quality.type" is equal to "Thing", you have to subtract 4 points from the score.
+- If the property "quality.type" is equal to "Moment", you will give 7 bonus points to the score.
+- If the property "quality.type" is equal to "Thing", you have to subtract 7 points from the score.
 
 10. "quality.authenticity":
-- If the property "quality.authenticity" is equal to "Authentic", you will give 6 bonus points to the score.
-- If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 8 points from the score.
+- If the property "quality.authenticity" is equal to "Authentic", you will give 8 bonus points to the score.
+- If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 12 points from the score.
 
 Now I will describe you what is the best condition to have the maximum score of 100 points:
 - "realPhoto.is" value must be 'true'
