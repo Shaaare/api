@@ -8,6 +8,7 @@ import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
+import { Json } from '../utils/database/types/database.types.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -85,7 +86,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				.from('post')
 				.update({
 					score,
-					openai_response: JSON.stringify(notationResponse),
+					analysis_response: notationResponse as unknown as Json,
 				})
 				.eq('id', id)
 				.select()

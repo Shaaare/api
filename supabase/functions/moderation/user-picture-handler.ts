@@ -1,3 +1,4 @@
+import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.525.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
@@ -10,8 +11,8 @@ export const userPictureHandler = async (
 	path: string,
 	logger: Logger,
 ): Promise<Response> => {
-	const labels = moderationResponse.labels.length > 0 ? moderationResponse.labels : 'null'
-	logger.info(`User ${userRecord.id} profile picture have ${labels.length || 0} moderation label(s)`)
+	const labels: ModerationLabel[] = moderationResponse.labels?.length > 0 ? moderationResponse.labels : []
+	logger.info(`User ${userRecord.id} profile picture have ${labels.length} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
 	if (!moderationResponse.isValid) {

@@ -7,6 +7,7 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
+import { Json } from '../utils/database/types/database.types.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -70,6 +71,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (score >= NOTATION_SCORE_MIN) {
 			/** New score */
 			userNewValues.profile_pic_score = score
+			userNewValues.analysis_response = notationResponse as unknown as Json
 
 			/** Initialize original score */
 			if (

@@ -5,6 +5,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationCheckResponse, TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
+import { Json } from '../utils/database/types/database.types.ts'
 
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''
@@ -81,7 +82,7 @@ Deno.serve(async (req) => {
 				},
 			},
 		)
-		if (!verificationResponse?.data || verificationResponse.status !== 200) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SMS_VERIFICATION_FAILED)
+		if (!verificationResponse || !verificationResponse.data || verificationResponse.status !== 200) return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SMS_VERIFICATION_FAILED)
 		if (verificationResponse.data.status !== 'approved') return logger.fatalError(ErrorCodes.user_verification_failed, MSG_SMS_VERIFICATION_FAILED)
 		logger.debug({ user_id: authUser.id, verification_response: verificationResponse.data })
 
@@ -90,7 +91,7 @@ Deno.serve(async (req) => {
 			.from('user')
 			.update({
 				mobile_phone: phoneNumber,
-				sms_verification: JSON.stringify(verificationResponse.data),
+				sms_verification: verificationResponse.data as Json,
 			})
 			.eq('auth_id', authUser.id)
 			.select()
