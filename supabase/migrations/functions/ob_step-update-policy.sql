@@ -14,7 +14,7 @@ BEGIN
     IF NEW."ob_step" = 'dob' AND (
         OLD."ob_step" != 'username' OR
         OLD."ob_step" IS NULL OR
-        OLD."username" IS NULL
+        NEW."username" IS NULL
     ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
     END IF;
 
@@ -22,7 +22,7 @@ BEGIN
     IF NEW."ob_step" = 'profile_pic' AND (
         OLD."ob_step" != 'dob' OR
         OLD."ob_step" IS NULL OR
-        OLD."birthdate" IS NULL
+        NEW."birthdate" IS NULL
     ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
     END IF;
 
@@ -30,7 +30,7 @@ BEGIN
     IF NEW."ob_step" = 'kyc' AND (
         OLD."ob_step" != 'profile_pic' OR
         OLD."ob_step" IS NULL OR
-        OLD."profile_pic" IS NULL
+        NEW."profile_pic" IS NULL
     ) THEN RAISE EXCEPTION 'You cannot update ob_step from % to %. Step not respected.', OLD."ob_step", NEW."ob_step";
     END IF;
 
