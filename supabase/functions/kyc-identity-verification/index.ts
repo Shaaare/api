@@ -7,6 +7,7 @@ import { makeStripeClientProvider } from '../kyc-verification-session/stripe.ts'
 import { kycEventProcessing } from '../kyc-verification-session/kyc-processing.ts'
 import { kycEventVerifiedProcessing } from '../kyc-verification-session/kyc-processing.ts'
 import { DeletionReason } from '../utils/types/common-types.ts'
+import { Json } from '../utils/database/types/database.types.ts'
 
 const KYC_MAX_POSTS_PER_DAY = parseInt(Deno.env.get('KYC_MAX_POSTS_PER_DAY') || '5')
 
@@ -41,6 +42,17 @@ Deno.serve(async (req: Request) => {
 		if (kycDbResponse.error) return logger.fatalError(ErrorCodes.db_select_failed, kycDbResponse.error)
 		if (!kycDbResponse.data || kycDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_not_found, `KYC of user ${user.id} not found.`)
 		const kyc = kycDbResponse.data[0]
+
+		/** Save KYC event */
+		const kycUpdateResponse = await supabaseService
+			.from('kyc')
+			.update({
+				stripe_response: event as unknown as Json,
+			})
+			.eq('id', kyc.id)
+			.select()
+		if (kycUpdateResponse && kycUpdateResponse.error) logger.error(ErrorCodes.kyc_update_failed, kycUpdateResponse.error)
+		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) logger.error(ErrorCodes.kyc_update_failed, `Failed to save kyc response from kyc ${kyc.id} of user ${user.id}.`)
 
 		/** Handle the Stripe event */
 		const data = kycEventProcessing({ event, kyc })
