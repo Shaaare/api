@@ -11,6 +11,8 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 	const rewardType: TxType = 'reward_kyc'
 	const amount: number = BLOCKCHAIN_CLAIM_TOKEN_KYC
 
+	if (amount === 0) throw new Error(`KYC reward is disabled.`)
+
 	const NEW_KYC = record as KycRecord
 	const OLD_KYC = old_record as KycRecord
 
