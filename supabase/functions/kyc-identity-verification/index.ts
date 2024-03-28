@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
 			.eq('id', kyc.id)
 			.select()
 		if (kycUpdateResponse && kycUpdateResponse.error) logger.error(ErrorCodes.kyc_update_failed, kycUpdateResponse.error)
-		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) logger.error(ErrorCodes.kyc_update_failed, `Failed to save kyc response from kyc ${kyc.id} of user ${user.id}.`)
+		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) logger.error(ErrorCodes.kyc_update_failed, `Failed to save Stripe response from kyc ${kyc.id} of user ${user.id}.`)
 
 		/** Handle the Stripe event */
 		const data = kycEventProcessing({ event, kyc })
