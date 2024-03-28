@@ -17,7 +17,7 @@ WITH CHECK (
   )
   -- Check if the user has less than 3 posts today
   OR (
-    (SELECT max_posts_per_day > (
+    SELECT (SELECT max_posts_per_day > (
       -- Here 3 must be greater than COUNT(*) = the count of posts created today
       SELECT COUNT(*) FROM "public"."post"
       WHERE "post".user_id = (
