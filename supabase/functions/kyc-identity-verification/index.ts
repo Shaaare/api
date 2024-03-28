@@ -40,9 +40,9 @@ Deno.serve(async (req: Request) => {
 			.eq('user_id', userId)
 			.select()
 		if (kycUpdateResponse && kycUpdateResponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateResponse.error)
-		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to save Stripe response from kyc of user ${userId}.`)
+		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to save Stripe webhook event from kyc of user ${userId}.`)
 		const kyc = kycUpdateResponse.data[0]
-		logger.debug(`User ${userId} KYC ${kyc.id} updated with stripe response.`)
+		logger.debug(`User ${userId} KYC ${kyc.id} updated with stripe webhook event.`)
 
 		/** Handle the Stripe event */
 		const data = kycEventProcessing({ event, kyc })
@@ -79,8 +79,8 @@ Deno.serve(async (req: Request) => {
 			logger.debug({ verificationReport })
 			if (!verificationReport.document) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, 'Document not found.')
 			const { last_name, first_name } = verificationReport.document
-			if (!last_name) throw new Error(`last_name not found in verification report.`)
-			if (!first_name) throw new Error('first_name not found in verification report.')
+			if (!last_name) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, `last_name not found in verification report.`)
+			if (!first_name) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, 'first_name not found in verification report.')
 
 			/** Save KYC verification report */
 			await supabaseService
@@ -145,9 +145,9 @@ Deno.serve(async (req: Request) => {
 					retries: data.retries,
 					last_error: data.last_error,
 				}).eq('user_id', userId).select()
-				if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${status}.`)
 				if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateDbResponse.error)
-				if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${status}.`)
 				logger.info(`User ${userId} KYC updated with status: ${status}`)
 
 				/** Update user if KYC event is verified */
@@ -159,7 +159,7 @@ Deno.serve(async (req: Request) => {
 					.eq('id', userId)
 					.select()
 				if (userUpdateDbResponse && userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
-				if (!userUpdateDbResponse || !userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
+				if (!userUpdateDbResponse || !userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update 'max_posts_per_day' field from user ${userId}.`)
 				logger.success(`User ${userId} is verified.`)
 			}
 
@@ -171,9 +171,9 @@ Deno.serve(async (req: Request) => {
 					retries: data.retries,
 					last_error: data.last_error,
 				}).eq('user_id', userId).select()
-				if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${status}.`)
 				if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateDbResponse.error)
-				if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${status}.`)
 				logger.error(ErrorCodes.kyc_duplicate,`User ${userId} KYC has been marked as ${status}.`)
 
 				/** Initialize user deletion */
@@ -186,9 +186,9 @@ Deno.serve(async (req: Request) => {
 					})
 					.eq('id', userId)
 					.select()
-				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
+				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId} for deletion initialization.`)
 				if (userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
-				if (!userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
+				if (!userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId} for deletion initialization.`)
 				return logger.fatalError(ErrorCodes.kyc_duplicate,`User ${userId} deletion is initialized.`)
 			}
 
@@ -212,9 +212,9 @@ Deno.serve(async (req: Request) => {
 				retries: data.retries,
 				last_error: data.last_error,
 			}).eq('id', userId).select()
-			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId}.`)
+			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${data.status}.`)
 			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateDbReponse.error)
-			if (!kycUpdateDbReponse.data || kycUpdateDbReponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId}.`)
+			if (!kycUpdateDbReponse.data || kycUpdateDbReponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${data.status}.`)
 			return logger.fatalError(ErrorCodes.kyc_duplicate, `User ${userId} KYC is ${data.status}.`)
 
 		}
@@ -226,9 +226,9 @@ Deno.serve(async (req: Request) => {
 				retries: data.retries,
 				last_error: data.last_error,
 			}).eq('user_id', userId).select()
-			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId}.`)
+			if (!kycUpdateDbReponse) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${data.status}.`)
 			if (kycUpdateDbReponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateDbReponse.error)
-			if (!kycUpdateDbReponse.data || kycUpdateDbReponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId}.`)
+			if (!kycUpdateDbReponse.data || kycUpdateDbReponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to update kyc of user ${userId} with status ${data.status}.`)
 			logger.success(`User ${userId} KYC status is ${data.status}.`)
 		}
 
