@@ -42,9 +42,11 @@ Deno.serve(async (req: Request) => {
 		if (kycUpdateResponse && kycUpdateResponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateResponse.error)
 		if (!kycUpdateResponse || !kycUpdateResponse.data || kycUpdateResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, `Failed to save Stripe response from kyc of user ${userId}.`)
 		const kyc = kycUpdateResponse.data[0]
+		logger.debug(`User ${userId} KYC ${kyc.id} updated with stripe response.`)
 
 		/** Handle the Stripe event */
 		const data = kycEventProcessing({ event, kyc })
+		logger.debug({ data })
 
 		/** If document is valid */
 		if (data.status === 'verified') {
@@ -53,7 +55,7 @@ Deno.serve(async (req: Request) => {
 			const verificationSession = await stripeClient.identity.verificationSessions.retrieve(
 				data.session_id,
 			)
-			console.debug({ verificationSession })
+			logger.debug({ verificationSession })
 			if (!verificationSession.last_verification_report) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, 'Verification report not found.')
 			const { metadata } = verificationSession
 			if (!metadata) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, 'Metadata not found.')
@@ -74,12 +76,11 @@ Deno.serve(async (req: Request) => {
 
 			/** Verification report data */
 			const verificationReport = await stripeClient.identity.verificationReports.retrieve(verificationSession.last_verification_report as string)
-			console.debug({ verificationReport })
+			logger.debug({ verificationReport })
 			if (!verificationReport.document) return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, 'Document not found.')
 			const { last_name, first_name } = verificationReport.document
 			if (!last_name) throw new Error(`last_name not found in verification report.`)
 			if (!first_name) throw new Error('first_name not found in verification report.')
-
 
 			/** Save KYC verification report */
 			await supabaseService
@@ -101,6 +102,7 @@ Deno.serve(async (req: Request) => {
 			} catch (e) {
 				return logger.fatalError(ErrorCodes.stripe_retrieve_data_failed, e)
 			}
+			logger.debug({ dob })
 
 			/** Save KYC verification report */
 			await supabaseService
@@ -118,6 +120,7 @@ Deno.serve(async (req: Request) => {
 
 			/** Fingerprint */
 			const fingerprint: string = await genFingerprint({ first_name, last_name, dob })
+			logger.debug(`User ${userId} fingerprint: ${fingerprint}`)
 
 			/** Verify if fingerprint already exist */
 			let isUniqueFingerprint: boolean = true
@@ -131,6 +134,7 @@ Deno.serve(async (req: Request) => {
 
 			let status: KycStatus = data.status
 			if (!isUniqueFingerprint) status = 'duplicate'
+			logger.debug(`User ${userId} KYC status: ${status}`)
 
 			/** Success */
 			if(status === 'verified'){
@@ -156,12 +160,23 @@ Deno.serve(async (req: Request) => {
 					.select()
 				if (userUpdateDbResponse && userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
 				if (!userUpdateDbResponse || !userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
-				logger.info(`User ${userId} max_posts_per_day setted at ${KYC_MAX_POSTS_PER_DAY}.`)
 				logger.success(`User ${userId} is verified.`)
 			}
 
 			/** Update user if KYC event is duplicate */
 			else if(status === 'duplicate'){
+				/** Update duplicate status KYC  */
+				const kycUpdateDbResponse = await supabaseService.from('kyc').update({
+					status,
+					retries: data.retries,
+					last_error: data.last_error,
+				}).eq('user_id', userId).select()
+				if (!kycUpdateDbResponse) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				if (kycUpdateDbResponse.error) return logger.fatalError(ErrorCodes.kyc_update_failed, kycUpdateDbResponse.error)
+				if (!kycUpdateDbResponse.data || kycUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.kyc_update_failed, 'Failed to update kyc.')
+				logger.error(ErrorCodes.kyc_duplicate,`User ${userId} KYC has been marked as ${status}.`)
+
+				/** Initialize user deletion */
 				const userUpdateDbResponse = await supabaseService
 					.from('user')
 					.update({
@@ -174,7 +189,7 @@ Deno.serve(async (req: Request) => {
 				if (!userUpdateDbResponse) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
 				if (userUpdateDbResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, userUpdateDbResponse.error)
 				if (!userUpdateDbResponse.data || userUpdateDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Failed to update user ${userId}.`)
-				return logger.fatalError(ErrorCodes.kyc_duplicate,`User ${userId} KYC has been marked as ${status}.`)
+				return logger.fatalError(ErrorCodes.kyc_duplicate,`User ${userId} deletion is initialized.`)
 			}
 
 			/** Fail */

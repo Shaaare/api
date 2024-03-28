@@ -1,3 +1,4 @@
+import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 import Stripe from 'npm:stripe@14.19.0'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.540.0'
 import { Logger } from '../error/logger.ts'
@@ -17,7 +18,6 @@ interface LambdaResponse {
 }
 
 export const retrieveDob = async (sessionId: string, logger: Logger): Promise<Stripe.Identity.VerificationSession.VerifiedOutputs.Dob> => {
-
 	const lambdaClient = new LambdaClient({
 		region: AWS_REGION,
 		credentials: {
