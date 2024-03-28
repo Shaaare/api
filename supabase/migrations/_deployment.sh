@@ -52,3 +52,12 @@ PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/func
 echo ""
 echo "🛡️ No create post limit for test users"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/rls/_post-insert-rls.sql"
+
+# No retries restiction for dev users in dev environment
+# Dev users (+33600000000, +33611111111, ...) not impacted by "3 retries/day" restrictions
+echo ""
+echo "📜 No retries restiction for test users"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_first_time_post-update-policy.sql"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_first_time_profile_pic-update-policy.sql"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_posts-update-policy.sql"
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_profile_pic-update-policy.sql"
