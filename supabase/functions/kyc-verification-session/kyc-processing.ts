@@ -64,6 +64,7 @@ export const kycEventVerifiedProcessing = async ({ session_id, user, logger }: K
 		isTrueDob,
 		documentFingerprint,
 	} = await verifyDocumentSession(user, session_id, logger)
+	logger.debug({ isUniqueFingerprint, isTrueFullname, isTrueDob })
 
 	if (!isTrueFullname || !isTrueDob) {
 		return { status: 'bad_user_input', fingerprint: documentFingerprint }
