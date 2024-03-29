@@ -22,3 +22,4 @@ npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF
 npx supabase functions deploy sms-confirmation --project-ref $PROJECT_REF
 npx supabase functions deploy sms-verification --project-ref $PROJECT_REF
 npx supabase functions deploy storage-folder-deletion --project-ref $PROJECT_REF
+npx supabase functions deploy clear_profile_pic_data --project-ref $PROJECT_REF
