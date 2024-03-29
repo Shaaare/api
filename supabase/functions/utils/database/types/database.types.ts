@@ -401,6 +401,7 @@ export type Database = {
           has_user_approval: boolean
           id: number
           is_email_verified: boolean | null
+          last_profile_pic_data: Json | null
           locale: string | null
           max_posts_per_day: number
           max_profile_pic_per_day: number
@@ -440,6 +441,7 @@ export type Database = {
           has_user_approval?: boolean
           id?: never
           is_email_verified?: boolean | null
+          last_profile_pic_data?: Json | null
           locale?: string | null
           max_posts_per_day?: number
           max_profile_pic_per_day?: number
@@ -479,6 +481,7 @@ export type Database = {
           has_user_approval?: boolean
           id?: never
           is_email_verified?: boolean | null
+          last_profile_pic_data?: Json | null
           locale?: string | null
           max_posts_per_day?: number
           max_profile_pic_per_day?: number
