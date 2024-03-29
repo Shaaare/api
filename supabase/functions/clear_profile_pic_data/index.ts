@@ -6,7 +6,7 @@ import { UserUpdate } from '../utils/types/common-types.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `donate` EF')
+	logger.debug('Start `clear_profile_pic_data` EF')
 
 	try {
 		/** Authenticate user */
