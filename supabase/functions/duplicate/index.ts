@@ -13,8 +13,7 @@ import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { check24HoursProfilePicRetries, resetProfilePicRetries } from '../notation/utils/update-profile-pic-retries.ts'
 import { check24HoursPostRetries, resetPostRetries } from '../notation/utils/update-post-retries.ts'
-
-const USER_PROFILE_PIC_MAX_RETRIES = parseInt(Deno.env.get('USER_PROFILE_PIC_MAX_RETRIES') || '2')
+import { postFolderDeletion } from '../storage-folder-deletion/post-folder-deletion-processing.ts'
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -56,6 +55,9 @@ Deno.serve(async (req) => {
 			/** Check post retries limit */
 			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
 				if (check24HoursPostRetries(user)) {
+					/** Reset post retries limit */
+					await resetPostRetries({ user, supabase: supabaseService, logger })
+				} else {
 					/** Remove post */
 					try {
 						await supabaseService
@@ -66,9 +68,13 @@ Deno.serve(async (req) => {
 						logger.error(ErrorCodes.internal_server_error, e)
 					}
 
-					/** Reset post retries limit */
-					await resetPostRetries({ user, supabase: supabaseService, logger })
-				} else {
+					/** Remove files post */
+					try {
+						await postFolderDeletion(NEW_POST, logger)
+					} catch (e) {
+						logger.error(ErrorCodes.internal_server_error, e)
+					}
+
 					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
 				}
 			}
