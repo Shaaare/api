@@ -99,14 +99,6 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			userNewValues.profile_pic_score = score
 			userNewValues.scoring_reason = reason
 			userNewValues.scoring_response = scoringResponse
-
-			/** Initialize original score */
-			if (
-				OLD.profile_pic === NEW.profile_pic &&
-				OLD.profile_pic_original === NEW.profile_pic_original &&
-				NEW.profile_pic === NEW.profile_pic_original
-			) userNewValues.profile_pic_score_original = score
-
 			logger.debug({ user: id, new_values: userNewValues })
 
 			/** Save notation */
