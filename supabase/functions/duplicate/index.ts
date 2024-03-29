@@ -3,7 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
-import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
+import { LastProfilePicData, PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { CheckIsDuplicateResponse, checkIsDuplicate } from './check-duplicate.ts'
 import { postHandler } from './post-handler.ts'
 import { resetUserModeration } from '../utils/functions/reset-moderation.ts'
@@ -115,9 +115,9 @@ Deno.serve(async (req) => {
 
 			/** Cannot start duplicate checks if profile_pic reseted with original values */
 			if (
-				OLD_USER.profile_pic_original !== null &&
-				NEW_USER.profile_pic === OLD_USER.profile_pic_original &&
-				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
+				OLD_USER.last_profile_pic_data !== null &&
+				NEW_USER.profile_pic === (OLD_USER.last_profile_pic_data as LastProfilePicData).profile_pic &&
+				NEW_USER.profile_pic_score === (OLD_USER.last_profile_pic_data as LastProfilePicData).profile_pic_score
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
 			/** Check profile pic retries limit */
