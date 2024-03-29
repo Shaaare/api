@@ -56,6 +56,16 @@ Deno.serve(async (req) => {
 			/** Check post retries limit */
 			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
 				if (check24HoursPostRetries(user)) {
+					/** Remove post */
+					try {
+						await supabaseService
+							.from('post')
+							.delete()
+							.eq('id', NEW_POST.id)
+					} catch (e) {
+						logger.error(ErrorCodes.internal_server_error, e)
+					}
+
 					/** Reset post retries limit */
 					await resetPostRetries({ user, supabase: supabaseService, logger })
 				} else {
@@ -104,23 +114,13 @@ Deno.serve(async (req) => {
 				NEW_USER.profile_pic_score === OLD_USER.profile_pic_score_original
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
-			/** Check user progile picture retries limit */
-			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= OLD_USER.max_profile_pic_per_day) {
-				if (check24HoursProfilePicRetries(OLD_USER)) {
-					/** Reset post retries limit */
-					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
-				} else {
-					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${OLD_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${OLD_USER.max_profile_pic_per_day}).`)
-				}
-			}
-
 			/** Check profile pic retries limit */
-			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= USER_PROFILE_PIC_MAX_RETRIES) {
+			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= OLD_USER.max_profile_pic_per_day) {
 				if (check24HoursProfilePicRetries(OLD_USER)) {
 					/** Reset profile pic retries limit */
 					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
 				} else {
-					return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${USER_PROFILE_PIC_MAX_RETRIES}).`)
+					return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${OLD_USER.max_profile_pic_per_day}).`)
 				}
 			}
 
