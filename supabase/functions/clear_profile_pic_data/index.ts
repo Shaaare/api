@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
 			.update(newValues)
 			.eq('auth_id', authUser.id)
 			.select()
-		if (updateResponse && updateResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, updateResponse.error)
+		if (updateResponse && updateResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, updateResponse.error)
 		if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Reset user profile picture data has failed.`)
 
 		return new Response(
