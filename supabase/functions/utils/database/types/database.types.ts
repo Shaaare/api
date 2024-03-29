@@ -39,7 +39,7 @@ export type Database = {
           retries: number
           session_id: string
           status: Database["public"]["Enums"]["kyc_status"]
-          stripe_response: Json | null
+          stripe_response: Json[] | null
           updated_at: string
           user_id: number
         }
@@ -51,7 +51,7 @@ export type Database = {
           retries: number
           session_id: string
           status: Database["public"]["Enums"]["kyc_status"]
-          stripe_response?: Json | null
+          stripe_response?: Json[] | null
           updated_at?: string
           user_id: number
         }
@@ -63,7 +63,7 @@ export type Database = {
           retries?: number
           session_id?: string
           status?: Database["public"]["Enums"]["kyc_status"]
-          stripe_response?: Json | null
+          stripe_response?: Json[] | null
           updated_at?: string
           user_id?: number
         }
