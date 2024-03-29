@@ -97,55 +97,51 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
-The score always ranges between 0 and 100. You can follow Rule Number 2 to understand the base scoring to start from.
+To easily calculate the final score, the best approach is to start with a base of 50 points, the perfect midpoint between 0 and 100.
+Then, subsequent rules will apply bonuses or penalties to this base score.
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
-2. "isPresent" and the definition of the base score, where to start:
-- If the value of "isPresent" is 'true', THE BASE SCORE (TO START FROM) WILL BE 0 and you will give the first 50 bonus points.
-- If the value of "isPresent" is 'false', THE BASE SCORE (TO START FROM) WILL BE 100 and you have to subtract 50 points from the score, directly.
-
-3. "howManyPeople": 
-- If the "howManyPeople" value is 0, the score loses 15 points, directly.
+2. "howManyPeople": 
+- If the "howManyPeople" value is 0, the score loses 20 points, directly.
 - If the "howManyPeople" value is 1, there will not be any penalty, the score will not be affected.
 - If the "howManyPeople" value is above 1, you will give 5 bonus points to the score.
 
-4. "isPositiveEmotion":
-- If the value of "isPositiveEmotion" is 'false', the score loses 10 points, directly.
-- If the value of "isPositiveEmotion" is 'null', the score loses 5 points.
+3. "isPositiveEmotion":
+- If the value of "isPositiveEmotion" is 'false', the score loses 12 points, directly.
+- If the value of "isPositiveEmotion" is 'null', the score loses 6 points.
 - If the value of "isPositiveEmotion" is 'true', there will not be any penalty, the score will not be affected.
 
-5. "emotions":
-- If the "emotions" array contains mainly positive emotions, you can give a bonus of 10 points to the score.
+4. "emotions":
+- If the "emotions" array contains mainly positive emotions, you can give a bonus of 12 points to the score.
 - If the "emotions" array contains mainly neutral emotions, you mustn't give a bonus.
-- If the "emotions" array contains mainly negative emotions, you have to subtract 15 points from the score.
+- If the "emotions" array contains mainly negative emotions, you have to subtract 16 points from the score.
 
-6. "keywords":
-- If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 10 points to the score.
-- If the "keywords" array contains common items, you have to subtract 16 points from the score.
+5. "keywords":
+- If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 12 points to the score.
+- If the "keywords" array contains common items, you have to subtract 18 points from the score.
 To help you understand the "keywords" array: a thing can be an object like: iPhone, Smartphone, Hat, Cap... and a concept can cover environments like "Outdoors" or activities.
 
-7. "brands":
+6. "brands":
 - If the "brands" array is empty, there will not be any penalty, the score will not be affected.
 - However, if the "brands" array contains one or more brands, you will give 4 bonus points for each brand to the score. For example, if there is 2 brands, you will give 8 points...
 
-8. "exceptionality":
-- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 19 points from the score.
+7. "exceptionality":
+- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 20 points from the score.
 - If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
 - If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
 To help you understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
 
-9. "quality.type":
-- If the property "quality.type" is equal to "Moment", you will give 7 bonus points to the score.
-- If the property "quality.type" is equal to "Thing", you have to subtract 7 points from the score.
+8. "quality.type":
+- If the property "quality.type" is equal to "Moment", you will give 8 bonus points to the score.
+- If the property "quality.type" is equal to "Thing", you have to subtract 8 points from the score.
 
-10. "quality.authenticity":
+9. "quality.authenticity":
 - If the property "quality.authenticity" is equal to "Authentic", you will give 8 bonus points to the score.
-- If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 12 points from the score.
+- If the property "quality.authenticity" is equal to "Fabricated", you have to subtract 14 points from the score.
 
 Now I will describe you what is the best condition to have the maximum score of 100 points:
 - "realPhoto.is" value must be 'true'
-- "isPresent" value must be 'true'
 - "howManyPeople" value is more than or equal to 1
 - "isPositiveEmotion" value must be 'true'
 - "emotions" array must contains positive emotions
@@ -157,7 +153,6 @@ Now I will describe you what is the best condition to have the maximum score of 
 
 And the conditions to have the minimum score of 0:
 - "realPhoto.is" is 'false' or
-- "isPresent" is 'false'
 - "howManyPeople" value is less than or equal to 0
 - "isPositiveEmotion" is 'false'
 - "emotions" array contains mainly negative emotions
