@@ -37,9 +37,11 @@ Deno.serve(async (req) => {
 			profile_pic: null,
 			profile_pic_score: null,
 			profile_pic_moderation: null,
+			profile_pic_updated_at: new Date().toISOString(),
 			scoring_reason: null,
 			scoring_response: null,
 			analysis_response: null,
+			has_user_approval: false,
 		}
 
 		const updateResponse = await supabase
