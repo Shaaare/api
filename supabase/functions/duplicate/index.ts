@@ -68,6 +68,7 @@ Deno.serve(async (req) => {
 						logger.error(ErrorCodes.internal_server_error, e)
 					}
 
+					/** Remove files post */
 					try {
 						await postFolderDeletion(NEW_POST, logger)
 					} catch (e) {
