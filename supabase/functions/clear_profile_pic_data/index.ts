@@ -20,6 +20,18 @@ Deno.serve(async (req) => {
 		}
 		logger.debug(`User uuid: ${authUser.id}`)
 
+		/** User data */
+		const userDbResponse = await supabase
+			.from('user')
+			.select()
+			.eq('auth_id', authUser.id)
+		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
+		if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
+		const user = userDbResponse.data[0]
+		const { retries_profile_pic, max_profile_pic_per_day } = user
+
+		if (retries_profile_pic >= max_profile_pic_per_day) return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${user.id} has exceeded the maximum number of retries for today (${retries_profile_pic}/${max_profile_pic_per_day}).`)
+
 		/** Update user data */
 		const newValues: UserUpdate = {
 			profile_pic: null,
