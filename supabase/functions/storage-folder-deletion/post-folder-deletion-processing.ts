@@ -18,6 +18,27 @@ const isProcessable = (data: DeletePayload<PostRecord>) => {
 	return isProcessing
 }
 
+export const postFolderDeletion = async (post: PostRecord, logger: Logger) => {
+	/** Delete post folder from global storage */
+	const files = post.media_url ? await fileList(post.media_url, 'post', supabaseService) : undefined
+	if (!files || files.length === 0) return logger.fatalError(ErrorCodes.parameter_invalid, 'Invalid media_url.')
+	logger.debug(files)
+
+	// deno-lint-ignore no-explicit-any
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const promises: Promise<any>[] = []
+	for (const file of files) {
+		const p = supabaseService.storage.from('global').remove([file])
+		promises.push(p)
+	}
+	const results = await Promise.allSettled(promises)
+	if (results) results.forEach((result) => {
+		if (result) logger.debug(result)
+	})
+
+	logger.info(`Post ${post.id}: folder deletion finished.`)
+}
+
 export const postFolderDeletionProcessing = async (data: DeletePayload<PostRecord>, logger: Logger) => {
 	if (!isProcessable(data)) return logger.fatalWarn(ErrorCodes.bad_request, 'Cannot start post folder deletion.')
 	const { table, old_record } = data

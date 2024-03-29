@@ -5,11 +5,13 @@ import { KycRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 import { Logger } from '../utils/error/logger.ts'
 
-const BLOCKCHAIN_CLAIM_TOKEN_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_CLAIM_TOKEN_KYC') || '0')
+const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 
 export async function prepareKycReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
 	const rewardType: TxType = 'reward_kyc'
-	const amount: number = BLOCKCHAIN_CLAIM_TOKEN_KYC
+	const amount: number = BLOCKCHAIN_REWARD_KYC
+
+	if (amount === 0) throw new Error(`KYC reward is disabled.`)
 
 	const NEW_KYC = record as KycRecord
 	const OLD_KYC = old_record as KycRecord

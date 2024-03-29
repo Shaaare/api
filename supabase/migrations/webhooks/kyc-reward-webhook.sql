@@ -1,8 +1,8 @@
-CREATE OR REPLACE TRIGGER kyc_check_fingerprint_webhook
-AFTER UPDATE ON "public"."user"
+CREATE OR REPLACE TRIGGER kyc_reward_webhook
+AFTER UPDATE OF "status" ON "public"."kyc"
 FOR EACH ROW 
 EXECUTE FUNCTION supabase_functions.http_request(
-  'API_URL/functions/v1/kyc-check-fingerprint',
+  'API_URL/functions/v1/reward',
   'POST',
   '{"Content-type":"application/json", "Authorization": "Bearer SERVICE_ROLE_TOKEN"}',
   '{}',
