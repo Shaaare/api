@@ -15,6 +15,6 @@ WITH CHECK (
     )
     AND "public"."post".created_at >= CURRENT_DATE
     AND "public"."post".created_at < (CURRENT_DATE + INTERVAL '1 day')
-  ) FROM "public"."user" WHERE "public"."user".auth_id = auth.uid() LIMIT 1)
+  ) FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
   AND check_ob_step_all_done()
 )
