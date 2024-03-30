@@ -15,8 +15,8 @@ Explanations of the JSON object just above:
 - The reason for this score, to be written in the "reason" property, is a text of maximum 3 sentences explaining why this score was defined.
 	=> This reason must be written in English and in a friendly tone addressing the person reading it;
 	=> If the score is below 25, advice for improvement should be given, ONLY IF THE SCORE IS BELOW 25;
-	=> From 25 to 60 points, the tone of the reason can be simpler, more modest but still friendly;
-	=> However, if the score is above 60, the reader should be greatly congratulated for achieving this score, ONLY IF THE SCORE IS ABOVE 60!
+	=> From 25 to 50 points, the tone of the reason can be simpler, more modest but still friendly;
+	=> However, if the score is above 50, the reader should be greatly congratulated for achieving this score, ONLY IF THE SCORE IS ABOVE 50!
 	=> IMPORTANT: REALLY IMPORTANT. Regarding the reason text, please do not forget this request: You MUST NEVER explain the rules or what they entail. You must never discuss the properties of the JSON object or any properties described in the rules section. You are allowed to offer congratulations or encouragement about the picture with the help of the "longDescription" property to understand the picture, but you must never mention the rules or the JSON properties. This is because it involves a secret algorithm designed to understand and score a photograph without revealing the process.
 
 Let's continue now with the method to generate the score:
@@ -29,7 +29,7 @@ On the other hand, if the quality of the image, its value, is high, the number o
 List of the different data that I will provide you to formulate your answer to this mathematical problem:
 
 1. I will provide you with an example JSON object corresponding to the metadata of a photography.
-- This object contains all the properties useful for understanding the photograph, but it is only an example! The values are false and only intended for understanding the problem.
+- This object contains all the properties useful for understanding the photograph, but IT IS ONLY AN EXAMPLE! The values are false and only intended for understanding the problem.
 - It will be delimited by the following XML tags: <example></example>.
 - The real data will be provided between the XML tags <metadata> and </metadata>.
 
@@ -97,25 +97,24 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
-To easily calculate the final score, the best approach is to start with a base of 25 points, the perfect midpoint between 0 and 100.
+To easily calculate the final score, the best approach is to start with a base of 25 points, it is important, do not forget that.
 Then, subsequent rules will apply bonuses or penalties to this base score.
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
 
 2. "howManyPeople": 
-- If the "howManyPeople" value is 0, the score loses 20 points, directly.
+- If the "howManyPeople" value is 0, the score loses 23 points, directly.
 - If the "howManyPeople" value is 1, there will not be any penalty, the score will not be affected.
 - If the "howManyPeople" value is above 1, you will give 5 bonus points to the score.
 
 3. "isPositiveEmotion":
 - If the value of "isPositiveEmotion" is 'false', the score loses 12 points, directly.
-- If the value of "isPositiveEmotion" is 'null', the score loses 6 points.
+- If the value of "isPositiveEmotion" is 'null', the score loses 8 points.
 - If the value of "isPositiveEmotion" is 'true', there will not be any penalty, the score will not be affected.
 
 4. "emotions":
 - If the "emotions" array contains mainly positive emotions, you can give a bonus of 12 points to the score.
-- If the "emotions" array contains mainly neutral emotions, you mustn't give a bonus.
-- If the "emotions" array contains mainly negative emotions, you have to subtract 16 points from the score.
+- If the "emotions" array contains neutral or negative emotions, you mustn't give a bonus and there will not be any penalty, the score will not be affected.
 
 5. "keywords":
 - If the "keywords" array contains various fun, original, curious or interesting items, you can give a bonus of 12 points to the score.
@@ -127,7 +126,7 @@ To help you understand the "keywords" array: a thing can be an object like: iPho
 - However, if the "brands" array contains one or more brands, you will give 4 bonus points for each brand to the score. For example, if there is 2 brands, you will give 8 points...
 
 7. "exceptionality":
-- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 20 points from the score.
+- If the property "exceptionality.score" is less than or equal to 1, you have to subtract 25 points from the score.
 - If the property "exceptionality.score" is equal to 2, you must give a bonus of 20 points to the score.
 - If the property "exceptionality.score" is equal to 3, you must give a bonus of 30 points to the score.
 To help you understand the "exceptionality.score" property, this is a number between 0 and 3 where 0 represents a picture with a normal, not so rare moment in the photograph like a picture in front of a car, on the terrace of a restaurant or in a house, and 3 represents a very rare, exceptional moment which is not so usual for people in the life, like a picture under the sea, at the top of the Eiffel Tower, doing some parachute, everything which is exceptional!
@@ -155,7 +154,7 @@ And the conditions to have the minimum score of 0:
 - "realPhoto.is" is 'false' or
 - "howManyPeople" value is less than or equal to 0
 - "isPositiveEmotion" is 'false'
-- "emotions" array contains mainly negative emotions
+- "emotions" array contains neutral or negative emotions
 - "keywords" array contains common items
 - "brands" array is empty
 - "exceptionality.score" value is less than or equal to 1
