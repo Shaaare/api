@@ -97,7 +97,7 @@ TAKE THE TIME TO THINK IN ORDER TO GIVE THE BEST POSSIBLE ANSWER.
 <rules>
 All the rules are listed in the same order as the JSON properties in the example object.
 
-To easily calculate the final score, the best approach is to start with a base of 50 points, the perfect midpoint between 0 and 100.
+To easily calculate the final score, the best approach is to start with a base of 25 points, the perfect midpoint between 0 and 100.
 Then, subsequent rules will apply bonuses or penalties to this base score.
 
 1. "realPhoto": The "realPhoto.is" value MUST BE 'true'. If not, the picture will be AUTOMATICALLY scored to 0. You can bypass all the following rules, this rule goes above all others. If the "realPhoto.is" value is 'false', the score will be 0, period.
