@@ -28,9 +28,9 @@ Deno.serve(async (req) => {
 		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
 		if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
 		const user = userDbResponse.data[0]
-		const { retries_profile_pic, max_profile_pic_per_day } = user
+		const { ob_step, retries_profile_pic, max_profile_pic_per_day } = user
 
-		if (retries_profile_pic >= max_profile_pic_per_day) return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${user.id} profile picture retries has exceeded today (${retries_profile_pic}/${max_profile_pic_per_day}).`)
+		if (ob_step === 'all_done' && retries_profile_pic >= max_profile_pic_per_day) return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${user.id} profile picture retries has exceeded today (${retries_profile_pic}/${max_profile_pic_per_day}).`)
 
 		/** Update user data */
 		const newValues: UserUpdate = {
