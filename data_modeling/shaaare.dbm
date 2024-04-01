@@ -44,7 +44,6 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<enumeration label="verified"/>
 	<enumeration label="redacted"/>
 	<enumeration label="duplicate"/>
-	<enumeration label="bad_user_input"/>
 </usertype>
 
 <table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
@@ -81,7 +80,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="stripe_response">
-		<type name="jsonb" length="0"/>
+		<type name="jsonb" length="0" dimension="1"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
@@ -245,7 +244,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="wallet" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1100" y="780"/>
+	<position x="1100" y="820"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -480,7 +479,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		</idxelement>
 </index>
 
-<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="42" z-value="0">
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="43" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="720" y="0"/>
@@ -607,6 +606,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="max_profile_pic_per_day" not-null="true" default-value="2">
 		<type name="smallint" length="0"/>
 		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="last_profile_pic_data">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="account_status" not-null="true" default-value="'active'">
 		<type name="public.user_account_status" length="0"/>
