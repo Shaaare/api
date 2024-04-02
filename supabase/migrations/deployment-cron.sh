@@ -63,9 +63,9 @@ HOST=$(echo $hostport | cut -d: -f1)
 PORT=$(echo $hostport | cut -d: -f2)
 DB=$(echo $DB_URL | sed -e's,^.*/\(.*\)$,\1,g')
 
-# Deploy ef handler
+# Deploy ef handlers for cron jobs
 echo ""
-echo ">> EF handler for cron jobs:"
+echo ">> EF handler:"
 echo "--------------"
 find "$SCRIPT_DIR/cron-handler" -name '*.sql' -not -name '_*' | while read FILE
 do
