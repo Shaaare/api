@@ -6,6 +6,7 @@ export type PostRecord = Database['public']['Tables']['post']['Row']
 export type UserRecord = Database['public']['Tables']['user']['Row']
 export type UserUpdate = Database['public']['Tables']['user']['Update']
 export type VectorInsert = Database['public']['Tables']['media_vector']['Insert']
+export type TransactionRecord = Database['public']['Tables']['transaction']['Row']
 export type TransactionUpdate = Database['public']['Tables']['transaction']['Update']
 
 /** Enums */

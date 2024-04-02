@@ -5,12 +5,16 @@ import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { getTransactionInfo } from '../utils/blockchain/functions/get-transaction-info.ts'
 import { formatEther } from 'npm:ethers@6.11.1'
 import { TxStatus } from '../utils/types/common-types.ts'
+import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `clear_profile_pic_data` EF')
+	logger.debug('Start `reward-manual-confirmation` EF')
 
 	try {
+		const isServiceRole = await verifyServiceRole(req)
+		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
+
 		const offset = 0
 		const limit = 5
 		let continueUpdating = true
