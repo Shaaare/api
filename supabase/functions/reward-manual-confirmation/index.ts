@@ -95,15 +95,3 @@ Deno.serve(async (req) => {
 		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
 })
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST '{{API_URL}}/functions/v1/reward-manual-confirmation' \
-    --header 'Authorization: Bearer {{ACCESS_TOKEN}}' \
-    --header 'Content-Type: application/json' \
-    --data '{"name":"Functions"}'
-
-*/
