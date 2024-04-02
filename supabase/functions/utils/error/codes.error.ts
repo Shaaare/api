@@ -44,6 +44,7 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	transaction_not_found = 'transaction/not-found', /** Transaction not found */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */

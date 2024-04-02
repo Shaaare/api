@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
 		/** Each 5 pendding transaction getTransactionInfo */
 			const transacationsResponse = await supabaseService
 				.from('transaction')
-				.select()
+				.select('*')
 				.eq('status', 'pending')
 				.limit(LIMIT)
 			if (transacationsResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, transacationsResponse.error)
@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
 					}
 				}
 			} else {
+				logger.warn(ErrorCodes.transaction_not_found, `No pendding transactions found.`)
 				continueUpdating = false
 				break
 			}
