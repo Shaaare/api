@@ -7,6 +7,8 @@ import { formatEther } from 'npm:ethers@6.11.1'
 import { TxStatus } from '../utils/types/common-types.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 
+const LIMIT = 5
+
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `reward-manual-confirmation` EF')
@@ -15,29 +17,30 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const offset = 0
-		const limit = 5
 		let continueUpdating = true
-
 		while (continueUpdating) {
 		/** Each 5 pendding transaction getTransactionInfo */
 			const transacationsResponse = await supabaseService
-				.from('transactions')
+				.from('transaction')
 				.select()
 				.eq('status', 'pending')
-				.range(offset, offset + limit)
-
-			/** Exist while */
-			if (!transacationsResponse || !transacationsResponse.data || transacationsResponse.data.length === 0) {
-				continueUpdating = false
-				break
-			}
+				.limit(LIMIT)
+			if (transacationsResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, transacationsResponse.error)
 
 			if (transacationsResponse && transacationsResponse.data && transacationsResponse.data.length > 0) {
+				logger.debug(`${transacationsResponse.data.length} pendding transactions found.`)
+
+				/** Stop while */
+				if (transacationsResponse.data.length < LIMIT) continueUpdating = false
+
+				/** Transactions status update */
 				const transactions = transacationsResponse.data
 				for (let i = 0; i < transactions.length; i++) {
-					const transaction = transactions[i]
-					const transactionInfo = await getTransactionInfo(transaction.tx_hash)
+					const { hash } = transactions[i]
+					logger.debug(`Transaction ${hash} found.`)
+
+					const transactionInfo = await getTransactionInfo(hash as string)
+					logger.debug({ transactionInfo })
 					if (transactionInfo && transactionInfo.blockHash) {
 						/** Original hash */
 						const { hash } = transactionInfo
@@ -46,6 +49,7 @@ Deno.serve(async (req) => {
 						let status: TxStatus = 'pending'
 						if (transactionInfo.status === 1) status = 'success'
 						else if (transactionInfo.status === 0) status = 'failed'
+						logger.debug({ status })
 
 						/** Fees */
 						let fees = 0.0
@@ -56,6 +60,7 @@ Deno.serve(async (req) => {
 							const gasCost = gasPrice * gasUsed
 							fees = parseFloat(formatEther(gasCost))
 						}
+						logger.debug({ fees })
 
 						/** New data */
 						const date = new Date().toISOString()
@@ -68,7 +73,7 @@ Deno.serve(async (req) => {
 
 						/** Update */
 						const updateResponse = await supabaseService
-							.from('transactions')
+							.from('transaction')
 							.update(newValues)
 							.eq('hash', hash)
 							.select()
@@ -76,6 +81,9 @@ Deno.serve(async (req) => {
 						if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Update transaction status has failed.`)
 					}
 				}
+			} else {
+				continueUpdating = false
+				break
 			}
 		}
 
@@ -84,7 +92,7 @@ Deno.serve(async (req) => {
 			{ headers: { 'Content-Type': 'application/json' } },
 		)
 	} catch (e) {
-		return logger.fatalError(ErrorCodes.internal_server_error, e.message)
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
 })
 
