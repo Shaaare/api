@@ -63,6 +63,18 @@ HOST=$(echo $hostport | cut -d: -f1)
 PORT=$(echo $hostport | cut -d: -f2)
 DB=$(echo $DB_URL | sed -e's,^.*/\(.*\)$,\1,g')
 
+# Deploy ef handler
+echo ""
+echo ">> EF handler for cron jobs:"
+echo "--------------"
+find "$SCRIPT_DIR/cron-handler" -name '*.sql' -not -name '_*' | while read FILE
+do
+	echo ""
+	BASENAME=$(basename "$FILE" .sql)
+	echo "🎯 $BASENAME" | sed 's/-/ /g'
+	sed "s|API_URL|$API_URL|g" "$FILE" | sed "s|SERVICE_ROLE_TOKEN|$SERVICE_ROLE_TOKEN|g" | PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB
+done
+
 # Deploy cron jobs
 echo ""
 echo ">> Cron jobs:"
@@ -72,5 +84,5 @@ do
 	echo ""
 	BASENAME=$(basename "$FILE" .sql)
 	echo "🕐 $BASENAME" | sed 's/-/ /g'
-	sed "s|API_URL|$API_URL|g" "$FILE" | sed "s|SERVICE_ROLE_TOKEN|$SERVICE_ROLE_TOKEN|g" | PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
+	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
