@@ -162,6 +162,7 @@ else
 	# Deploy all script
 	"$SCRIPT_DIR/deployment-sql.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD"
 	"$SCRIPT_DIR/deployment-ef.sh" "$PROJECT_REF"
+	"$SCRIPT_DIR/deployment-cron.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"	
 	"$SCRIPT_DIR/deployment-webhook.sh" "$PROTOCOL://$USER@$HOST:$PORT/$DB" "$PASSWORD" "$API_URL" "$SERVICE_ROLE_TOKEN"	
 	"$SCRIPT_DIR/../../aws-lambda/deployment.sh" "$LAMBDA_NAME" "$LAMBDA_REGION" "$LAMBDA_ACCESS_KEY_ID" "$LAMBDA_SECRET_ACCESS_KEY"
 fi
