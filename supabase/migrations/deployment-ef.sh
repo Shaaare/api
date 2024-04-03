@@ -5,7 +5,12 @@ if [ -z $PROJECT_REF ]; then
   read PROJECT_REF
 fi
 
+# Delete old EFs
+echo "Deleting old EFs..."
+npx supabase functions delete reward-manual-confirmation --project-ref $PROJECT_REF
+
 # Deploy EFs
+echo "Deploying new EFs..."
 npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF
 npx supabase functions deploy account-reactivation --project-ref $PROJECT_REF
