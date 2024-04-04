@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
 
 		let continueUpdating = true
 		while (continueUpdating) {
-		/** Each 5 pendding transaction getTransactionInfo */
+		/** Each 5 pending transaction getTransactionInfo */
 			const transacationsResponse = await supabaseService
 				.from('transaction')
 				.select('*')
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
 			if (transacationsResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, transacationsResponse.error)
 
 			if (transacationsResponse && transacationsResponse.data && transacationsResponse.data.length > 0) {
-				logger.debug(`${transacationsResponse.data.length} pendding transactions found.`)
+				logger.debug(`${transacationsResponse.data.length} pending transactions found.`)
 
 				/** Stop while */
 				if (transacationsResponse.data.length < LIMIT) continueUpdating = false
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 					}
 				}
 			} else {
-				logger.warn(ErrorCodes.transaction_not_found, `No pendding transactions found.`)
+				logger.warn(ErrorCodes.transaction_not_found, `No pending transactions found.`)
 				continueUpdating = false
 				break
 			}
