@@ -7,21 +7,21 @@ Requirements:
 - API url (`https://[project-id].supabase.co`) or custom url (ex: `https://api.shaaa.re`)
 - Project id
 
-For the prod environment, apply the script :
+For the prod environment, apply the script:
 ```bash
 deployment.sh
 ```
 
 ## After each deployment
-⚠️ Very important :
+⚠️ Very important:
 For each database `webhook`, you must define `Authorization` in "HTTP Headers" with `service_role` token.
 
 ## Deployment for dev only
-For the dev environment, first, apply the prod script :
+For the dev environment, first, apply the prod script:
 ```bash
 deployment.sh
 ```
-After, apply the script to leave any restrinctions on the database for dev environment :
+After, apply the script to leave any restrinctions on the database for dev environment:
 ```bash
 _deployment.sh
 ```
