@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
 			if (!sendResponse || sendResponse.status !== 201) return logger.fatalError(ErrorCodes.sms_failed, MSG_FAILED_TO_SEND_SMS)
 			logger.success(`SMS sent to user ${authUser.id}`)
 
-			/** Save pendding verification data in db */
+			/** Save pending verification data in db */
 			const updateResponse = await supabaseService
 				.from('user')
 				.update({
