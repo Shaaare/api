@@ -11,7 +11,7 @@ const LIMIT = 5
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `reward-manual-confirmation` EF')
+	logger.debug('Start `transaction-manual-confirmation` EF')
 
 	try {
 		const isServiceRole = await verifyServiceRole(req)
