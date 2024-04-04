@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 			.eq('mobile_phone', phoneNumber)
 		if (phoneAlreadyRegisteredResponse && phoneAlreadyRegisteredResponse.data && phoneAlreadyRegisteredResponse.data.length > 0) return logger.fatalError(ErrorCodes.user_verification_phone_already_used)
 
-		/** Check number of aptempts */
+		/** Check number of attempts */
 		const MSG_NB_ATTEMPTS_EXCEEDED = i18n.t('sms-verification.number-of-attempts-exceeded', { id: authUser.id })
 		if (!checkVerificationNumber(user, phoneNumber)) return logger.fatalError(ErrorCodes.sms_limit_exceeded, MSG_NB_ATTEMPTS_EXCEEDED)
 
@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
 			if (!sendResponse || sendResponse.status !== 201) return logger.fatalError(ErrorCodes.sms_failed, MSG_FAILED_TO_SEND_SMS)
 			logger.success(`SMS sent to user ${authUser.id}`)
 
-			/** Save pendding verification data in db */
+			/** Save pending verification data in db */
 			const updateResponse = await supabaseService
 				.from('user')
 				.update({

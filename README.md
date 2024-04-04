@@ -35,9 +35,9 @@ npm run deploy:sql # but Recommend: ./supabase/migrations/deployment-sql.sh
 
 ## Database
 To deploy <b>Views</b>, <b>RLS</b>, <b>Triggers</b> and <b>SQL Functions</b>: 
-1) prepare your database url :
+1) Prepare your database url:
     `protocol://username:password@host:port/dbname` or `username:password@host:port/dbname`
-2) use command: 
+2) Use command: 
     ```bash
       # Recommended: use this command
       ./supabase/migrations/deployment-sql.sh
@@ -61,7 +61,9 @@ npx supabase functions deploy <my-function-name> --project-ref <project-id>
 - [Scripts](https://github.com/Shaaare/api/tree/main/supabase/functions)
 
 ## Logs
+
 The `Logger` from `supabase\functions\utils\error\logger.ts`, format the logs for better readability. The format is: `<emoji> [<tag>] [IID-<instance-id>] (time: <x>ms) message`. Time is the duration in seconds between calling the edge function and displaying the log. For exemple: 
+
 ```
 🟢 [SUCCESS] [IID-492189] (time: 12914ms) Post 43 score updated with 80.
 ```
@@ -84,15 +86,18 @@ Project initialisation: [Nuclino](https://app.nuclino.com/Smartness/01-Ko-and-Sh
 - [Script](https://github.com/Shaaare/api/tree/main/supabase/migrations/triggers)
 
 ### View
+
 - [Script](https://github.com/Shaaare/api/tree/main/supabase/migrations/views)
 
 ## EF used by frontend
 
 ### rollback-profile-pic
+
 This endpoint should be used with user access.
 No Json body request.
 
 Endpoint successfull workflow:
+
 1. User set `profile_pic` and `profile_pic_original` with same value.
 2. EF notation save score in `profile_pic_score` and `profile_pic_score_original` with same value.
 3. User change `profile_pic`. `original` values not change.
@@ -101,8 +106,10 @@ Endpoint successfull workflow:
 6. User call `rollback-profile-pic` endpoint and the `original` values duplicated to `profile_pic` and `profile_pic_score`.
 
 ### sms-verification
+
 This endpoint should be used with user access.
 Json body request example:
+
 ```json
 {
     "phoneNumber": "+33600000000",
@@ -110,19 +117,23 @@ Json body request example:
 ```
 
 ### sms-confirmation
+
 This endpoint should be used with user access.
 Json body request example:
+
 ```json
 {
     "phoneNumber": "+33600000000",
     "code": "924837"
 }
 ```
+
 # RGPD
 
 ## Sensitive data
 
 ### Table `public`.`user`
+
 - birthdate
 - email
 - full_name
@@ -133,17 +144,21 @@ Json body request example:
 - sms_verification
 
 ### Table `public`.`pin`
+
 - code
 
 ### Table `public`.`user_push_token`
+
 - push_token
 
 ### Table `public`.`kyc`
+
 - session_id
 - fingerprint
 - stripe_response
 
 ### Table `auth`.`users`
+
 - Display Name
 - Email
 - Phone
@@ -151,19 +166,25 @@ Json body request example:
 ## Process list
 
 ### Auhtentification
-This process is used to initialize the user's account. The sensitive data is stored in tables `auth`.`users`and `public`.`user`. Used by Supabase authentication : `Display Name`, `Email` and `Phone` from `auth`.`users`. Used Shaaare app : `email`, `display_name` and `mobile_phone` from `public`.`user` and `code` from `public`.`pin`.
+
+This process is used to initialize the user's account. The sensitive data is stored in tables `auth`.`users`and `public`.`user`. Used by Supabase authentication: `Display Name`, `Email` and `Phone` from `auth`.`users`. Used Shaaare app: `email`, `display_name` and `mobile_phone` from `public`.`user` and `code` from `public`.`pin`.
 
 ### User verification by sms
+
 When user change the phoneNumber, we send a sms to the new phoneNumber. The sensitive data is stored in `public`.`user`.`sms_verification`.
 
 ### KYC
-KYC procedure for verifying the identity of users with Stripe. This process limit the exposure of our application's reward system to hacker attacks. The sensitive data is stored in : `full_name`, `birthdate` from `public`.`user` and `session_id`, `fingerprint`, `stripe_response` from `public`.`kyc`.
+
+KYC procedure for verifying the identity of users with Stripe. This process limit the exposure of our application's reward system to hacker attacks. The sensitive data is stored in: `full_name`, `birthdate` from `public`.`user` and `session_id`, `fingerprint`, `stripe_response` from `public`.`kyc`.
 
 ### Mobile notification
+
 This process is used to send a notification to the user's mobile phone. The sensitive data is stored in `public`.`user_push_token`.`push_token`.
 
 ### Wallet
+
 To access the wallet, the user must be authenticated an use her pin code to update this. The sensitive data is stored in `public`.`pin`.`code`.
 
 ### Acount deletion
+
 For the account deletion processing, post (with post files), wallet, kyc, terms, pin, user_push_token and auth.users rows are deleted from the user id. From user table the values `birthdate`, `display_name`, `email`, `full_name`, `presentation`, `profile_pic`, `profile_pic_original` and `sms_verification` are set null for anonimize user. `username` and `mobile_phone` cannot be null and it's set with value `{{user_id}}_deleted`.
