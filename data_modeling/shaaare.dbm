@@ -206,7 +206,6 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="disposable_email_domain" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="4" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<comment> <![CDATA[ℹ️ from https://github.com/disposable/disposable]]> </comment>
 	<position x="1640" y="420"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
