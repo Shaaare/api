@@ -12,6 +12,7 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
@@ -148,6 +149,18 @@ Deno.serve(async (req) => {
 
 			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
+			let from: string = xkoRelayer.address
+			if (rewardType === 'donation') {
+				try {
+					const userWallet = await getUserWallet(user_id, supabaseService, logger)
+					if (!userWallet || !userWallet.address) logger.error(ErrorCodes.wallet_not_found, `User ${user_id} wallet not found.`)
+					else if (!isAddress(userWallet.address)) logger.error(ErrorCodes.wallet_not_found, `User ${user_id} wallet address not valid.`)
+					else from = userWallet.address
+				} catch(e) {
+					logger.error(ErrorCodes.wallet_not_found, e)
+				}
+			}
+
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
 			const network_name = getBlockchainName(chain_id)
@@ -164,7 +177,7 @@ Deno.serve(async (req) => {
 					status: 'pending',
 					contract_address: xko.address,
 					token_symbol,
-					from: xkoRelayer.address,
+					from,
 					to,
 					amount,
 					created_at: sent_at,
