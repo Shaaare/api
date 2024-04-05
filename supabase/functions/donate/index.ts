@@ -1,4 +1,4 @@
-import { ethers, Wallet, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
+import { ethers, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
