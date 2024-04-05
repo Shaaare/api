@@ -149,18 +149,6 @@ Deno.serve(async (req) => {
 
 			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
-			let from: string = xkoRelayer.address
-			if (rewardType === 'donation') {
-				try {
-					const userWallet = await getUserWallet(user_id, supabaseService, logger)
-					if (!userWallet || !userWallet.address) logger.error(ErrorCodes.wallet_not_found, `User ${user_id} wallet not found.`)
-					else if (!isAddress(userWallet.address)) logger.error(ErrorCodes.wallet_not_found, `User ${user_id} wallet address not valid.`)
-					else from = userWallet.address
-				} catch(e) {
-					logger.error(ErrorCodes.wallet_not_found, e)
-				}
-			}
-
 			/** Save transaction to database */
 			const chain_id = parseInt((await xko.chainId()).toString())
 			const network_name = getBlockchainName(chain_id)
@@ -177,7 +165,7 @@ Deno.serve(async (req) => {
 					status: 'pending',
 					contract_address: xko.address,
 					token_symbol,
-					from,
+					from: xkoRelayer.address,
 					to,
 					amount,
 					created_at: sent_at,
