@@ -1,6 +1,6 @@
 # Reward
 
-## User profile picture verification
+## Profile Picture verification
 
 - table `user`
 - request type === `UPDATE`
@@ -31,7 +31,7 @@
 - `user` have **less than 3 posts today** with success or pending reward
 - `postId` **don't already rewarded**
 
-## kyc verification
+## KYC verification
 
 - table `kyc`
 - request type === `UPDATE`

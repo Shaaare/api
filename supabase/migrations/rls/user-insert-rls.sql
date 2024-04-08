@@ -3,4 +3,6 @@ CREATE POLICY "INSERT"
 ON "public"."user"
 AS PERMISSIVE FOR INSERT
 TO authenticated
-WITH CHECK (true)
+WITH CHECK (
+	auth_id = auth.uid()
+)

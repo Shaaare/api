@@ -3,4 +3,3 @@ CREATE POLICY "DELETE"
 ON "public"."disposable_email_domain"
 AS PERMISSIVE FOR DELETE
 TO service_role
-USING (true)

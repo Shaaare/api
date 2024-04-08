@@ -3,4 +3,6 @@ CREATE POLICY "INSERT"
 ON "public"."pin"
 AS PERMISSIVE FOR INSERT
 TO authenticated
-WITH CHECK (true)
+WITH CHECK (
+  user_id = (SELECT id FROM "public"."user" WHERE "public"."user".auth_id = auth.uid())
+)
