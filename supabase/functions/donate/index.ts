@@ -1,4 +1,4 @@
-import { ethers, Wallet, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
+import { ethers, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
 
 		/** XKO Execute Meta-transaction */
 		const sent_at = new Date().toISOString()
-		const from: Wallet = xkoRelayer
+		const from: string = wallet.address
 
 		/** Decompose signature */
 		const r = `${sig.substring(0, 66)}`
@@ -215,11 +215,11 @@ Deno.serve(async (req) => {
 		logger.debug({ r, s, v })
 
 		/** Send Meta-transaction */
-		const tx = await xko.executeMetaTransaction(from, signerAddress, functionSignature, r, s, v)
+		const tx = await xko.executeMetaTransaction(xkoRelayer, signerAddress, functionSignature, r, s, v)
 		if (!tx) {
-			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${wallet.address} to ${to}.`)
+			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${from} to ${to}.`)
 		}
-		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from.address} to ${to}.`)
+		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from} to ${to}.`)
 
 		/** Save transaction to database */
 		const chain_id = parseInt((await xko.chainId()).toString())
@@ -237,7 +237,7 @@ Deno.serve(async (req) => {
 				status: 'pending',
 				contract_address: xko.address,
 				token_symbol,
-				from: from.address,
+				from,
 				to,
 				amount: parseFloat(formatEther(amount)),
 				created_at: sent_at,
