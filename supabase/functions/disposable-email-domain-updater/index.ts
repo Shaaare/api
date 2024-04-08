@@ -38,7 +38,6 @@ Deno.serve(async (req) => {
 		/** Load domain list from json file */
 		let domainsData: string[]
 		try {
-			logger.debug({ DISPOSABLE_EMAIL_DOMAINS_URL })
 			domainsData = await loadFile(DISPOSABLE_EMAIL_DOMAINS_URL)
 		} catch (e) {
 			return logger.fatalError(ErrorCodes.file_load_failed, e)
