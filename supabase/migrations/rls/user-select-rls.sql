@@ -3,4 +3,6 @@ CREATE POLICY "SELECT"
 ON "public"."user"
 AS PERMISSIVE FOR SELECT
 TO authenticated
-USING (auth.uid() = auth_id)
+USING (
+	auth.uid() = auth_id
+)
