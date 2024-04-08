@@ -1,12 +1,12 @@
 -- Remove cron job if exist
 DO $$
 BEGIN
-    /** Remove old cron job if exist */
+    -- Remove old cron job if exist
     IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'reward-confirmation-job') THEN
         PERFORM cron.unschedule('reward-confirmation-job');
     END IF;
 
-    /** Remove current cron job if exist */
+    -- Remove current cron job if exist
     IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'transaction-confirmation-job') THEN
         PERFORM cron.unschedule('transaction-confirmation-job');
     END IF;
