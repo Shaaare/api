@@ -10,7 +10,12 @@ export enum ErrorCodes {
 	db_insert_failed = 'database/insert-failed', /** Database insert: execution as faild */
 	db_update_failed = 'database/update-failed', /** Database update: execution as faild */
 	db_select_failed = 'database/select-failed', /** Database select: execution as faild */
+	disposable_email_domain_insert_failed = 'disposable-email-domain/insert-failed', /** Disposable email domain insert failed */
+	disposable_email_domain_not_found = 'disposable-email-domain/not-found', /** Disposable email domain not found */
+	disposable_email_domain_not_updated = 'disposable-email-domain/not-updated', /** Disposable email domain not updated */
+	disposable_email_domain_select_failed = 'disposable-email-domain/select-failed', /** Disposable email domain select failed */
 	donate_max_per_day_exceeded = 'donate/max-per-day-exceeded', /** Donate max per day exceeded */
+	file_load_failed = 'file/load-failed', /** File load failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
 	kyc_already_exists = 'kyc/already-exists', /** KYC status: already exists */
 	kyc_bad_user_input = 'kyc/bad-user-input', /** KYC status: bad user input */

@@ -713,6 +713,14 @@ export type Database = {
         }
         Returns: number
       }
+      reward_confirmation_handler: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      transaction_confirmation_handler: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       kyc_status:
