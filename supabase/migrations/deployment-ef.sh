@@ -22,7 +22,7 @@ npx supabase functions deploy kyc-verification-session --project-ref $PROJECT_RE
 npx supabase functions deploy notation --project-ref $PROJECT_REF
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy reward --project-ref $PROJECT_REF
-npx supabase functions deploy reward-confirmation --project-ref $PROJECT_REF --no-verify-jwt
+npx supabase functions deploy transaction-confirmation --project-ref $PROJECT_REF --no-verify-jwt
 npx supabase functions deploy transaction-manual-confirmation --project-ref $PROJECT_REF
 npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF
 npx supabase functions deploy sms-confirmation --project-ref $PROJECT_REF
