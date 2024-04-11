@@ -1,6 +1,6 @@
 {
-  "reward": {
-    "user-reward-success": "{{amount}} {{symbol}} reward received."
+  "transaction": {
+    "transfer-success": "{{amount}} {{symbol}} received."
   },
   "rollback-profile-pic": {
     "already-original": "Profile picture is already original."

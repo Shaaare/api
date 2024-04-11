@@ -6,7 +6,7 @@ import { UserUpdate } from '../utils/types/common-types.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `clear_profile_pic_data` EF')
+	logger.debug('Start `clear-profile-pic-data` EF')
 
 	try {
 		/** Authenticate user */
@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
 		const user = userDbResponse.data[0]
 		const { retries_first_time_profile_pic, retries_profile_pic, max_profile_pic_per_day } = user
 
+		if (!retries_first_time_profile_pic) return logger.fatalError(ErrorCodes.bad_request, `'retries_first_time_profile_pic' is empty.`)
 		const retriesFirstTimeFromDBInSec = new Date(retries_first_time_profile_pic).getTime() / 1000
 		const nowInSec = Date.now() / 1000
 		const diffInSec = Math.round(nowInSec) - Math.round(retriesFirstTimeFromDBInSec)
