@@ -62,23 +62,23 @@ Deno.serve(async (req) => {
 		const domainsBatches = batching<DisposableEmailDomainInsert>(domains, DISPOSABLE_EMAIL_DOMAINS_BATCH_SIZE)
 		logger.info(`There are ${domainsData.length} domains in ${domainsBatches.length} batches.`)
 
-		/** Call EF to process each batches */
+		/** Call EF to process each batch */
 		const bearer = req.headers.get('authorization') || ''
 		let count = 0
-		for (const domainsBatche of domainsBatches) {
+		for (const domainsBatch of domainsBatches) {
 			await fetch(`${API_URL}/functions/v1/disposable-email-domain-updater-batch-processing`, {
 				method: 'POST',
-				body: JSON.stringify(domainsBatche),
+				body: JSON.stringify(domainsBatch),
 				headers: {
 					'Content-Type': 'application/json',
 					'Authorization': bearer,
 				},
 			})
 			count++
-			logger.info(`Batch ${count} with ${domainsBatche.length} domains has processed.`)
+			logger.info(`Batch ${count} with ${domainsBatch.length} domains has been processed.`)
 		}
 
-		logger.success(`${domainsData.length} disposable email domains has processed.`)
+		logger.success(`${domainsData.length} disposable email domains has been processed.`)
 
 		return new Response(
 			JSON.stringify('ok'),
