@@ -18,10 +18,10 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 
 	const { id, user_id, status } = NEW_KYC
 
-	if (table !== 'kyc') throw new Error(`Kyc reward: ${table} is not valid table.`)
-	if (type !== 'UPDATE') throw new Error(`Kyc ${id} reward only on row update.`)
-	if (OLD_KYC.status === NEW_KYC.status) throw new Error(`Kyc ${id} from user ${user_id}: status not changed.`)
-	if (status !== 'verified') throw new Error(`Kyc ${id} from user ${user_id}: not approved.`)
+	if (table !== 'kyc') throw new Error(`KYC reward: ${table} is not a valid table.`)
+	if (type !== 'UPDATE') throw new Error(`KYC ${id} reward only on row update.`)
+	if (OLD_KYC.status === NEW_KYC.status) throw new Error(`KYC ${id} from user ${user_id}: status not changed.`)
+	if (status !== 'verified') throw new Error(`KYC ${id} from user ${user_id}: not approved.`)
 
 	const userWallet = await getUserWallet(user_id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
@@ -39,7 +39,7 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 		transactions.data.forEach(transaction => {
 			if (transaction.hash) hashList.push(transaction.hash)
 		})
-		throw new Error(`Kyc from user ${user_id} is already rewarded with transaction(s): ${hashList.toString()}`)
+		throw new Error(`KYC from user ${user_id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
 	return {

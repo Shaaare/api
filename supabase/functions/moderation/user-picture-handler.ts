@@ -12,7 +12,7 @@ export const userPictureHandler = async (
 	logger: Logger,
 ): Promise<Response> => {
 	const labels: ModerationLabel[] = moderationResponse.labels?.length > 0 ? moderationResponse.labels : []
-	logger.info(`User ${userRecord.id} profile picture have ${labels.length} moderation label(s)`)
+	logger.info(`User ${userRecord.id} profile picture has ${labels.length} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
 	if (!moderationResponse.isValid) {
@@ -32,7 +32,7 @@ export const userPictureHandler = async (
 			.eq('id', userRecord.id)
 			.select()
 		if (updatedUser.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-		if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
+		if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`) //TODO: Improve the logger message
 
 		/** Response */
 		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Moderation as rejected the profile picture of user ${userRecord.id}.`)

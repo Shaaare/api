@@ -3,3 +3,6 @@ CREATE POLICY "DELETE"
 ON "public"."pin"
 AS PERMISSIVE FOR DELETE
 TO service_role
+USING (
+	true
+)

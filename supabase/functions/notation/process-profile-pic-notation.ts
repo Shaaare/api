@@ -77,7 +77,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			.eq('id', id)
 			.select()
 		if (saveAnalysisResponse?.error) return logger.error(ErrorCodes.notation_failed, saveAnalysisResponse.error)
-		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `User ${id} profile picture analysis response saved has failed.`)
+		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Saving of User-${id} profile picture analysis response has failed.`)
 		logger.info(`User ${id} profile picture analysis response saved.`)
 
 		/** Notation */
@@ -121,11 +121,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 
 			/** Delete image in storage */
 			const path = retrieveMediaPath(profile_pic, table)
-			if (!path || path === '') throw new Error(`Path found from ${profile_pic}`)
+			if (!path || path === '') throw new Error(`Path not found from ${profile_pic}`)
 			const deletedMedia = await supabaseService.storage.from('global').remove([path])
 			if(deletedMedia.error) {
 				logger.error(ErrorCodes.storage_error, deletedMedia.error)
-				throw new Error(`Media deletion of post ${id} failed`)
+				throw new Error(`Media deletion of post ${id} has failed`)
 			}
 			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 

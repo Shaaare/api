@@ -21,7 +21,7 @@ export const userPictureHandler = async (
 				.select()
 			if (deletedVectors.error) logger.error(ErrorCodes.db_delete_failed, deletedVectors.error)
 			if (!deletedVectors.data || deletedVectors.data.length === 0)
-				logger.warn(ErrorCodes.db_delete_failed, `No vector for picture of user ${userRecord.id} was deleted.`)
+				logger.warn(ErrorCodes.db_delete_failed, `No vector was deleted for the picture of the user ${userRecord.id}.`)
 			if (deletedVectors.data)
 				logger.info(`Vectors ${newVectorIds} of user ${userRecord.id} has been deleted from media_vectors table.`)
 		}
@@ -43,7 +43,7 @@ export const userPictureHandler = async (
 			.eq('id', userRecord.id)
 			.select()
 		if (updatedUser.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-		if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`)
+		if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'rejected' status update failed.`) //TODO: Improve the logger message
 
 		/** Response */
 		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Duplicate checks has rejected the profile picture of user ${userRecord.id}.`)
@@ -58,7 +58,7 @@ export const userPictureHandler = async (
 		.eq('id', userRecord.id)
 		.select()
 	if (updatedUser.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-	if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`)
+	if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `User ${userRecord.id} 'approved' status update failed.`) //TODO: Improve the logger message
 
 	/** Response */
 	logger.success(`Profile picture of user ${userRecord.id} has passed the duplicate stage.`)

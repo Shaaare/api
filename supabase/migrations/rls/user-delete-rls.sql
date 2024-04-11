@@ -3,3 +3,6 @@ CREATE POLICY "DELETE"
 ON "public"."user"
 AS PERMISSIVE FOR DELETE
 TO service_role
+USING (
+	true
+)

@@ -213,7 +213,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(pk)✅]]> </comment>
 	</column>
 	<column name="domain" not-null="true">
-		<type name="varchar" length="100"/>
+		<type name="varchar" length="250"/>
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
