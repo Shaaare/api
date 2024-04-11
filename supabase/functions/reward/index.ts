@@ -107,10 +107,10 @@ Deno.serve(async (req) => {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Invalid reward type.')
 		}
 		if (!to) {
-			return logger.fatalError(ErrorCodes.unauthorized, 'Missing to address.')
+			return logger.fatalError(ErrorCodes.unauthorized, 'Missing TO: address.')
 		}
 		if (!isAddress(to)) {
-			return logger.fatalError(ErrorCodes.unauthorized, 'Invalid to address.')
+			return logger.fatalError(ErrorCodes.unauthorized, 'Invalid TO: address.')
 		}
 		if (!amount) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Missing amount.')
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
 		}
 
 		try {
-			logger.debug(`Reward (${rewardType}) ${amount} to ${to} on ${table} with id ${post_id || user_id}`)
+			logger.debug(`Reward (${rewardType}) of ${amount} tokens to ${to} on ${table} with id ${post_id || user_id}`)
 
 			/** Publish post */
 			if (table === 'post' && post_id) {
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
 
 			/** Error response */
 			if (error) return logger.fatalError(ErrorCodes.db_insert_failed, insertResponse.error.message)
-			if (!transaction) return logger.fatalError(ErrorCodes.db_insert_failed, 'Insertion of the transaction into the database has failed.')
+			if (!transaction) return logger.fatalError(ErrorCodes.db_insert_failed, 'The transaction failed to insert into the database.')
 
 			/** Success */
 			logger.success(`Transaction ${transaction.hash} from ${table} ${post_id || user_id} saved to database.`)

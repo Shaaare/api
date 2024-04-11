@@ -87,7 +87,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 			.eq('id', id)
 			.select()
 		if (saveAnalysisResponse?.error) return logger.error(ErrorCodes.notation_failed, saveAnalysisResponse.error)
-		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Post ${id} analysis response saved has failed.`)
+		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Saving of Post-${id} analysis response has failed.`)
 
 		/** Notation */
 		const scoringPrompt = getScoringPostPrompt(analysisResponse)
@@ -105,7 +105,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 			.eq('id', id)
 			.select()
 		if (saveScoringResponse?.error) return logger.error(ErrorCodes.notation_failed, saveScoringResponse.error)
-		if (!saveScoringResponse.data || saveScoringResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Post ${id} scoring response saved has failed.`)
+		if (!saveScoringResponse.data || saveScoringResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Saving of Post-${id} scoring response has failed.`)
 
 		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
 		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
@@ -147,11 +147,11 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 			/** Delete image in storage */
 			const path = retrieveMediaPath(media_url, table)
-			if (!path || path === '') throw new Error(`Path found from ${media_url}`)
+			if (!path || path === '') throw new Error(`Path not found from ${media_url}`)
 			const deletedMedia = await supabaseService.storage.from('global').remove([path])
 			if(deletedMedia.error) {
 				logger.error(ErrorCodes.storage_error, deletedMedia.error)
-				throw new Error(`Media deletion of post ${id} failed`)
+				throw new Error(`Media deletion of post ${id} has failed`)
 			}
 			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
@@ -170,10 +170,10 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				.eq('id', id)
 				.eq('media_url', media_url)
 				.select()
-			if (!updatedPost) throw new Error(`Reset media_url and score of post ${id} failed.`)
+			if (!updatedPost) throw new Error(`Reset media_url and score of post ${id} has failed.`)
 			if (updatedPost.error) {
 				logger.error(ErrorCodes.db_update_failed, updatedPost.error)
-				throw new Error(`Upadate of post ${id} failed.`)
+				throw new Error(`Update of post ${id} has failed.`)
 			}
 			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
 			logger.error(ErrorCodes.notation_score_too_low, `Score ${score} less than ${NOTATION_SCORE_MIN}. Post ${id} has been reset.`)

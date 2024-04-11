@@ -13,7 +13,7 @@ export const postHandler = async (
 	logger: Logger,
 ): Promise<Response> => {
 	const labels: ModerationLabel[] = moderationResponse.labels?.length > 0 ? moderationResponse.labels : []
-	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} have ${labels.length} moderation label(s)`)
+	logger.info(`Post ${currentPost.id} from user ${currentPost.user_id} has ${labels.length} moderation label(s)`)
 	if (labels) logger.debug({ labels })
 
 	if (!moderationResponse.isValid) {
@@ -48,7 +48,7 @@ export const postHandler = async (
 		.eq('id', currentPost.id)
 		.select()
 	if(updatedPost.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedPost.error)
-	if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`)
+	if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`) //TODO: Improve the logger message
 
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)

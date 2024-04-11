@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 	const url = post.media_url
 	if (!url) throw new Error(`Missing media_url in post ${id}`)
 	const path = retrieveMediaPath(url, 'post')
-	if (!path || path === '') throw new Error(`Path found from ${url}`)
+	if (!path || path === '') throw new Error(`Path not found from ${url}`)
 	console.info({ path })
 
 	/** Delete post */
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
 		.remove([path])
 	if(deletedMedia.error) {
 		console.error(deletedMedia.error)
-		throw new Error(`Media deletion of post ${id} failed.`)
+		throw new Error(`Media deletion of post ${id} has failed.`)
 	}
 	console.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 

@@ -1,6 +1,7 @@
 import { Database, Json } from '../database/types/database.types.ts'
 
 /** Tables */
+export type DisposableEmailDomainInsert = Database['public']['Tables']['disposable_email_domain']['Insert']
 export type KycRecord = Database['public']['Tables']['kyc']['Row']
 export type PostRecord = Database['public']['Tables']['post']['Row']
 export type UserRecord = Database['public']['Tables']['user']['Row']
