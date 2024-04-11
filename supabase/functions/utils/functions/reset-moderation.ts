@@ -11,7 +11,7 @@ export const resetPostModeration = async (id: number, logger: Logger) => {
 		.eq('id', id)
 		.select()
 	if (postResponse.error) logger.fatalError(ErrorCodes.db_update_failed, postResponse.error)
-	if (postResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset moderation status of post ${id} as failed.`)
+	if (postResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset moderation status of post ${id} has failed.`)
 	logger.debug(`Post ${id} moderation reset: ${postResponse.statusText}`)
 }
 
@@ -24,6 +24,6 @@ export const resetUserModeration = async (id: number, logger: Logger) => {
 		.eq('id', id)
 		.select()
 	if (userResponse.error) logger.fatalError(ErrorCodes.db_update_failed, userResponse.error)
-	if (userResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset profile_pict_moderation status of user ${id} as failed.`)
+	if (userResponse.data?.length === 0) logger.fatalError(ErrorCodes.db_update_failed, `Reset profile_pic_moderation status of user ${id} has failed.`)
 	logger.debug(`User ${id} moderation reset: ${userResponse.statusText}`)
 }

@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
 	try {
 		/** Requirement security check */
 		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
-			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid blockchain contract address.')
+			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 		/** Request data */
 		const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
@@ -108,14 +108,14 @@ Deno.serve(async (req) => {
 			logger.error(ErrorCodes.bad_request, e)
 			return logger.fatalError(ErrorCodes.bad_request, 'Invalid function signature.')
 		}
-		if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing to address.')
-		if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid to address.')
+		if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing TO: address.')
+		if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid TO: address.')
 		if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
 		if (to) {
 		/** Check if wallet from to address exist in database */
 			const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
 			if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
-			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0) return logger.fatalError(ErrorCodes.unauthorized, `Wallet from to address ${to} not found.`)
+			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0) return logger.fatalError(ErrorCodes.unauthorized, `Wallet from to address ${to} not found.`) //TODO: Improve the logger message
 		}
 		logger.debug({ to })
 		logger.debug({ amount })
@@ -217,7 +217,7 @@ Deno.serve(async (req) => {
 		/** Send Meta-transaction */
 		const tx = await xko.executeMetaTransaction(xkoRelayer, signerAddress, functionSignature, r, s, v)
 		if (!tx) {
-			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending donation from ${from} to ${to}.`)
+			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Failed to send donation from ${from} to ${to}.`)
 		}
 		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from} to ${to}.`)
 

@@ -66,7 +66,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 
 	const { id, user_id, score } = NEW_POST
 
-	if (table !== 'post') throw new Error(`Post reward: ${table} is not valid table.`)
+	if (table !== 'post') throw new Error(`Post reward: ${table} is not a valid table.`)
 	if (type !== 'UPDATE') throw new Error(`Post ${id} reward only on row update.`)
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
 	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
@@ -101,7 +101,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		.gte('created_at', new Date().toISOString().split('T')[0])
 		.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
 	if (postsToday.error) throw new Error(postsToday.error.message)
-	if (postsToday.data?.length >= 3) throw new Error(`User ${user_id} have already 3 rewards today.`)
+	if (postsToday.data?.length >= 3) throw new Error(`User ${user_id} has already 3 rewards today.`)
 
 	return {
 		rewardType,

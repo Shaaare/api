@@ -37,7 +37,7 @@ export const checkIsDuplicate = async (
 				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
 				if(foundedVector.error) logger.fatalError(ErrorCodes.db_select_failed, foundedVector.error.message)
 				if(foundedVector.data && foundedVector.data.length > 0 && foundedVector.data[0].user_id === userId){
-					logger.info(`New original media of user ${userId} vector already exists in database`)
+					logger.info(`New original media of user ${userId} vector already exists in database`) //TODO: Improve the logger message
 					return { isUnique: true, vectorsId: [] }
 				}
 			}

@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 		if (kycResponse && kycResponse.error) return logger.fatalError(ErrorCodes.kyc_not_found, kycResponse.error)
 		if (kycResponse && kycResponse.data && kycResponse.data.length > 0) {
 			userKyc = kycResponse.data[0]
-			logger.debug(`User ${user.id} have KYC id ${userKyc.id}.`)
+			logger.debug(`User ${user.id} has KYC id ${userKyc.id}.`)
 		}
 
 		/** USE_CASE_1 User do not have KYC entry */
@@ -78,10 +78,10 @@ Deno.serve(async (req) => {
 				.eq('user_id', user.id)
 				.select()
 			if (!insertResponse) {
-				return logger.fatalError(ErrorCodes.kyc_create_failed, `Failed to create kyc entry for user ${user.id}.`)
+				return logger.fatalError(ErrorCodes.kyc_create_failed, `Failed to create KYC entry for user ${user.id}.`)
 			}
 			if (insertResponse.error) return logger.fatalError(ErrorCodes.kyc_create_failed, insertResponse.error)
-			logger.info(`User ${user.id} kyc entry have been created.`)
+			logger.info(`User ${user.id} KYC entry have been created.`)
 
 			/** Create ephemeralKey */
 			let ephemeralKey: Stripe.EphemeralKey
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
 			} catch (e) {
 				return logger.fatalError(ErrorCodes.stripe_create_ephemeral_key_failed, e)
 			}
-			logger.success(`Ephemeral key of user ${user.id} has generated.`)
+			logger.success(`Ephemeral key for user ${user.id} has been generated.`)
 
 			/** Response  */
 			return new Response(

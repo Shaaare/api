@@ -12,7 +12,7 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 			if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
 			if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
 			if (!deletedVectors.data || deletedVectors.data.length === 0)
-				return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vectors ${newEntries} for post ${currentPost.id} failed.`)
+				return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vectors ${newEntries} for post ${currentPost.id} has failed.`)
 			if (deletedVectors.data)
 				logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
 		}
@@ -56,7 +56,7 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 		.select()
 	if (updatedPost.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedPost.error)
 	if (!updatedPost.data || updatedPost.data.length === 0)
-		return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`)
+		return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`)//TODO: Improve the logger message
 
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the duplicate stage.`)

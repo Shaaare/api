@@ -20,36 +20,36 @@ const verifyUserRewardable = ({
 
 	/** Check user approval */
 	if (!has_user_approval) {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: not approved profile picture.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} not approved profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture */
 	else if (!profile_pic || profile_pic === '') {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: haven't profile picture.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} haven't profile picture.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture moderation */
 	else if (!profile_pic_moderation || profile_pic_moderation !== 'approved') {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture not approved by moderation.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} profile picture not approved by moderation.`)
 		isRewardable = false
 	}
 
 	/** Check profile picture score */
 	else if (profile_pic_score === null || profile_pic_score === undefined) {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile picture score ${profile_pic_score} not valid.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} profile picture score ${profile_pic_score} is not valid.`)
 		isRewardable = false
 	}
 
 	/** Check score >= at NOTATION_SCORE_MIN */
 	else if (profile_pic_score && profile_pic_score < NOTATION_SCORE_MIN) {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} profile_pic_score lower than ${NOTATION_SCORE_MIN}.`)
 		isRewardable = false
 	}
 
 	else if (profile_pic_score && profile_pic_score > NOTATION_SCORE_MAX) {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${id}: profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
+		logger.warn(ErrorCodes.parameter_invalid, `User ${id} profile_pic_score higher than ${NOTATION_SCORE_MAX}.`)
 		isRewardable = false
 	}
 
@@ -64,7 +64,7 @@ export async function prepareProfilePicReward({ type, table, record, old_record 
 
 	const { id, profile_pic, profile_pic_score } = NEW_USER
 
-	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not valid table.`)
+	if (table !== 'user') throw new Error(`Profile picture reward: ${table} is not a valid table.`)
 	if (type !== 'UPDATE') throw new Error('Profile picture reward only on row update.')
 	if (profile_pic === null) throw new Error(`Profile picture not set for user ${id}.`)
 	if (OLD_USER.has_user_approval === NEW_USER.has_user_approval) throw new Error(`'has_user_approval' not changed for user ${id}.`)

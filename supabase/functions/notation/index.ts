@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 				.then()
 				.catch((e) => {
 					logger.error(ErrorCodes.notation_failed, e)
-					logger.error(ErrorCodes.notation_failed, `Post ${OLD.id} from user ${OLD.user_id} notation process failed.`)
+					logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} from User-${OLD.user_id}: failed.`)
 				})
 		}
 
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
 				.then()
 				.catch((e) => {
 					logger.error(ErrorCodes.notation_failed, e)
-					logger.error(ErrorCodes.notation_failed, `User ${OLD.id} profile picture notation process failed.`)
+					logger.error(ErrorCodes.notation_failed, `Notation of User-${OLD.id} profile picture: failed.`)
 				})
 		}
 
