@@ -5,7 +5,7 @@ import { PostRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { UserRecord } from '../utils/types/common-types.ts';
+import { UserRecord } from '../utils/types/common-types.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
@@ -75,7 +75,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	let user: UserRecord | null = null
 	const userResponse = await supabaseService
 		.from('user')
-		.select('id')
+		.select('*')
 		.eq('id', user_id)
 	if (userResponse && userResponse.data && userResponse.data.length > 0) user = userResponse.data[0]
 	if (!user) throw new Error(`User ${user_id} not found.`)
