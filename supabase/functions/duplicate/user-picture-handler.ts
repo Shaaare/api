@@ -44,7 +44,7 @@ export const userPictureHandler = async (
 			.select()
 		if (updatedUser.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
 		if (!updatedUser.data || updatedUser.data.length === 0)
-			return logger.fatalError(ErrorCodes.user_update_failed, `Update the user ${userRecord.id} with status 'rejected' has failed.`)
+			return logger.fatalError(ErrorCodes.user_update_failed, `Update of the user ${userRecord.id} with status 'rejected' has failed.`)
 
 		/** Response */
 		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Duplicate EF has rejected the profile picture of user ${userRecord.id}.`)
