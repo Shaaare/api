@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
 		.select()
 	if (deleteResponse.error) return logger.fatalError(ErrorCodes.db_delete_failed, deleteResponse.error)
 	const postDeleted = deleteResponse.data[0]
-	console.log(postDeleted)
+	logger.debug(postDeleted)
 	if (!postDeleted) return logger.fatalError(ErrorCodes.db_delete_failed, `Post ${id} not deleted.`)
 	logger.info(`Post ${id} deleted.`)
 
