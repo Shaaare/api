@@ -5,6 +5,7 @@ import { PostRecord, TxType } from '../utils/types/common-types.ts'
 import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
@@ -71,6 +72,14 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
 	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
 
+	let user: UserRecord | null = null
+	const userResponse = await supabaseService
+		.from('user')
+		.select('*')
+		.eq('id', user_id)
+	if (userResponse && userResponse.data && userResponse.data.length > 0) user = userResponse.data[0]
+	if (!user) throw new Error(`User ${user_id} not found.`)
+
 	const userWallet = await getUserWallet(user_id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
@@ -101,7 +110,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		.gte('created_at', new Date().toISOString().split('T')[0])
 		.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
 	if (postsToday.error) throw new Error(postsToday.error.message)
-	if (postsToday.data?.length >= 3) throw new Error(`User ${user_id} has already 3 rewards today.`)
+	if (postsToday.data?.length >= user.retries_posts) throw new Error(`User ${user_id} has already ${user.retries_posts} rewards today.`)
 
 	return {
 		rewardType,
