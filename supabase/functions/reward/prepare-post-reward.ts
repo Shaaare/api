@@ -99,7 +99,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		throw new Error(`Post ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
-	/** Check IF user have less than "user.retries_posts" on last 24h with success or pending transaction */
+	/** Check IF the user has less than "user.retries_posts" on last 24h with success or pending transactions */
 	const now = new Date()
 	const _24HoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000)
 	const postsToday = await supabaseService
