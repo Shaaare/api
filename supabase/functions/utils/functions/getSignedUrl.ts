@@ -1,4 +1,6 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { Logger } from '../error/logger.ts'
+import { ErrorCodes } from '../error/codes.error.ts'
 
 const STORAGE_SIGNED_URL_DURATION = parseInt(Deno.env.get('STORAGE_SIGNER_URL_DURATION') || '180')
 
@@ -10,7 +12,8 @@ export const getSignedUrl = async ({
 	height,
 	duration = STORAGE_SIGNED_URL_DURATION,
 	supabase,
-}: { path: string, height: number, duration?: number, supabase: SupabaseClient }) => {
+	logger,
+}: { path: string, height: number, duration?: number, supabase: SupabaseClient, logger: Logger }) => {
 	let publicUrl: string | undefined
 
 	const { data, error } = await supabase
@@ -22,7 +25,7 @@ export const getSignedUrl = async ({
 			},
 		})
 
-	if (error) console.error(error)
+	if (error) logger.error(ErrorCodes.storage_error, error)
 	if (data) publicUrl = data.signedUrl
 
 	return publicUrl
