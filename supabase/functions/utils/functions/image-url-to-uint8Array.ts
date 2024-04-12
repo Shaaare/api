@@ -18,7 +18,6 @@ export const imageUrlToUint8Array = async (url: string): Promise<Uint8Array> => 
 
 		return new Uint8Array(arrayBuffer)
 	} catch (e) {
-		console.error(e)
-		throw new Error(`Error file converting to Uint8Array from: ${url}`)
+		throw new Error(`Error file converting to Uint8Array from: ${url}. ${e.message}`)
 	}
 }
