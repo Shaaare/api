@@ -47,7 +47,7 @@ export const userPictureHandler = async (
 			return logger.fatalError(ErrorCodes.user_update_failed, `Update the user ${userRecord.id} with status 'rejected' has failed.`)
 
 		/** Response */
-		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Duplicate checks has rejected the profile picture of user ${userRecord.id}.`)
+		return logger.fatalError(ErrorCodes.profile_pic_rejected, `Duplicate EF has rejected the profile picture of user ${userRecord.id}.`)
 	}
 
 	/** Profile picture approved */
@@ -59,7 +59,7 @@ export const userPictureHandler = async (
 		.eq('id', userRecord.id)
 		.select()
 	if (updatedUser.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedUser.error)
-	if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Update the user ${userRecord.id} with status 'approved' has failed.`)
+	if (!updatedUser.data || updatedUser.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Update of the user ${userRecord.id} with status 'approved' has failed.`)
 
 	/** Response */
 	logger.success(`Profile picture of user ${userRecord.id} has passed the duplicate stage.`)
