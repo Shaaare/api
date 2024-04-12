@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
 					/** Reset post retries limit */
 					await resetPostRetries({ user, supabase: supabaseService, logger })
 				} else {
+					logger.error(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
 					/** Remove post */
 					try {
 						await supabaseService
