@@ -92,7 +92,7 @@ export class XKOContract {
 		if (!sigV) throw new Error('Missing sigV.')
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate(this.logger)
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.executeMetaTransactionEstimateGas(from, signerAddress, functionSignature, sigR, sigS, sigV)
 			maxFeePerGas = estimatedGas
