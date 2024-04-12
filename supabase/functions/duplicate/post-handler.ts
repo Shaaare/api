@@ -56,7 +56,7 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 		.select()
 	if (updatedPost.error) return logger.fatalError(ErrorCodes.post_update_failed, updatedPost.error)
 	if (!updatedPost.data || updatedPost.data.length === 0)
-		return logger.fatalError(ErrorCodes.post_update_failed, `Update the post ${currentPost.id} with status 'approved' has failed.`)
+		return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'approved' has failed.`)
 
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the duplicate stage.`)
