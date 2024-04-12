@@ -1,6 +1,6 @@
 import { supabaseAnon } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { ErrorResponse } from '../utils/error/error-response.ts'
+import { Logger } from '../utils/error/logger.ts'
 
 export interface ISignUpRequest {
   email: string;
@@ -9,10 +9,12 @@ export interface ISignUpRequest {
 
 /** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
-	console.log('Start `_sign-up` EF')
+	const logger = new Logger()
+	logger.debug('Start `_sign-up` EF')
+
 	const { email, password } = await req.json() as ISignUpRequest
-	if (!email) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing email.')
-	if (!password) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing password.')
+	if (!email) return logger.fatalError(ErrorCodes.parameter_invalid, 'Missing email.')
+	if (!password) return logger.fatalError(ErrorCodes.parameter_invalid, 'Missing password.')
 
 	const { data, error } = await supabaseAnon.auth.signUp({
 		email,
