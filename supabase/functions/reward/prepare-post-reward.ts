@@ -111,7 +111,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		.in('transaction.status', ['success', 'pending'])
 		.gte('created_at', _24HoursAgo.toISOString())
 	if (postsToday.error) throw new Error(postsToday.error.message)
-	if (postsToday.data?.length >= user.retries_posts) throw new Error(`User ${user_id} has already ${user.retries_posts} rewards today.`)
+	if (postsToday.data?.length >= user.max_posts_per_day) throw new Error(`User ${user_id} has already ${user.retries_posts} rewards today.`)
 
 	return {
 		rewardType,
