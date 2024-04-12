@@ -34,10 +34,10 @@ export const postHandler = async (
 			.select()
 		if(updatedPost.error) return logger.fatalError(ErrorCodes.post_update_failed, updatedPost.error)
 		if (!updatedPost.data || updatedPost.data.length === 0)
-			return logger.fatalError(ErrorCodes.post_update_failed, `Update the post ${currentPost.id} with status 'rejected' has failed.`)
+			return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'rejected' has failed.`)
 
 		/** Response */
-		return logger.fatalError(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
+		return logger.fatalError(ErrorCodes.post_rejected, `Moderation EF has rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
 	/** Post approved */
 	const updatedPost = await supabaseService
@@ -50,7 +50,7 @@ export const postHandler = async (
 		.select()
 	if(updatedPost.error) return logger.fatalError(ErrorCodes.post_update_failed, updatedPost.error)
 	if (!updatedPost.data || updatedPost.data.length === 0)
-		return logger.fatalError(ErrorCodes.post_update_failed, `Update the post ${currentPost.id} with status 'approved' has failed.`)
+		return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'approved' has failed.`)
 
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
