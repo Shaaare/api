@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
 			const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
 			if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
 			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0)
-				return logger.fatalError(ErrorCodes.unauthorized, `Recipient's wallet address ${to} hasn't found in database.`)
+				return logger.fatalError(ErrorCodes.unauthorized, `Recipient's wallet address ${to} not found in database.`)
 		}
 		logger.debug({ to })
 		logger.debug({ amount })
