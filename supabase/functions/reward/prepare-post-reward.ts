@@ -99,7 +99,9 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		throw new Error(`Post ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
-	/** Check IF user have less than 3 posts today (0h0m0s -> 23h59m59s) */
+	/** Check IF user have less than "user.retries_posts" on last 24h with success or pending transaction */
+	const now = new Date()
+	const _24HoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000)
 	const postsToday = await supabaseService
 		.from('post')
 		.select('id, transaction!inner(hash)')
@@ -107,8 +109,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		.eq('transaction.user_id', user_id)
 		.eq('transaction.type', 'reward_post')
 		.in('transaction.status', ['success', 'pending'])
-		.gte('created_at', new Date().toISOString().split('T')[0])
-		.lte('created_at', new Date().toISOString().split('T')[0] + 'T23:59:59.999999')
+		.gte('created_at', _24HoursAgo.toISOString())
 	if (postsToday.error) throw new Error(postsToday.error.message)
 	if (postsToday.data?.length >= user.retries_posts) throw new Error(`User ${user_id} has already ${user.retries_posts} rewards today.`)
 
