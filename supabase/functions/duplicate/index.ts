@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
 
 			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			const base64String = await imageOptimizer.startOptimization()
-			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Generate base64 has failed.')
+			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Base64 generation has failed.')
 			logger.debug(`Base64 height: ${base64String.length}.`)
 
 			let duplicate: CheckIsDuplicateResponse
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
 
 			const imageProcessor = new ImageOptimizer({ path, supabase: supabaseService, logger })
 			const base64String = await imageProcessor.startOptimization()
-			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Generate base64 has failed.')
+			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Base64 generation has failed.')
 			logger.debug(`Base64 height: ${base64String.length}.`)
 
 			let duplicate: CheckIsDuplicateResponse
