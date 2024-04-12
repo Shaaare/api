@@ -5,10 +5,8 @@ import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 
 Deno.serve(async (req) => {
-	console.log('Start `_transactions` EF')
 	const logger = new Logger()
-
-	logger.debug('Start `moderation` EF')
+	logger.debug('Start `_transactions` EF')
 
 	/** Translations */
 	const i18n = i18nInitializer()

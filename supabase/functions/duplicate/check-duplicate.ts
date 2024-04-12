@@ -35,9 +35,9 @@ export const checkIsDuplicate = async (
 			/** Check if the vector of original image is already in the database */
 			if(userId){
 				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
-				if(foundedVector.error) logger.fatalError(ErrorCodes.db_select_failed, foundedVector.error.message)
+				if(foundedVector.error) logger.error(ErrorCodes.db_select_failed, foundedVector.error.message)
 				if(foundedVector.data && foundedVector.data.length > 0 && foundedVector.data[0].user_id === userId){
-					logger.info(`New original media of user ${userId} vector already exists in database`) //TODO: Improve the logger message
+					logger.info(`Profile picture of user ${userId} already exists in database. User ${userId} is already the owner.`)
 					return { isUnique: true, vectorsId: [] }
 				}
 			}

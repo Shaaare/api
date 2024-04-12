@@ -2,47 +2,41 @@ import { v4 } from 'npm:uuid'
 import { createUserClient } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
+import { Logger } from '../utils/error/logger.ts'
 
 /** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
-	console.log('Start `_create-post` EF')
+	const logger = new Logger()
+	logger.debug('Start `_create-post` EF')
+
 	const { url } = await req.json()
 
 	if (!url) return ErrorResponse(ErrorCodes.parameter_invalid, 'Missing url.')
 
 	const supabase = createUserClient(req)
-	if (!supabase) throw new Error('Supabase client not started.')
+	if (!supabase) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Supabase client not started.')
 
 	const auth = await supabase.auth.getUser()
-	if (auth.error) {
-		console.error(auth.error)
-		throw new Error(auth.error.message)
-	}
-	if (!auth) throw new Error('User not found.')
+	if (auth.error) return logger.fatalError(ErrorCodes.auth_not_authenticated, auth.error)
+	if (!auth) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'User not found.')
 
 	const userResponse = await supabase
 		.from('user')
 		.select('*')
 		.eq('auth_id',auth.data.user.id)
-	if(userResponse.error) {
-		console.error(userResponse.error)
-		throw new Error(userResponse.error.message)
-	}
+	if(userResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userResponse.error)
 	const user = userResponse.data[0]
-	if (!user) throw new Error('User not found.')
+	if (!user) return logger.fatalError(ErrorCodes.user_not_found, 'User not found.')
 
 	const newPostResponse = await supabase.from('post')
 		.insert({
 			user_id: user.id,
 		})
 		.select()
-	if (newPostResponse.error) {
-		console.error(newPostResponse.error)
-		throw new Error(newPostResponse.error.message)
-	}
+	if (newPostResponse.error) return logger.fatalError(ErrorCodes.db_update_failed, newPostResponse.error)
 	const post = newPostResponse.data[0]
-	if (!post) throw new Error('Post not created.')
-	if (post) console.info(`Post ${post.id} created.`)
+	if (!post) return logger.fatalError(ErrorCodes.db_update_failed, 'Post not created.')
+	if (post) logger.info(`Post ${post.id} created.`)
 
 
 	/** Url to buffer */
@@ -58,12 +52,12 @@ Deno.serve(async (req) => {
 			cacheControl: '3600',
 			contentType: 'image/jpeg',
 		})
-	if (storageResponse.error) throw new Error(storageResponse.error.message)
-	if (!storageResponse.data) throw new Error('Storage response data is undefined.')
-	if (storageResponse.data) console.info(`Media ${storageResponse.data.path} uploaded.`)
+	if (storageResponse.error) return logger.fatalError(ErrorCodes.storage_error, storageResponse.error.message)
+	if (!storageResponse.data) return logger.fatalError(ErrorCodes.storage_error, 'Storage response data is undefined.')
+	if (storageResponse.data) logger.info(`Media ${storageResponse.data.path} uploaded.`)
 
 	/** Media public url */
-	const media_url = `http://127.0.0.1:54321/storage/v1/object/public/global/${storageResponse.data.path}`
+	const media_url = `http://host.docker.internal:54321/storage/v1/object/public/global/${storageResponse.data.path}`
 
 	/** Update the post with new url from path picture */
 	const updatePostResponse = await supabase.from('post')
@@ -71,8 +65,8 @@ Deno.serve(async (req) => {
 		.eq('id', newPostResponse.data[0].id)
 		.select()
 		.single()
-	if (!updatePostResponse.data) throw new Error('Post not updated.')
-	if (updatePostResponse.data) console.info(`Post ${updatePostResponse.data.id} updated.`)
+	if (!updatePostResponse.data) return logger.fatalError(ErrorCodes.db_update_failed, 'Post not updated.')
+	if (updatePostResponse.data) logger.info(`Post ${updatePostResponse.data.id} updated.`)
 
 	return new Response(
 		JSON.stringify(updatePostResponse.data),

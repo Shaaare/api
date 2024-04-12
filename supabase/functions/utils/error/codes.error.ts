@@ -1,6 +1,7 @@
 export enum ErrorCodes {
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	bad_request = 'bad-request', /** Api request bad */
+	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
@@ -35,6 +36,7 @@ export enum ErrorCodes {
 	post_not_found = 'post/not-found', /** Post not found */
 	post_rejected = 'post/rejected', /** Post rejected */
 	post_retries_exceeded = 'post/retries-exceeded', /** Post retries limit exceeded */
+	post_update_failed = 'post/update-failed', /** Post update: execution as faild */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	sms_failed = 'sms/failed', /** Send SMS failed */

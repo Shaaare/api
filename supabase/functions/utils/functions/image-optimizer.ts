@@ -65,6 +65,7 @@ export class ImageOptimizer {
 			path: this.path,
 			height: IMAGE_RESIZE_HEIGHT_MAX,
 			supabase: this.supabase,
+			logger: this.logger,
 		})
 		if (!signedUrl) throw new Error(`No signedUrl from ${this.path}`)
 		const response = await fetch(signedUrl)

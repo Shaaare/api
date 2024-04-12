@@ -32,11 +32,12 @@ export const postHandler = async (
 			})
 			.eq('id', currentPost.id)
 			.select()
-		if(updatedPost.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedPost.error)
-		if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Update post ${currentPost.id} failed with status rejected.`)
+		if(updatedPost.error) return logger.fatalError(ErrorCodes.post_update_failed, updatedPost.error)
+		if (!updatedPost.data || updatedPost.data.length === 0)
+			return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'rejected' has failed.`)
 
 		/** Response */
-		return logger.fatalError(ErrorCodes.post_rejected, `Moderation as rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
+		return logger.fatalError(ErrorCodes.post_rejected, `Moderation EF has rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
 	/** Post approved */
 	const updatedPost = await supabaseService
@@ -47,8 +48,9 @@ export const postHandler = async (
 		})
 		.eq('id', currentPost.id)
 		.select()
-	if(updatedPost.error) return logger.fatalError(ErrorCodes.db_update_failed, updatedPost.error)
-	if (!updatedPost.data || updatedPost.data.length === 0) return logger.fatalError(ErrorCodes.db_update_failed, `Post ${currentPost.id} 'approved' status update failed.`) //TODO: Improve the logger message
+	if(updatedPost.error) return logger.fatalError(ErrorCodes.post_update_failed, updatedPost.error)
+	if (!updatedPost.data || updatedPost.data.length === 0)
+		return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'approved' has failed.`)
 
 	/** Response */
 	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
