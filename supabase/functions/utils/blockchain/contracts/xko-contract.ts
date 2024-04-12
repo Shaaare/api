@@ -10,18 +10,18 @@ const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') 
 
 export class XKOContract {
 	static EIP721_VERSION = '1'
-	private logger: Logger | undefined
+	private logger: Logger
 	private contract: XKOPolygon
 	private provider: JsonRpcProvider
 	public readonly address: string = BLOCKCHAIN_CONTRACT_ADDRESS
-	constructor(logger?: Logger){
+	constructor(logger: Logger){
 		this.provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
 		this.contract = new Contract(
 			BLOCKCHAIN_CONTRACT_ADDRESS,
 			ERC20Artifact.abi,
 			this.provider,
 		) as unknown as XKOPolygon
-		if (logger) this.logger = logger
+		this.logger = logger
 	}
 
 	name(): Promise<string> {
@@ -62,7 +62,7 @@ export class XKOContract {
 		if (!amount) throw new Error('Missing amount.')
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate()
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate(this.logger)
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.transferEstimateGas(from, to, amount)
 			maxFeePerGas = estimatedGas

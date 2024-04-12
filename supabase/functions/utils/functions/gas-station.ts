@@ -1,4 +1,6 @@
 import { parseUnits } from 'npm:ethers@6.11.1'
+import { Logger } from '../error/logger.ts'
+import { ErrorCodes } from '../error/codes.error.ts'
 
 const BLOCKCHAIN_GAS_STATION_URL = Deno.env.get('BLOCKCHAIN_GAS_STATION_URL') || ''
 const BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR = parseFloat(Deno.env.get('BLOCKCHAIN_GAS_SATION_FEE_MULTIPLICATOR') || '1')
@@ -23,7 +25,7 @@ interface GasStationResponse {
 }
 
 export class GasStation {
-	static async estimate(): Promise<GasOptions> {
+	static async estimate(logger: Logger): Promise<GasOptions> {
 		const gasOptions: GasOptions = {
 			maxFeePerGas: undefined,
 			maxPriorityFeePerGas: undefined,
@@ -45,7 +47,7 @@ export class GasStation {
 			}
 
 		} catch (error) {
-			console.error(error)
+			logger.error(ErrorCodes.blockchain_gas_station_failed, error)
 		}
 
 		return gasOptions
