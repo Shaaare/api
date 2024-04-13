@@ -4,7 +4,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
 <dbmodel pgmodeler-ver="1.1.1" use-changelog="false" max-obj-count="15"
-	 last-position="0,-18" last-zoom="0.75" scene-rect="0,-24.4692,1999.31,1312.39"
+	 last-position="0,0" last-zoom="0.75" scene-rect="0,-24.4692,1999.31,1312.39"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -84,11 +84,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="kyc_pk" type="pk-constr" table="public.kyc">
@@ -143,15 +143,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="timestamp" not-null="true">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="terms_pk" type="pk-constr" table="public.terms">
@@ -188,11 +188,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="pin_pk" type="pk-constr" table="public.pin">
@@ -217,11 +217,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="ded_pk" type="pk-constr" table="public.disposable_email_domain">
@@ -262,15 +262,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="is_backuped_seed_time">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="wallet_pk" type="pk-constr" table="public.wallet">
@@ -311,11 +311,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(idx)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="upt_pk" type="pk-constr" table="public.user_push_token">
@@ -418,11 +418,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
 	<column name="sent_at" not-null="true">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="completed_at">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="fees">
@@ -442,11 +442,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="tx_pk" type="pk-constr" table="public.transaction">
@@ -536,7 +536,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
 	<column name="profile_pic_updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="analysis_response">
@@ -583,11 +583,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 }]]> </comment>
 	</column>
 	<column name="retries_first_time_profile_pic">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="retries_first_time_post">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="retries_profile_pic" not-null="true" default-value="0">
@@ -615,7 +615,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
 	<column name="deletion_time">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="deletion_reason">
@@ -623,11 +623,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="user_pk" type="pk-constr" table="public.&quot;user&quot;">
@@ -755,11 +755,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="post_pk" type="pk-constr" table="public.post">
@@ -808,11 +808,11 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<comment> <![CDATA[check(enum)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="report_pk" type="pk-constr" table="public.user_report">
@@ -860,11 +860,11 @@ END);
 		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="0"/>
+		<type name="timestamptz" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamp" length="99"/>
+		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="media_vector_pk" type="pk-constr" table="public.media_vector">
@@ -942,7 +942,7 @@ END);
 </constraint>
 
 <constraint name="media_vector_post_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.post" table="public.media_vector">
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.post" table="public.media_vector">
 	<columns names="post_id" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
