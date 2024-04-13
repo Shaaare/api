@@ -6,8 +6,8 @@ import { getSignedUrl } from './getSignedUrl.ts'
 
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 
-//const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
-const IMAGE_OPTIMIZATION = 'false'
+//const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true' | ⚠️ of value type, string vs boolean...
+const IMAGE_OPTIMIZATION = false
 
 export class ImageOptimizer {
 	private path: string
