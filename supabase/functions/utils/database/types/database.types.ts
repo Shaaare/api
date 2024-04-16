@@ -699,6 +699,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      disposable_email_domain_updater_handler: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_post_duplicate_count: {
         Args: {
           p_post_id: number
