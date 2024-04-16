@@ -10,7 +10,7 @@
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",
-    "git:hooks:install": "bash scripts/git-hook-install.sh",
+    "git:hooks:install": "bash scripts/git-hooks-install.sh",
     "lint": "eslint ./supabase --ext .ts",
     "lint:fix": "eslint ./supabase --ext .ts --fix",
     "log:edge": "docker logs -f supabase_edge_runtime_api",
