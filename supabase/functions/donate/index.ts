@@ -144,13 +144,13 @@ Deno.serve(async (req) => {
 		/** Check max donate per day */
 		const now = new Date()
 		const twentyFourHours = 24 * 60 * 60 * 1000
-		const twentyFourHoursAgo = new Date(now.getTime() - twentyFourHours).toISOString().replace(/Z$/, '')
+		const twentyFourHoursAgo = new Date(now.getTime() - twentyFourHours)
 		const donationDbResponse = await supabase
 			.from('transaction')
 			.select('amount')
 			.eq('user_id', user.id)
 			.eq('type', 'donation')
-			.gte('created_at', twentyFourHoursAgo)
+			.gte('created_at', twentyFourHoursAgo.toISOString())
 		if (donationDbResponse && donationDbResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, donationDbResponse.error)
 		if (donationDbResponse && donationDbResponse.data && donationDbResponse.data.length >= DONATE_MAX_PER_DAY)
 			return logger.fatalError(ErrorCodes.donate_max_per_day_exceeded, `User ${user.id} cannot donate more than ${DONATE_MAX_PER_DAY} times per day.`)

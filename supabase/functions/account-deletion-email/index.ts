@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },
 		)
-	} catch {
-		return logger.fatalError(ErrorCodes.user_email_sent_failed, `Failed to send email from user ${OLD_USER.id}.`)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.user_email_sent_failed, e)
 	}
 })
 
