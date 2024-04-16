@@ -6,6 +6,7 @@
   "license": "(c) Smartness 2024 All rights reserved",
   "scripts": {
     "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
+    "fs:permissions": "bash -c 'find . -type f -name \"*.sh\" -exec chmod 755 {} \\;'",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",
@@ -15,6 +16,7 @@
     "log:database": "docker logs -f supabase_db_api",
     "log:bucket": "docker logs -f supabase_inbucket_api",
     "log:storage": "docker logs -f supabase_storage_api",
+    "postinstall": "npm run fs:permissions",
     "restart": "npm run stop && npm run start",
     "start": "supabase start",
     "stop": "supabase stop"
