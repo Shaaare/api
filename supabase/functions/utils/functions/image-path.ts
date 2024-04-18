@@ -3,7 +3,6 @@ import { BASE64_EXTENTION, UINT8_EXTENTION } from './image-optimizer.ts'
 const isValidPath = (path: string): boolean => {
 	const pattern = /^([a-zA-Z]+):\/\//
 	const match = path.match(pattern)
-	console.log({ match })
 	if (match) return false
 	return true
 }
@@ -25,7 +24,7 @@ const getFileName = (value: string) => {
 }
 
 export const getBase64Path = (originalPath: string): string | null => {
-	if (isValidPath(originalPath)) return null
+	if (!isValidPath(originalPath)) return null
 
 	const fileName = getFileName(originalPath)
 	if (!fileName) return null
@@ -37,7 +36,7 @@ export const getBase64Path = (originalPath: string): string | null => {
 }
 
 export const getUint8Path = (originalPath: string): string | null => {
-	if (isValidPath(originalPath)) return null
+	if (!isValidPath(originalPath)) return null
 
 	const fileName = getFileName(originalPath)
 	if (!fileName) return null
@@ -46,5 +45,4 @@ export const getUint8Path = (originalPath: string): string | null => {
 	if (!basePath) return null
 
 	return `${basePath}${fileName}${UINT8_EXTENTION}`
-
 }

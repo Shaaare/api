@@ -2,39 +2,41 @@ import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../error/logger.ts'
 import { getBase64Path, getUint8Path } from './image-path.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
+import { retrieveMediaPath } from './retrieve-media-path.ts'
 
 type DeleteImageParams = {
-  path: string
+  url: string
+	type: 'post' | 'user'
   supabase: SupabaseClient
   logger: Logger
 }
 
-export const deleteImage = async ({ path, supabase, logger }: DeleteImageParams) => {
+export const deleteImage = async ({ url, type, supabase, logger }: DeleteImageParams) => {
 	let isDeleted = false
 
-	/** Delete base64 file */
+	/** File list from image url */
+	const fileList: string[] = []
+	const path = retrieveMediaPath(url, type)
 	const base64Path = getBase64Path(path)
-	if (base64Path) {
-		const { data, error } = await supabase.storage.from('images').remove([base64Path])
-		if (error) logger.error(ErrorCodes.storage_error, error)
-		else if (data) logger.info(`Image ${path} has deleted.`)
-	}
-
-	/** Delete uint8Array file */
 	const uint8ArrayPath = getUint8Path(path)
-	if (uint8ArrayPath) {
-		const { data, error } = await supabase.storage.from('images').remove([uint8ArrayPath])
-		if (error) logger.error(ErrorCodes.storage_error, error)
-		else if (data) logger.info(`Image ${path} has deleted.`)
-	}
+	if (path) fileList.push(path)
+	if (base64Path) fileList.push(base64Path)
+	if (uint8ArrayPath) fileList.push(uint8ArrayPath)
 
-	/** Delete original file */
-	const { data, error } = await supabase.storage.from('images').remove([path])
-	if (error) logger.error(ErrorCodes.storage_error, error)
-	else if (data) {
-		logger.success(`Media ${data[0].name} of ${data[0].owner} has been deleted.`)
-		isDeleted = true
+	/** Delete image files */
+	try {
+		const { data, error } = await supabase.storage.from('global').remove(fileList)
+		if (error) logger.error(ErrorCodes.storage_delete_image_failed, error)
+		else if (data && data.length > 0) {
+			for(const file of data) {
+				logger.info(`File ${file.name} has been deleted.`)
+				if (path.includes(file.name)) {
+					isDeleted = true
+				}
+			}
+		}
+	} catch (e) {
+		logger.error(ErrorCodes.storage_delete_image_failed, e)
 	}
-
 	return isDeleted
 }

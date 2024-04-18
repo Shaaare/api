@@ -41,6 +41,9 @@ export enum ErrorCodes {
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
+	storage_delete_image_failed = 'storage/delete-image-failed', /** Storage delete image failed */
+	storage_delete_base64_failed = 'storage/delete-base64-failed', /** Storage delete base64 failed */
+	storage_delete_uint8_failed = 'storage/delete-uint8-failed', /** Storage delete uint8Array failed */
 	storage_error = 'storage/error', /** Storage error */
 	storage_file_not_found = 'storage/file-not-found', /** Storage file not found */
 	stripe_create_session_failed = 'stripe/create-session-failed', /** Stripe create session failed */
