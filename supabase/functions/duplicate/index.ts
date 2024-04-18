@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
 			}
 			logger.debug({ duplicate })
 
-			return await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await postHandler(NEW_POST, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
 
 		/** Handle User */
@@ -182,9 +182,8 @@ Deno.serve(async (req) => {
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			logger.debug({ duplicate })
 
-			return await userPictureHandler(NEW_USER, OLD_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await userPictureHandler(NEW_USER, OLD_USER, duplicate.isUnique, duplicate.vectorsId, logger)
 		} else {
 			return logger.fatalWarn(ErrorCodes.parameter_invalid, `Table ${payload.table} and type ${payload.type} not supported.`)
 		}

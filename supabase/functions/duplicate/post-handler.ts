@@ -2,8 +2,9 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
-export const postHandler = async (currentPost: PostRecord, path: string, isUnique: boolean, newEntries: number[], logger: Logger) => {
+export const postHandler = async (currentPost: PostRecord, isUnique: boolean, newEntries: number[], logger: Logger) => {
 
 	if (!isUnique) {
 		/** Delete vectors */
@@ -17,10 +18,18 @@ export const postHandler = async (currentPost: PostRecord, path: string, isUniqu
 				logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
 		}
 		/** Delete image of storage */
-		const deletedMedia = await supabaseService.storage.from('global').remove([path])
-		if (deletedMedia.error) logger.error(ErrorCodes.storage_error, deletedMedia.error)
-		if (deletedMedia.data)
-			logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+		if (currentPost.media_url) {
+			try {
+				await deleteImage({
+					url: currentPost.media_url,
+					type: 'post',
+					supabase: supabaseService,
+					logger,
+				})
+			} catch (e) {
+				logger.error(ErrorCodes.storage_error, e)
+			}
+		}
 
 		const updatedPost = await supabaseService
 			.from('post')
