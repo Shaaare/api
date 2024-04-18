@@ -9,6 +9,7 @@ import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.t
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 import { getAnalysisUserPrompt } from './prompts/index.ts'
 import { getScoringUserPrompt } from './prompts/index.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -120,14 +121,18 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			logger.info(`User ${id} profile pic score not updated.`)
 
 			/** Delete image in storage */
-			const path = retrieveMediaPath(profile_pic, table)
-			if (!path || path === '') throw new Error(`Path not found from ${profile_pic}`)
-			const deletedMedia = await supabaseService.storage.from('global').remove([path])
-			if(deletedMedia.error) {
-				logger.error(ErrorCodes.storage_error, deletedMedia.error)
-				throw new Error(`Media deletion of post ${id} has failed`)
+			if (profile_pic) {
+				try {
+					await deleteImage({
+						url: profile_pic,
+						type: table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
+				}
 			}
-			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
 			/** New score */
 			userNewValues.profile_pic = null
