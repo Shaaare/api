@@ -6,7 +6,7 @@
   "license": "(c) Smartness 2024 All rights reserved",
   "scripts": {
     "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
-    "fs:permissions": "bash -c 'find . -type f -name \"*\" -exec chmod 755 {} \\;'",
+    "fs:permissions": "bash -c 'find . -type d \\( -name .git -o -name node_modules \\) -prune -o -type f -exec chmod 755 {} \\;'",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",

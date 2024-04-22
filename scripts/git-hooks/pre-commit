@@ -3,9 +3,9 @@
 
 echo "Fix files .sh executable permissions"
 # Unix permissions
-find . -type f -name "*" -exec chmod 755 {} \;
+find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -exec chmod 755 {} \;
 # Force Windows permissions
-find . -type f -name "*" -exec git update-index --chmod=+x {} \;
+find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -exec git update-index --chmod=+x {} \;
 
 # Add updated files on commit
 git add $(git ls-files -m '*.sh')
