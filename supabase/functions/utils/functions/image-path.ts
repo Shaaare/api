@@ -23,6 +23,18 @@ const getFileName = (value: string) => {
 	return fileName
 }
 
+export const getMetadataPath = (originalPath: string) => {
+	if (!isValidPath(originalPath)) return null
+
+	const fileName = getFileName(originalPath)
+	if (!fileName) return null
+
+	const basePath = originalPath.split(fileName).shift()
+	if (!basePath) return null
+
+	return `${basePath}${fileName}.txt`
+}
+
 export const getBase64Path = (originalPath: string): string | null => {
 	if (!isValidPath(originalPath)) return null
 

@@ -3,6 +3,7 @@ import { Logger } from '../error/logger.ts'
 import { getBase64Path, getUint8Path } from './image-path.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 import { retrieveMediaPath } from './retrieve-media-path.ts'
+import { getMetadataPath } from './image-path.ts'
 
 type DeleteImageParams = {
   url: string
@@ -17,9 +18,11 @@ export const deleteImage = async ({ url, type, supabase, logger }: DeleteImagePa
 	/** File list from image url */
 	const fileList: string[] = []
 	const path = retrieveMediaPath(url, type)
+	const metadataPath = getMetadataPath(path)
 	const base64Path = getBase64Path(path)
 	const uint8ArrayPath = getUint8Path(path)
 	if (path) fileList.push(path)
+	if (metadataPath) fileList.push(metadataPath)
 	if (base64Path) fileList.push(base64Path)
 	if (uint8ArrayPath) fileList.push(uint8ArrayPath)
 
