@@ -6,7 +6,6 @@ import { UserRecord } from '../types/common-types.ts'
 import { PostRecord } from '../types/common-types.ts'
 import { BASE64_EXTENTION } from './image-optimizer.ts'
 import { UINT8_EXTENTION } from './image-optimizer.ts'
-import { ImageOptimizer } from './image-optimizer.ts'
 
 const API_URL = Deno.env.get('API_URL') || ''
 
