@@ -7,8 +7,6 @@ import { PostRecord } from '../types/common-types.ts'
 import { BASE64_EXTENTION } from './image-optimizer.ts'
 import { UINT8_EXTENTION } from './image-optimizer.ts'
 
-const API_URL = Deno.env.get('API_URL') || ''
-
 export const isFile = (data: FileObject) => {
 	let isRight = false
 
@@ -22,19 +20,52 @@ export const isFolder = (data: FileObject) => {
 	return !isFile(data)
 }
 
+type FolderListParams = {
+	path: string
+	supabase: SupabaseClient
+	limit?: number
+	offset?: number
+}
+
+export const folderList = async ({ path, supabase, limit = 100, offset = 0 }: FolderListParams) => {
+	const folders: string[] = []
+	const { data } = await supabase
+		.storage
+		.from('global')
+		.list(path, {
+			limit,
+			offset,
+			sortBy: { column: 'name', order: 'asc' },
+		})
+	if (data) {
+		for (const folder of data) {
+			if (isFolder(folder)) folders.push(folder.name)
+		}
+	}
+
+	if (data && data.length > 0) {
+		const subFolders = await folderList({ path, supabase, limit, offset: offset + limit })
+		folders.push(...subFolders)
+	}
+
+	return folders
+}
+
 type FileListParams = {
 	path: string
 	supabase: SupabaseClient
+	limit?: number
+	offset?: number
 }
 
-export const fileList = async ({ path, supabase }: FileListParams): Promise<string[]> => {
+export const fileList = async ({ path, supabase, limit = 100, offset = 0 }: FileListParams): Promise<string[]> => {
 	const files: string[] = []
 	const { data } = await supabase
 		.storage
 		.from('global')
 		.list(path, {
-			limit: 100,
-			offset: 0,
+			limit,
+			offset,
 			sortBy: { column: 'name', order: 'asc' },
 		})
 	if (data) {
@@ -45,6 +76,11 @@ export const fileList = async ({ path, supabase }: FileListParams): Promise<stri
 				files.push(...subFiles)
 			}
 		}
+	}
+
+	if (data && data.length > 0) {
+		const otherFiles = await fileList({ path, supabase, limit, offset: offset + limit })
+		files.push(...otherFiles)
 	}
 	return files
 }
@@ -57,6 +93,16 @@ const isUint8ArrayFile = (value: string) => {
 	return value.endsWith(UINT8_EXTENTION)
 }
 
+const isMetadataFile = (value: string) => {
+	let isRight = false
+	if (
+		!isBase64File(value) &&
+		!isUint8ArrayFile(value) &&
+		value.endsWith('.txt')
+	) isRight = true
+	return isRight
+}
+
 type IsUnusedFileParams = {
 	supabase: SupabaseClient
 	logger: Logger
@@ -67,14 +113,25 @@ const isUnusedUserFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 	let isRight = false
 	let isOriginalUrl = true
 
+	/** Original URL */
 	if (!path.startsWith('user')) throw new Error(`${path} isn't a user file.`)
-	let url = `${API_URL}/storage/v1/object/public/global/${path}`
+	let partialUrl = `/storage/v1/object/public/global/${path}`
 
+	/** Base64 URL */
 	if (isBase64File(path)) {
-		url = url.replace(BASE64_EXTENTION, '')
+		partialUrl = partialUrl.replace(BASE64_EXTENTION, '')
 		isOriginalUrl = false
-	}	else if (isUint8ArrayFile(path)) {
-		url = url.replace(UINT8_EXTENTION, '')
+	}
+
+	/** Uint8Array URL */
+	else if (isUint8ArrayFile(path)) {
+		partialUrl = partialUrl.replace(UINT8_EXTENTION, '')
+		isOriginalUrl = false
+	}
+
+	/** Metadata URL */
+	else if (isMetadataFile(path)) {
+		partialUrl = partialUrl.replace('.txt', '')
 		isOriginalUrl = false
 	}
 
@@ -84,22 +141,44 @@ const isUnusedUserFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 
 	/** Get user from original url */
 	if (isOriginalUrl) {
+		/** on profile_pic */
 		response = await supabase
 			.from('user')
 			.select()
-			.or(`profile_pic.eq.${url}`)
-			.or(`profile_pic_original.eq.${url}`)
-		if (response && response.data && response.data.length > 0) user = response.data[0]
+			.like('profile_pic', `%${partialUrl}`)
+		if (response && response.data && response.data.length > 0) {
+			user = response.data[0]
+		} else {
+			/** on profile_pic_original */
+			response = await supabase
+				.from('user')
+				.select()
+				.like('profile_pic_original', `%${partialUrl}`)
+			if (response && response.data && response.data.length > 0) {
+				user = response.data[0]
+			}
+		}
 	}
 
 	/** Get user from base64/uint8 url */
 	else {
+		/** on profile_pic */
 		response = await supabase
 			.from('user')
 			.select()
-			.or(`profile_pic.ilike.${url}%`)
-			.or(`profile_pic_original.ilike.${url}%`)
-		if (response && response.data && response.data.length > 0) user = response.data[0]
+			.like('profile_pic', `%${partialUrl}%`)
+		if (response && response.data && response.data.length > 0) {
+			user = response.data[0]
+		}	else {
+			/** on profile_pic_original */
+			response = await supabase
+				.from('user')
+				.select()
+				.like('profile_pic_original', `%${partialUrl}%`)
+			if (response && response.data && response.data.length > 0) {
+				user = response.data[0]
+			}
+		}
 	}
 
 	/** When database error */
@@ -114,24 +193,18 @@ const isUnusedUserFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 type GetUnusedFilesParams = {
   supabase: SupabaseClient
   logger: Logger
-  folder: string
+  path: string
 }
 
-export const getUnusedUserFiles = async ({ supabase, logger, folder }: GetUnusedFilesParams): Promise<string[]> => {
-	if (!folder.startsWith('user')) throw new Error(`${folder} isn't a user folder.`)
+export const getUnusedUserFiles = async ({ supabase, logger, path }: GetUnusedFilesParams): Promise<string[]> => {
+	if (!path.startsWith('user')) throw new Error(`${path} isn't a user folder.`)
 	const fileDeletionList: string[] = []
 
-	const files = await supabase.storage.from('global').list(folder)
-	if (files && files.data && files.data.length > 0) {
-		for(const file of files.data){
-			if (isFile(file)) {
-				const path = `${folder}/${file.name}`
-				const isUnused = await isUnusedUserFile({ supabase, logger, path })
-				if (isUnused) fileDeletionList.push(path)
-			} else {
-				const subFiles = await getUnusedUserFiles({ supabase, logger, folder: `${folder}/${file.name}` })
-				fileDeletionList.push(...subFiles)
-			}
+	const files = await fileList({ path, supabase })
+	if (files && files.length > 0) {
+		for(const file of files){
+			const isUnused = await isUnusedUserFile({ supabase, logger, path: file })
+			if (isUnused) fileDeletionList.push(file)
 		}
 	}
 
@@ -142,14 +215,25 @@ const isUnusedPostFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 	let isRight = false
 	let isOriginalUrl = true
 
+	/** Original URL */
 	if (!path.startsWith('post')) throw new Error(`${path} isn't a post file.`)
-	let url: string = `${API_URL}/storage/v1/object/public/global/${path}`
+	let partialUrl: string = `/storage/v1/object/public/global/${path}`
 
+	/** Base64 URL */
 	if (isBase64File(path)) {
-		url = url.replace(BASE64_EXTENTION, '')
+		partialUrl = partialUrl.replace(BASE64_EXTENTION, '')
 		isOriginalUrl = false
-	}	else if (isUint8ArrayFile(path)) {
-		url = url.replace(UINT8_EXTENTION, '')
+	}
+
+	/** Uint8Array URL */
+	else if (isUint8ArrayFile(path)) {
+		partialUrl = partialUrl.replace(UINT8_EXTENTION, '')
+		isOriginalUrl = false
+	}
+
+	/** Metadata URL */
+	else if (isMetadataFile(path)) {
+		partialUrl = partialUrl.replace('.txt', '')
 		isOriginalUrl = false
 	}
 
@@ -162,7 +246,7 @@ const isUnusedPostFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 		response = await supabase
 			.from('post')
 			.select()
-			.eq('media_url', url)
+			.like('media_url', `%${partialUrl}`)
 		if (response && response.data && response.data.length > 0) post = response.data[0]
 	}
 
@@ -171,7 +255,7 @@ const isUnusedPostFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 		response = await supabase
 			.from('post')
 			.select()
-			.ilike('media_url', `${url}%`)
+			.like('media_url', `%${partialUrl}%`)
 		if (response && response.data && response.data.length > 0) post = response.data[0]
 	}
 
@@ -184,21 +268,15 @@ const isUnusedPostFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 	return isRight
 }
 
-export const getUnusedPostFiles = async ({ supabase, logger, folder }: GetUnusedFilesParams): Promise<string[]> => {
-	if (!folder.startsWith('post')) throw new Error(`${folder} isn't a post folder.`)
+export const getUnusedPostFiles = async ({ supabase, logger, path }: GetUnusedFilesParams): Promise<string[]> => {
+	if (!path.startsWith('post')) throw new Error(`${path} isn't a post folder.`)
 	const fileDeletionList: string[] = []
 
-	const files = await supabase.storage.from('global').list(folder)
-	if (files && files.data && files.data.length > 0) {
-		for(const file of files.data){
-			if (isFile(file)) {
-				const path = `${folder}/${file.name}`
-				const isUnused = await isUnusedPostFile({ supabase, logger, path })
-				if (isUnused) fileDeletionList.push(path)
-			} else {
-				const subFiles = await getUnusedPostFiles({ supabase, logger, folder: `${folder}/${file.name}` })
-				fileDeletionList.push(...subFiles)
-			}
+	const files = await fileList({ path, supabase })
+	if (files && files.length > 0) {
+		for(const file of files){
+			const isUnused = await isUnusedPostFile({ supabase, logger, path: file })
+			if (isUnused) fileDeletionList.push(file)
 		}
 	}
 
@@ -211,12 +289,15 @@ type DeleteFilesParams = {
 	files: string[] // List of file paths
 }
 
-export const deleteFiles = async ({ supabase, logger, files }: DeleteFilesParams) => {
+export const deleteFiles = async ({ supabase, logger, files }: DeleteFilesParams): Promise<number> => {
+	let deleted = 0
 	const response = await supabase.storage.from('global').remove(files)
 	if (response.error) logger.error(ErrorCodes.internal_server_error, response.error)
 	if (response.data) {
+		deleted = response.data.length
 		for (const file of response.data) {
 			logger.debug(`🗑️ File ${file.name} has deleted.`)
 		}
 	}
+	return deleted
 }
