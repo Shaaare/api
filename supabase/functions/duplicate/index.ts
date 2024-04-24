@@ -14,6 +14,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { check24HoursProfilePicRetries, resetProfilePicRetries } from '../notation/utils/update-profile-pic-retries.ts'
 import { check24HoursPostRetries, resetPostRetries } from '../notation/utils/update-post-retries.ts'
 import { postFolderDeletion } from '../storage-folder-deletion/post-folder-deletion-processing.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -43,6 +44,20 @@ Deno.serve(async (req) => {
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 
+			/** Delete old media */
+			if (OLD_POST.media_url && OLD_POST.media_url !== '') {
+				try {
+					await deleteImage({
+						url: OLD_POST.media_url,
+						type: payload.table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
+				}
+			}
+
 			/** User data */
 			const userResponse = await supabaseService
 				.from('user')
@@ -52,7 +67,7 @@ Deno.serve(async (req) => {
 			if (!userResponse || !userResponse.data || userResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found, `User ${NEW_POST.user_id} not found.`)
 			const user = userResponse.data[0]
 
-			/** Check post retries limit */
+			/** If post retries limit exceeded */
 			if (user.retries_posts && user.retries_posts >= user.max_posts_per_day) {
 				if (check24HoursPostRetries(user)) {
 					/** Reset post retries limit */
@@ -102,7 +117,7 @@ Deno.serve(async (req) => {
 			}
 			logger.debug({ duplicate })
 
-			return await postHandler(NEW_POST, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await postHandler(NEW_POST, duplicate.isUnique, duplicate.vectorsId, logger)
 		}
 
 		/** Handle User */
@@ -113,6 +128,21 @@ Deno.serve(async (req) => {
 			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null || NEW_USER.profile_pic === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
+
+			/** Delete old profile pic */
+			if (OLD_USER.profile_pic && OLD_USER.profile_pic !== '' && OLD_USER.profile_pic !== OLD_USER.profile_pic_original) {
+				try {
+
+					await deleteImage({
+						url: OLD_USER.profile_pic,
+						type: payload.table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
+				}
+			}
 
 			/** Cannot start duplicate checks if profile_pic reseted with original values */
 			if (
@@ -152,9 +182,8 @@ Deno.serve(async (req) => {
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			logger.debug({ duplicate })
 
-			return await userPictureHandler(NEW_USER, OLD_USER, path, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await userPictureHandler(NEW_USER, OLD_USER, duplicate.isUnique, duplicate.vectorsId, logger)
 		} else {
 			return logger.fatalWarn(ErrorCodes.parameter_invalid, `Table ${payload.table} and type ${payload.type} not supported.`)
 		}

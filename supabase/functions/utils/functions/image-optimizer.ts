@@ -7,6 +7,9 @@ import { getSignedUrl } from './getSignedUrl.ts'
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 
+export const BASE64_EXTENSION = '-base64.txt'
+export const UINT8_EXTENSION = '-uint8.txt'
+
 export class ImageOptimizer {
 	private path: string
 	private pathNoExt: string
@@ -25,11 +28,11 @@ export class ImageOptimizer {
 	}
 
 	static getBase64Url (url: string): string {
-		return url.replace(/\.[^.]+$/, '-base64.txt')
+		return url.replace(/\.[^.]+$/, BASE64_EXTENSION)
 	}
 
 	static getUint8Url (url: string): string {
-		return url.replace(/\.[^.]+$/, '-uint8.txt')
+		return url.replace(/\.[^.]+$/, UINT8_EXTENSION)
 	}
 
 	static async fetchBase64FromTxt (url: string): Promise<string | null> {
@@ -84,7 +87,7 @@ export class ImageOptimizer {
 
 			if (IMAGE_OPTIMIZATION) {
 				/** Save base64 in txt file */
-				const base64Path = this.pathNoExt + '-base64.txt'
+				const base64Path = this.pathNoExt + BASE64_EXTENSION
 				const response = await this.saveStringToFile(base64String, base64Path)
 				if (response && response.error) {
 					this.logger.error(ErrorCodes.internal_server_error, response.error)
@@ -106,7 +109,7 @@ export class ImageOptimizer {
 			const uint8Array = new Uint8Array(arrayBuffer)
 
 			const uint8string = Array.from(uint8Array).toString()
-			const uint8Path = this.pathNoExt + '-uint8.txt'
+			const uint8Path = this.pathNoExt + UINT8_EXTENSION
 			const response = await this.saveStringToFile(uint8string, uint8Path)
 			if (response && response.error) {
 				this.logger.error(ErrorCodes.internal_server_error, response.error)

@@ -1,8 +1,9 @@
 import { User } from 'npm:@supabase/supabase-js@2.39.7'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
+import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { UserUpdate } from '../utils/types/common-types.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -37,6 +38,9 @@ Deno.serve(async (req) => {
 
 		if (retries_profile_pic >= max_profile_pic_per_day && diffInSec <= 86400) return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${user.id} profile picture retries has exceeded today (${retries_profile_pic}/${max_profile_pic_per_day}).`)
 
+		/** Old image for deletion */
+		const oldImage = user.profile_pic
+
 		/** Update user data */
 		const newValues: UserUpdate = {
 			profile_pic: null,
@@ -56,6 +60,11 @@ Deno.serve(async (req) => {
 			.select()
 		if (updateResponse && updateResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, updateResponse.error)
 		if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Reset user profile picture data has failed.`)
+
+		/** Delete old image  */
+		if (oldImage && oldImage !== user.profile_pic_original) {
+			deleteImage({ url: oldImage, type: 'user', supabase: supabaseService, logger })
+		}
 
 		return new Response(
 			JSON.stringify('ok'),

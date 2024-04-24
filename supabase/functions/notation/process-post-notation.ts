@@ -10,6 +10,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
 import { getAnalysisPostPrompt } from './prompts/index.ts'
 import { getScoringPostPrompt } from './prompts/index.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
@@ -109,7 +110,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
 		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
-		logger.info(`User ${id} profile pic score ${score} with reason: ${reason}`)
+		logger.info(`Post ${id} has ${score} points score with reason: ${reason}`)
 
 		/** Update retries values */
 		updatePostRetries({ user, supabase: supabaseService, logger })
@@ -146,14 +147,18 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 				.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 			/** Delete image in storage */
-			const path = retrieveMediaPath(media_url, table)
-			if (!path || path === '') throw new Error(`Path not found from ${media_url}`)
-			const deletedMedia = await supabaseService.storage.from('global').remove([path])
-			if(deletedMedia.error) {
-				logger.error(ErrorCodes.storage_error, deletedMedia.error)
-				throw new Error(`Media deletion of post ${id} has failed`)
+			if (media_url) {
+				try {
+					await deleteImage({
+						url: media_url,
+						type: table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
+				}
 			}
-			if(deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
 
 			/** Update the post */
 			const updatedPost = await supabaseService

@@ -2,6 +2,7 @@ import { createUserClient, supabaseService } from '../utils/database/supabase-cl
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts';
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 
 /** @dev !!! Don't deploy !!! Use for local dev only */
@@ -46,16 +47,12 @@ Deno.serve(async (req) => {
 	const postDeleted = deleteResponse.data[0]
 	logger.debug(postDeleted)
 	if (!postDeleted) return logger.fatalError(ErrorCodes.db_delete_failed, `Post ${id} not deleted.`)
-	logger.info(`Post ${id} deleted.`)
 
 	/** Delete file */
-	const deletedMedia = await supabaseService
-		.storage
-		.from('global')
-		.remove([path])
-	if(deletedMedia.error) return logger.fatalError(ErrorCodes.storage_error, deletedMedia.error)
-	logger.success(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+	const isDeleted = await deleteImage({ path, supabase, logger })
+	if (!isDeleted) logger.error(ErrorCodes.storage_error, `Media ${path} not deleted.`)
 
+	logger.success(`Post ${id} deleted.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },

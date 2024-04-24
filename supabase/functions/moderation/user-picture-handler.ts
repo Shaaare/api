@@ -4,11 +4,11 @@ import { ModerationResponse } from './check-moderation.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,
 	moderationResponse: ModerationResponse,
-	path: string,
 	logger: Logger,
 ): Promise<Response> => {
 	const labels: ModerationLabel[] = moderationResponse.labels?.length > 0 ? moderationResponse.labels : []
@@ -17,9 +17,18 @@ export const userPictureHandler = async (
 
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
-		const deletedMedia = await supabaseService.storage.from('global').remove([path])
-		if (deletedMedia.error) logger.error(ErrorCodes.storage_error, deletedMedia.error)
-		if (deletedMedia.data) logger.info(`Media ${deletedMedia.data[0].name} of ${deletedMedia.data[0].owner} has been deleted.`)
+		if (userRecord.profile_pic) {
+			try {
+				await deleteImage({
+					url: userRecord.profile_pic,
+					type: 'user',
+					supabase: supabaseService,
+					logger,
+				})
+			} catch (e) {
+				logger.error(ErrorCodes.storage_error, e)
+			}
+		}
 
 		/** User profile pic rejected */
 		const updatedUser = await supabaseService
