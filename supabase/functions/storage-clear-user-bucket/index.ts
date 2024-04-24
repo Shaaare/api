@@ -55,7 +55,7 @@ Deno.serve((req) => {
 	}
 
 	process()
-		.then(() => {})
+		.then()
 		.catch((e) => logger.fatalError(ErrorCodes.internal_server_error, e))
 
 	return new Response(

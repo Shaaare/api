@@ -42,7 +42,6 @@ Deno.serve(async (req) => {
 			logger.warn(ErrorCodes.bad_request, `${stringPostId} is not a valid post id.`)
 		}
 
-		logger.debug({ postId })
 		if (postId) {
 			let post: PostRecord | null = null
 			const response = await supabaseService
@@ -76,7 +75,6 @@ Deno.serve(async (req) => {
 				}
 			}
 		}
-
 
 		return new Response(
 			JSON.stringify({ deleted }),
