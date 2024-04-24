@@ -4,11 +4,11 @@ import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { folderList } from '../utils/functions/storage-tools.ts'
 
-Deno.serve(async (req) => {
+Deno.serve((req) => {
 	const logger = new Logger()
 	logger.debug('Start `storage-clear-user-bucket` EF')
 
-	try {
+	const process = async () => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
@@ -52,7 +52,14 @@ Deno.serve(async (req) => {
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },
 		)
-	} catch (e) {
-		return logger.fatalError(ErrorCodes.internal_server_error, e)
 	}
+
+	process()
+		.then(() => {})
+		.catch((e) => logger.fatalError(ErrorCodes.internal_server_error, e))
+
+	return new Response(
+		JSON.stringify('ok'),
+		{ headers: { 'Content-Type': 'application/json' } },
+	)
 })
