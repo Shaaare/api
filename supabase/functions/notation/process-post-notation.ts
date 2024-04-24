@@ -110,7 +110,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
 		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
-		logger.info(`Post ${id} have ${score} score with reason: ${reason}`)
+		logger.info(`Post ${id} has ${score} points score with reason: ${reason}`)
 
 		/** Update retries values */
 		updatePostRetries({ user, supabase: supabaseService, logger })
