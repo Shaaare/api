@@ -30,7 +30,10 @@ npx supabase functions deploy reward --project-ref $PROJECT_REF
 npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF
 npx supabase functions deploy sms-confirmation --project-ref $PROJECT_REF
 npx supabase functions deploy sms-verification --project-ref $PROJECT_REF
-npx supabase functions deploy storage-clear-bucket --project-ref $PROJECT_REF
+npx supabase functions deploy storage-clear-post-bucket --project-ref $PROJECT_REF
+npx supabase functions deploy storage-clear-post-folder --project-ref $PROJECT_REF
+npx supabase functions deploy storage-clear-user-bucket --project-ref $PROJECT_REF
+npx supabase functions deploy storage-clear-user-folder --project-ref $PROJECT_REF
 npx supabase functions deploy storage-folder-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy transaction-confirmation --project-ref $PROJECT_REF --no-verify-jwt
 npx supabase functions deploy transaction-manual-confirmation --project-ref $PROJECT_REF
