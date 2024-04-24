@@ -4,8 +4,8 @@ import { Logger } from '../utils/error/logger.ts'
 import { Json } from '../utils/database/types/database.types.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
-const OPENAI_API_MAX_TOKENS_RESPOSNE = Deno.env.get('OPENAI_API_MAX_TOKENS_RESPOSNE')
-const MAX_TOKENS_RESPOSNE = OPENAI_API_MAX_TOKENS_RESPOSNE && OPENAI_API_MAX_TOKENS_RESPOSNE !== '' ? parseInt(OPENAI_API_MAX_TOKENS_RESPOSNE) : undefined
+const OPENAI_API_MAX_TOKENS_RESPONSE = Deno.env.get('OPENAI_API_MAX_TOKENS_RESPONSE')
+const MAX_TOKENS_RESPONSE = OPENAI_API_MAX_TOKENS_RESPONSE && OPENAI_API_MAX_TOKENS_RESPONSE !== '' ? parseInt(OPENAI_API_MAX_TOKENS_RESPONSE) : undefined
 
 export type OpenAIDetail = 'low' | 'high' | 'auto'
 
@@ -90,7 +90,7 @@ const formatResponse = (
 }
 
 export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail }: IOpenAINotationRequest, logger: Logger): Promise<Json> => {
-	logger.debug({ MAX_TOKENS_RESPOSNE })
+	logger.debug({ MAX_TOKENS_RESPONSE })
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 	// if (!mediaBase64) throw new Error('Missing media base64.')
 	try {
@@ -125,7 +125,7 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, pro
 					},
 					request,
 				],
-				max_tokens: MAX_TOKENS_RESPOSNE,
+				max_tokens: MAX_TOKENS_RESPONSE,
 			})
 			logger.debug({ gptResponse })
 		}	catch (e) {
