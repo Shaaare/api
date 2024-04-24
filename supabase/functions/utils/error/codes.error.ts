@@ -41,6 +41,8 @@ export enum ErrorCodes {
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
+	storage_clear_post_folder_failed = 'storage/clear-post-folder-failed', /** Storage clear post folder failed */
+	storage_clear_user_folder_failed = 'storage/clear-user-folder-failed', /** Storage clear user folder failed */
 	storage_delete_image_failed = 'storage/delete-image-failed', /** Storage delete image failed */
 	storage_delete_base64_failed = 'storage/delete-base64-failed', /** Storage delete base64 failed */
 	storage_delete_uint8_failed = 'storage/delete-uint8-failed', /** Storage delete uint8Array failed */
