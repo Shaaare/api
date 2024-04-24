@@ -33,7 +33,7 @@ Deno.serve((req) => {
 
 				if (userId) {
 					const path = `user/${folder}`
-					logger.debug({ path })
+					logger.info({ path })
 
 					const { data, error } = await supabaseService
 						.functions
