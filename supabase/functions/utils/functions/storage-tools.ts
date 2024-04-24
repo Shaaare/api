@@ -4,8 +4,8 @@ import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 import { UserRecord } from '../types/common-types.ts'
 import { PostRecord } from '../types/common-types.ts'
-import { BASE64_EXTENTION } from './image-optimizer.ts'
-import { UINT8_EXTENTION } from './image-optimizer.ts'
+import { BASE64_EXTENSION } from './image-optimizer.ts'
+import { UINT8_EXTENSION } from './image-optimizer.ts'
 
 export const isFile = (data: FileObject) => {
 	let isRight = false
@@ -86,11 +86,11 @@ export const fileList = async ({ path, supabase, limit = 100, offset = 0 }: File
 }
 
 const isBase64File = (value: string) => {
-	return value.endsWith(BASE64_EXTENTION)
+	return value.endsWith(BASE64_EXTENSION)
 }
 
 const isUint8ArrayFile = (value: string) => {
-	return value.endsWith(UINT8_EXTENTION)
+	return value.endsWith(UINT8_EXTENSION)
 }
 
 const isMetadataFile = (value: string) => {
@@ -119,13 +119,13 @@ const isUnusedUserFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 
 	/** Base64 URL */
 	if (isBase64File(path)) {
-		partialUrl = partialUrl.replace(BASE64_EXTENTION, '')
+		partialUrl = partialUrl.replace(BASE64_EXTENSION, '')
 		isOriginalUrl = false
 	}
 
 	/** Uint8Array URL */
 	else if (isUint8ArrayFile(path)) {
-		partialUrl = partialUrl.replace(UINT8_EXTENTION, '')
+		partialUrl = partialUrl.replace(UINT8_EXTENSION, '')
 		isOriginalUrl = false
 	}
 
@@ -221,13 +221,13 @@ const isUnusedPostFile = async ({ supabase, logger, path }: IsUnusedFileParams) 
 
 	/** Base64 URL */
 	if (isBase64File(path)) {
-		partialUrl = partialUrl.replace(BASE64_EXTENTION, '')
+		partialUrl = partialUrl.replace(BASE64_EXTENSION, '')
 		isOriginalUrl = false
 	}
 
 	/** Uint8Array URL */
 	else if (isUint8ArrayFile(path)) {
-		partialUrl = partialUrl.replace(UINT8_EXTENTION, '')
+		partialUrl = partialUrl.replace(UINT8_EXTENSION, '')
 		isOriginalUrl = false
 	}
 
