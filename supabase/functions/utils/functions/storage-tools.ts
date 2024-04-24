@@ -296,7 +296,7 @@ export const deleteFiles = async ({ supabase, logger, files }: DeleteFilesParams
 	if (response.data) {
 		deleted = response.data.length
 		for (const file of response.data) {
-			logger.debug(`🗑️ File ${file.name} has deleted.`)
+			logger.debug(`🗑️ File ${file.name} has been deleted.`)
 		}
 	}
 	return deleted
