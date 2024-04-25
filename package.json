@@ -1,6 +1,6 @@
 {
   "name": "api",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "",
   "main": "index.js",
   "license": "(c) Smartness 2024 All rights reserved",
@@ -28,6 +28,6 @@
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.0",
-    "supabase": "^1.151.1"
+    "supabase": "^1.163.2"
   }
 }
