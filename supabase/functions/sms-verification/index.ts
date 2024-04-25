@@ -1,4 +1,4 @@
-import axios from 'npm:axios@1.6.7'
+import axios from 'npm:axios@1.6.8'
 import { User } from 'npm:@supabase/supabase-js@2.42.7'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
