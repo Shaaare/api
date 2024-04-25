@@ -1,4 +1,4 @@
-import { v4 } from 'npm:uuid'
+import { v4 } from 'npm:uuid@9.0.1'
 import { createUserClient } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
