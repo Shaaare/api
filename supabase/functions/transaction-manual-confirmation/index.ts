@@ -1,9 +1,9 @@
+import { formatEther } from 'npm:ethers@6.12.0'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { getTransactionInfo } from '../utils/blockchain/functions/get-transaction-info.ts'
-import { formatEther } from 'npm:ethers@6.11.1'
 import { TxStatus } from '../utils/types/common-types.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 

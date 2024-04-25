@@ -1,4 +1,4 @@
-import { isAddress } from 'npm:ethers@6.11.1'
+import { isAddress } from 'npm:ethers@6.12.0'
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { PostRecord, TxType } from '../utils/types/common-types.ts'

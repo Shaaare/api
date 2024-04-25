@@ -1,4 +1,4 @@
-import { parseUnits } from 'npm:ethers@6.11.1'
+import { parseUnits } from 'npm:ethers@6.12.0'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 

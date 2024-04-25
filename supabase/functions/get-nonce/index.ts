@@ -1,4 +1,4 @@
-import { JsonRpcProvider, isAddress } from 'npm:ethers@6.11.1'
+import { JsonRpcProvider, isAddress } from 'npm:ethers@6.12.0'
 import { User } from 'npm:@supabase/supabase-js@2.42.7'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
