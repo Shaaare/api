@@ -1,8 +1,8 @@
+import { User } from 'npm:@supabase/supabase-js@2.42.7'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-import { User } from 'npm:@supabase/supabase-js@2.39.7'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
