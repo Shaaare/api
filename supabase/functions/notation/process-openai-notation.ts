@@ -2,6 +2,7 @@ import OpenAI from 'npm:openai@^4.28.4'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { Json } from '../utils/database/types/database.types.ts'
+import { jsonSafeParse } from '../utils/functions/json-safe-parse.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 const OPENAI_API_MAX_TOKENS_RESPONSE = Deno.env.get('OPENAI_API_MAX_TOKENS_RESPONSE')
@@ -81,9 +82,10 @@ const formatResponse = (
 		const outputString = dataString
 			.replace(/```json|```|\n|\t/g, '')
 			.replace(/": undefined/g, '": null')
-		output = JSON.parse(outputString)
+		output = jsonSafeParse(outputString)
 	} catch (e) {
-		logger.error(ErrorCodes.internal_server_error, e)
+		logger.warn(ErrorCodes.openai_bad_json_format, dataString)
+		logger.error(ErrorCodes.openai_bad_json_format, e)
 		throw new Error('OpenAI response parsing as failed.')
 	}
 	return output
