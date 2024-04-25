@@ -27,9 +27,7 @@ SELECT cron.schedule (
     '0 2 * * 1',
     $$
         DELETE FROM "public"."post"
-            WHERE (
-                "public"."post"."status" = 'unpublished'
-            )
+            WHERE "public"."post"."status" = 'unpublished'
             AND "public"."post"."updated_at" < NOW() - INTERVAL '72 hour'
     $$
 );
@@ -39,9 +37,7 @@ SELECT cron.schedule (
     '0 2 * * 4',
     $$
         DELETE FROM "public"."post"
-            WHERE (
-                "public"."post"."status" = 'unpublished'
-            )
+            WHERE "public"."post"."status" = 'unpublished'
             AND "public"."post"."updated_at" < NOW() - INTERVAL '72 hour'
     $$
 );
