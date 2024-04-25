@@ -30,6 +30,7 @@ export enum ErrorCodes {
 	notation_failed = 'notation/failed', /** Notation failed */
 	notification_failed = 'notification/failed', /** Notification: failed */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
+	openai_bad_json_format = 'openai/bad-json-format', /** OpenAI response parsing as failed */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	pdqhash_failed = 'pdqhash/failed', /** PDQHash failed */
