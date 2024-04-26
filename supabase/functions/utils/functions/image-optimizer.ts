@@ -1,4 +1,4 @@
-import * as base64 from 'https://deno.land/std@0.207.0/encoding/base64.ts'
+import * as base64 from 'https://deno.land/std@0.223.0/encoding/base64.ts'
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.42.7'
 import { ErrorCodes } from '../error/codes.error.ts'
 import { Logger } from '../error/logger.ts'
