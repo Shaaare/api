@@ -4,6 +4,7 @@ import { ErrorCodes } from '../error/codes.error.ts'
 import { Logger } from '../error/logger.ts'
 import { getSignedUrl } from './getSignedUrl.ts'
 
+const IMAGE_RESIZE = (Deno.env.get('IMAGE_RESIZE') || 'false').toLowerCase() === 'true'
 const IMAGE_RESIZE_HEIGHT_MAX = parseInt(Deno.env.get('IMAGE_RESIZE_HEIGHT_MAX') || '1496')
 const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
 
@@ -62,9 +63,10 @@ export class ImageOptimizer {
 	}
 
 	private async getBlob (): Promise<Blob | null> {
+		const height = IMAGE_RESIZE ? IMAGE_RESIZE_HEIGHT_MAX : undefined
 		const signedUrl = await getSignedUrl({
 			path: this.path,
-			height: IMAGE_RESIZE_HEIGHT_MAX,
+			height,
 			supabase: this.supabase,
 			logger: this.logger,
 		})
