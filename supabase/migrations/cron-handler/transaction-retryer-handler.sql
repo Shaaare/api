@@ -1,3 +1,4 @@
+DROP FUNCTION IF EXISTS transaction_confirmation_handler();
 CREATE OR REPLACE FUNCTION transaction_retryer_handler() RETURNS void AS $$
 BEGIN
   PERFORM net.http_post(
