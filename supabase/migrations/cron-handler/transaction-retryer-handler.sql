@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION transaction_confirmation_handler() RETURNS void AS $$
+CREATE OR REPLACE FUNCTION transaction_retryer_handler() RETURNS void AS $$
 BEGIN
   PERFORM net.http_post(
     url:='API_URL/functions/v1/transaction-retryer',
