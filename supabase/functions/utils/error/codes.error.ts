@@ -60,6 +60,7 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */
 	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution as faild */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */
 	transaction_type_not_implemented = 'transaction/type-not-implemented', /** Transaction type not implemented */
