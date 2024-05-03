@@ -15,6 +15,7 @@ export enum ErrorCodes {
 	disposable_email_domain_not_found = 'disposable-email-domain/not-found', /** Disposable email domain not found */
 	disposable_email_domain_not_updated = 'disposable-email-domain/not-updated', /** Disposable email domain not updated */
 	disposable_email_domain_select_failed = 'disposable-email-domain/select-failed', /** Disposable email domain select failed */
+	donate_failed = 'donate/failed', /** Donate failed */
 	donate_max_per_day_exceeded = 'donate/max-per-day-exceeded', /** Donate max per day exceeded */
 	file_load_failed = 'file/load-failed', /** File load failed */
 	internal_server_error = 'internal/server-error', /** Api fail to execute */
@@ -40,6 +41,8 @@ export enum ErrorCodes {
 	post_update_failed = 'post/update-failed', /** Post update: execution as faild */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
+	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */
+	rpc_failed = 'rpc/failed', /** RPC request failed */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_clear_post_folder_failed = 'storage/clear-post-folder-failed', /** Storage clear post folder failed */
@@ -57,7 +60,10 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution as faild */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */
+	transaction_type_not_implemented = 'transaction/type-not-implemented', /** Transaction type not implemented */
+	transaction_update_failed = 'transaction/update-failed', /** Transaction update: execution as faild */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */

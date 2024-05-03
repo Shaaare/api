@@ -2,12 +2,12 @@ import { formatEther } from 'npm:ethers@6.11.1'
 import { verifySignature } from '../utils/blockchain/alchemy/verify-signature.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { getTransactionInfo } from '../utils/blockchain/functions/get-transaction-info.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
 import { TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { getTransactionReceipt } from '../utils/blockchain/functions/get-transaction-info.ts';
 
 const BLOCKCHAIN_HOOK_ID = Deno.env.get('BLOCKCHAIN_HOOK_ID') || ''
 const BLOCKCHAIN_HOOK_SIGNING_KEY = Deno.env.get('BLOCKCHAIN_HOOK_SIGNING_KEY') || ''
@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
 		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
 			try {
-				const tx = await getTransactionInfo(request.event.transaction.hash)
+				const tx = await getTransactionReceipt(request.event.transaction.hash)
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {
-					const tx = await getTransactionInfo(hash)
+					const tx = await getTransactionReceipt(hash)
 					if (tx && (!tx.blockHash || tx.blockHash === '')) {
 						const date = new Date().toISOString()
 						const status = tx.status === 1 ? 'success' : 'failed'
