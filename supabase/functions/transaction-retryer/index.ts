@@ -8,7 +8,7 @@ import { processSuccessTransaction } from './process-success-transaction.ts'
 import { processFailedReward } from './process-failed-reward.ts'
 import { processFailedDonate } from './process-failed-donate.ts'
 import { processFeeUpdate } from './process-fee-update.ts'
-import { processCancelled } from './process-cancelled.ts'
+import { processCancelled } from './process-cancelled-transaction.ts'
 
 const TX_LIMIT = 5
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
