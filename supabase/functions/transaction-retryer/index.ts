@@ -16,7 +16,7 @@ const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PEND
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
-	logger.debug('Start `transaction-manual-confirmation` EF')
+	logger.debug('Start `transaction-retryer` EF')
 
 	try {
 		const isServiceRole = await verifyServiceRole(req)

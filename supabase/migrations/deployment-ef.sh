@@ -10,6 +10,7 @@ echo "Deleting old EFs..."
 # npx supabase functions delete reward-manual-confirmation --project-ref $PROJECT_REF (Already deleted...)
 npx supabase functions delete clear_profile_pic_data --project-ref $PROJECT_REF
 npx supabase functions delete reward-confirmation --project-ref $PROJECT_REF
+npx supabase functions delete transaction-manual-confirmation --project-ref $PROJECT_REF
 
 # Deploy EFs
 echo "Deploying new EFs..."
@@ -36,4 +37,4 @@ npx supabase functions deploy storage-clear-user-bucket --project-ref $PROJECT_R
 npx supabase functions deploy storage-clear-user-folder --project-ref $PROJECT_REF
 npx supabase functions deploy storage-folder-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy transaction-confirmation --project-ref $PROJECT_REF --no-verify-jwt
-npx supabase functions deploy transaction-manual-confirmation --project-ref $PROJECT_REF
+npx supabase functions deploy transaction-retryer --project-ref $PROJECT_REF
