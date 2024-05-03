@@ -64,7 +64,7 @@ type ProcessCancelledParams = {
 	logger: Logger
 }
 
-export const processCancelled = async ({ data, supabase, logger }: ProcessCancelledParams): Promise<void> => {
+export const processCancelledTransaction = async ({ data, supabase, logger }: ProcessCancelledParams): Promise<void> => {
 	const { id, hash, sent_at, type } = data
 
 	const sentAt = new Date(sent_at)

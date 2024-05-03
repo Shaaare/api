@@ -8,7 +8,7 @@ import { processSuccessTransaction } from './process-success-transaction.ts'
 import { processFailedReward } from './process-failed-reward.ts'
 import { processFailedDonate } from './process-failed-donate.ts'
 import { processFeeUpdate } from './process-fee-update.ts'
-import { processCancelled } from './process-cancelled-transaction.ts'
+import { processCancelledTransaction } from './process-cancelled-transaction.ts'
 
 const TX_LIMIT = 5
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
 						else if (!txInfo) {
 							// TODO: à tester
 							try {
-								await processCancelled({
+								await processCancelledTransaction({
 									data: transactions[i],
 									supabase: supabaseService,
 									logger,
