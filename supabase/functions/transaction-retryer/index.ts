@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
 							}
 						}
 
-						/** If transaction has been canceled by the blockchain. For example, a tx with bad fees. */
+						/** If transaction has been canceled by the blockchain. For example, a tx with wrong fees. */
 						else if (!txInfo) {
 							try {
 								await processCancelledTransaction({
