@@ -1,4 +1,4 @@
-import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
+import { Buffer } from 'https://deno.land/std@0.223.0/io/buffer.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.556.0'
 
