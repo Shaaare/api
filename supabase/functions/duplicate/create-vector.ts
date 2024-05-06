@@ -1,4 +1,3 @@
-import { Buffer } from 'https://deno.land/std@0.223.0/io/buffer.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.556.0'
 
@@ -41,7 +40,7 @@ export const createVectors = async (base64: string, logger: Logger): Promise<num
 	const lambdaResponseClient = await lambdaClient.send(invokeCommand)
 
 	if (lambdaResponseClient.Payload != undefined) {
-		const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
+		const lambdaReadableResponse = lambdaResponseClient.Payload.transformToString()
 
 		const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
 		logger.debug({ lambdaResponse })

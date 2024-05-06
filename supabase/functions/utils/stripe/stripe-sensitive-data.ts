@@ -1,4 +1,3 @@
-import { Buffer } from 'https://deno.land/std@0.223.0/io/buffer.ts'
 import Stripe from 'npm:stripe@15.3.0'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.556.0'
 import { Logger } from '../error/logger.ts'
@@ -35,7 +34,7 @@ export const retrieveDob = async (sessionId: string, logger: Logger): Promise<St
 
 	if (lambdaResponseClient.Payload != undefined) {
 		/** Parse lambda response */
-		const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
+		const lambdaReadableResponse = lambdaResponseClient.Payload.transformToString()
 		let lambdaResponse: LambdaResponse
 		try {
 			lambdaResponse = JSON.parse(lambdaReadableResponse)
