@@ -1,4 +1,5 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.42.7'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { TransformOptions } from 'npm:@supabase/storage-js@2.5.5'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 
@@ -13,16 +14,19 @@ export const getSignedUrl = async ({
 	duration = STORAGE_SIGNED_URL_DURATION,
 	supabase,
 	logger,
-}: { path: string, height: number, duration?: number, supabase: SupabaseClient, logger: Logger }) => {
+}: { path: string, height?: number, duration?: number, supabase: SupabaseClient, logger: Logger }) => {
 	let publicUrl: string | undefined
 
+	/** Resize option */
+	let transform: TransformOptions | undefined
+	if (height) transform = { height }
+
+	/** Get signed URL */
 	const { data, error } = await supabase
 		.storage
 		.from('global')
 		.createSignedUrl(path, duration, {
-			transform: {
-				height,
-			},
+			transform,
 		})
 
 	if (error) logger.error(ErrorCodes.storage_error, error)
