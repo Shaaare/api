@@ -18,7 +18,7 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 
 	const transaction = await getTransactionInfo(hash)
 	if (!transaction) throw new Error(`Transaction ${hash} not found on blockchain.`)
-	if (transaction.blockHash) throw new Error(`Transaction ${hash} is already mined.`)
+	if (transaction.blockHash) throw new Error(`Transaction ${hash} is already minted.`)
 
 	const feeData = await GasStation.estimate(logger)
 	if (!feeData.maxFeePerGas) throw new Error(`'maxFeePerGas' from gas station is undefined.`)
