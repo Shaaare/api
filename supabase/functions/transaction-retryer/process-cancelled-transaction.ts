@@ -55,7 +55,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
     updateResponse.error
 	) throw new Error(`Update transaction with failed status has failed.`)
 
-	logger.success(`Reward retry sended: ${retryTx.hash}`)
+	logger.success(`Reward (${data.type}) of transaction ${data.id} retry sended: ${retryTx.hash}`)
 }
 
 type ProcessCancelledParams = {
@@ -83,7 +83,7 @@ export const processCancelledTransaction = async ({ data, supabase, logger }: Pr
 				await processCancelledReward({ data, supabase, logger })
 			} catch (e) {
 				logger.error(ErrorCodes.reward_retry_failed, e)
-				throw new Error(`Resend cancelled reward has failed.`)
+				throw new Error(`Resend cancelled reward ${id} has failed.`)
 			}
 		}
 
@@ -103,7 +103,7 @@ export const processCancelledTransaction = async ({ data, supabase, logger }: Pr
 				updateResponse.error
 			) throw new Error(`Delete transaction ${data.id} has failed.`)
 
-			logger.success(`Transaction ${id} with hash ${hash} has been deleted.`)
+			logger.success(`Transaction ${type} with id ${id} and hash ${hash} has been deleted.`)
 		}
 		/** not implemented */
 		else logger.error(ErrorCodes.transaction_type_not_implemented, `Type ${type} is not implemented.`)
