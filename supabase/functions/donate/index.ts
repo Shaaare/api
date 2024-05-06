@@ -156,10 +156,12 @@ Deno.serve(async (req) => {
 			return logger.fatalError(ErrorCodes.donate_max_per_day_exceeded, `User ${user.id} cannot donate more than ${DONATE_MAX_PER_DAY} times per day.`)
 
 		/** Post */
-		const postDbResponse = await supabase
+		logger.debug({ postId })
+		const postDbResponse = await supabaseService
 			.from('post')
-			.select()
+			.select('*')
 			.eq('id', postId)
+		logger.debug({ postDbResponse })
 		if (postDbResponse && postDbResponse.error) return logger.fatalError(ErrorCodes.post_not_found, postDbResponse.error)
 		if (!postDbResponse || !postDbResponse.data || postDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.post_not_found)
 		const post = postDbResponse.data[0]
