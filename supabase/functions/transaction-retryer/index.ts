@@ -70,7 +70,6 @@ Deno.serve(async (req) => {
 							if (txReceipt) {
 								/** is success */
 								if (txReceipt.status === 1) {
-									// TODO: à tester
 									try {
 										await processSuccessTransaction({
 											transaction: txReceipt,
@@ -89,7 +88,6 @@ Deno.serve(async (req) => {
 										type === 'reward_post' ||
 										type === 'reward_profile_pic'
 									) {
-										// TODO: à tester
 										try {
 											await processFailedReward({
 												data: transactions[i],
@@ -104,7 +102,6 @@ Deno.serve(async (req) => {
 
 									/** if donate failed */
 									else if (type === 'donation') {
-										// TODO: à tester
 										try {
 											await processFailedDonate({
 												data: transactions[i],
@@ -124,7 +121,6 @@ Deno.serve(async (req) => {
 						}
 
 						else if (txInfo && !txInfo.blockHash) {
-							// TODO: à tester
 							try {
 								await processFeeUpdate({
 									transaction: txInfo,
@@ -138,7 +134,6 @@ Deno.serve(async (req) => {
 
 						/** If transaction has canceled by the blockchain. For example, an tx with bad fees. */
 						else if (!txInfo) {
-							// TODO: à tester
 							try {
 								await processCancelledTransaction({
 									data: transactions[i],
