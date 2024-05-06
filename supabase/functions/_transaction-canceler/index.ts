@@ -4,6 +4,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { cancelTx } from '../utils/blockchain/functions/cancel-tx.ts'
 
+/** @dev !!! Don't deploy !!! Use for local dev only */
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `transaction-canceler` EF')
