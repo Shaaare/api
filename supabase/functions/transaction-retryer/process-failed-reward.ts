@@ -57,5 +57,5 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
     updateResponse.error
 	) throw new Error(`Update transaction with failed status has failed.`)
 
-	logger.success(`Reward retry sended: ${retryTx.hash}`)
+	logger.success(`Reward retry sent: ${retryTx.hash}`)
 }
