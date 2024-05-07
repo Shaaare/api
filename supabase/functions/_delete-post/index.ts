@@ -1,8 +1,8 @@
-import { createUserClient, supabaseService } from '../utils/database/supabase-client.ts'
+import { createUserClient } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { deleteImage } from '../utils/functions/delete-image.ts';
+import { deleteImage } from '../utils/functions/delete-image.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 
 /** @dev !!! Don't deploy !!! Use for local dev only */

@@ -55,7 +55,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
     updateResponse.error
 	) throw new Error(`Update transaction with failed status has failed.`)
 
-	logger.success(`Reward (${data.type}) of transaction ${data.id} | Retry sent: ${retryTx.hash}`)
+	logger.success(`Reward (${data.type}) of transaction ${data.id} | Retry sent: ${retryTx.hash}`)
 }
 
 type ProcessCancelledParams = {
