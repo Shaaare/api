@@ -33,7 +33,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 	const retryTx = await xko.transfer(xkoRelayer, to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${type} with id: ${id}`)
-		throw new Error(`Resend reward hash failed.`)
+		throw new Error(`Resend reward has failed.`)
 	}
 
 	/** Data to be updated */
