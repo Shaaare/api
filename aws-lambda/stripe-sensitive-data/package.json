@@ -11,6 +11,6 @@
   "license": "(c) Smartness 2024 All rights reserved",
   "dependencies": {
     "https-proxy-agent": "^7.0.4",
-    "stripe": "^15.3.0"
+    "stripe": "^15.5.0"
   }
 }
