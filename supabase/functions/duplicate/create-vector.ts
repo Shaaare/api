@@ -1,5 +1,5 @@
 import { Logger } from '../utils/error/logger.ts'
-import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.556.0'
+import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.569.0'
 
 const AWS_REGION = Deno.env.get('AWS_REGION') || ''
 const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
