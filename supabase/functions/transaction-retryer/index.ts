@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 			if (transacationsResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, transacationsResponse.error)
 
 			if (transacationsResponse && transacationsResponse.data && transacationsResponse.data.length > 0) {
-				logger.debug(`${transacationsResponse.data.length} pending transactions found.`)
+				logger.debug(`${transacationsResponse.data.length} in pending transactions found.`)
 
 				/** Stop while */
 				if (transacationsResponse.data.length < TX_LIMIT) continueUpdating = false
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
 							}
 						}
 
-						/** If transaction has canceled by the blockchain. For example, an tx with bad fees. */
+						/** If transaction has been canceled by the blockchain. For example, a tx with wrong fees. */
 						else if (!txInfo) {
 							try {
 								await processCancelledTransaction({

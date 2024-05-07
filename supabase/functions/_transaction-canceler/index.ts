@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 		if (!txData) return logger.fatalWarn(ErrorCodes.transaction_not_found, `Transaction ${hash} not found.`)
 
 		/** Check status */
-		if (txData.status !== 'pending') return logger.fatalWarn(ErrorCodes.transaction_already_processed, `Transaction ${hash} is not pending.`)
+		if (txData.status !== 'pending') return logger.fatalWarn(ErrorCodes.transaction_already_processed, `Transaction ${hash} is not in pending.`)
 
 		/** Cancel transaction */
 		await cancelTx({ data: txData, logger })

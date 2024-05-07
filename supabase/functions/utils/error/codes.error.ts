@@ -61,10 +61,10 @@ export enum ErrorCodes {
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
 	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */
-	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution as faild */
+	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution has failed */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */
 	transaction_type_not_implemented = 'transaction/type-not-implemented', /** Transaction type not implemented */
-	transaction_update_failed = 'transaction/update-failed', /** Transaction update: execution as faild */
+	transaction_update_failed = 'transaction/update-failed', /** Transaction update: execution has failed */
 	unauthorized = 'unauthorized', /** Api request unauthorized */
 	user_email_already_sent = 'user/email-already-sent', /** User email already sent */
 	user_email_not_found = 'user/email-not-found', /** User email not found */

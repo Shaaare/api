@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
 		const txData = txDbResponse && txDbResponse.data ? txDbResponse.data[0] : null
 		if (txDbResponse.error) return logger.fatalError(ErrorCodes.transaction_not_found, txDbResponse.error)
 		if (!txDbResponse.data || txDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.transaction_not_found, `Transaction not found for hash: ${request.event.transaction.hash}`)
-		if (txData && txData.status !== 'pending') return logger.fatalError(ErrorCodes.transaction_already_processed, `Transaction not pending for hash: ${request.event.transaction.hash}`)
+		if (txData && txData.status !== 'pending') return logger.fatalError(ErrorCodes.transaction_already_processed, `Transaction not in pending for hash: ${request.event.transaction.hash}`)
 
 		/** Fees */
 		let fees = 0.0
