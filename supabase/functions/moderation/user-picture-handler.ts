@@ -61,7 +61,7 @@ export const userPictureHandler = async (
 		return logger.fatalError(ErrorCodes.user_update_failed, `Update of the user ${userRecord.id} with status 'approved' has failed.`)
 
 	/** Response */
-	logger.success(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
+	logger.success(`Profile picture of user ${userRecord.id} is approved.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
