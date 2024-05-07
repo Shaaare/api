@@ -1,4 +1,4 @@
-import Stripe from 'npm:stripe@15.3.0'
+import Stripe from 'npm:stripe@15.5.0'
 
 const STRIPE_API_KEY = Deno.env.get('STRIPE_API_KEY') || ''
 export const STRIPE_API_VERSION = '2024-04-10'

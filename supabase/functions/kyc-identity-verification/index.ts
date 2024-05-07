@@ -1,4 +1,4 @@
-import Stripe from 'npm:stripe@15.3.0'
+import Stripe from 'npm:stripe@15.5.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'

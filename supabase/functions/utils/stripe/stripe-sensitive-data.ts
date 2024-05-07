@@ -1,4 +1,4 @@
-import Stripe from 'npm:stripe@15.3.0'
+import Stripe from 'npm:stripe@15.5.0'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.569.0'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
