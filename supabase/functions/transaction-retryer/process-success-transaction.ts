@@ -1,0 +1,53 @@
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { TransactionReceipt, formatEther } from 'npm:ethers@6.11.1'
+import { Logger } from '../utils/error/logger.ts'
+import { TransactionUpdate } from '../utils/types/common-types.ts'
+import { Database } from '../utils/database/types/database.types.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+
+type SuccessTransactionParams = {
+	transaction: TransactionReceipt
+	supabase: SupabaseClient<Database>
+	logger: Logger
+}
+
+export const processSuccessTransaction = async ({ transaction, supabase, logger }: SuccessTransactionParams) => {
+	const { hash } = transaction
+
+	/** Check Status */
+	if (transaction.status !== 1) throw new Error(`Transaction ${hash} is not success.`)
+
+	/** Fees */
+	let fees = 0.0
+	const { gasUsed, gasPrice } = transaction
+	if (!gasUsed) logger.error(ErrorCodes.internal_server_error, `Gas used not found on ${hash}.`)
+	if (!gasPrice) logger.error(ErrorCodes.internal_server_error, `Gas price not found on ${hash}.`)
+	if (gasUsed && gasPrice) {
+		const gasCost = gasPrice * gasUsed
+		fees = parseFloat(formatEther(gasCost))
+	}
+	logger.debug({ fees })
+
+	/** Data to be updated */
+	const date = new Date().toISOString()
+	const newValues: TransactionUpdate = {
+		status: 'success',
+		fees,
+		completed_at: date,
+	}
+
+	/** Update */
+	const updateResponse = await supabase
+		.from('transaction')
+		.update(newValues)
+		.eq('hash', hash)
+		.select()
+	if (updateResponse && updateResponse.error) {
+		logger.warn(ErrorCodes.db_update_failed, updateResponse.error)
+		throw new Error(`Update transaction success status has failed.`)
+	}
+	if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) {
+		throw new Error(`Update transaction status has failed.`)
+	}
+	logger.success(`Transaction ${hash} has succeeded.`)
+}

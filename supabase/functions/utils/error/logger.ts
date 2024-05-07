@@ -81,7 +81,7 @@ export class Logger {
 		console.log(`🟢 ${tags}`, value)
 	}
 
-	public warn(code: ErrorCodes, error?: string | Error) {
+	public warn(code: ErrorCodes, error?: string | Error | PostgrestError) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.warn) {
 
