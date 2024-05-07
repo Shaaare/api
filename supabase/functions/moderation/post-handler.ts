@@ -1,4 +1,4 @@
-import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.556.0'
+import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.569.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
