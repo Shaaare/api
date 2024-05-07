@@ -62,7 +62,7 @@ export const postHandler = async (
 		return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'approved' has failed.`)
 
 	/** Response */
-	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
+	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} is approved.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
