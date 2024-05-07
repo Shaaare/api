@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {
-					const tx = await provider.getTransactionReceipt(hash)
+					const tx = await provider.getTransaction(hash)
 					if (tx && (!tx.blockHash || tx.blockHash === '')) {
 						nonce += BigInt(1)
 					}
