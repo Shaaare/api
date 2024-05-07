@@ -24,8 +24,5 @@ export async function verifySignature(
 		.map(b => b.toString(16).padStart(2, '0'))
 		.join('')
 
-	// const hmac = createHmac('sha256', signingKey) // Create a HMAC SHA256 hash using the signing key
-	// hmac.update(body, 'utf8') // Update the token hash with the request body using utf8
-	// const digest = hmac.digest('hex')
 	return signature === digest
 }
