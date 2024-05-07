@@ -2,7 +2,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import { ethers } from "npm:ethers@6.12.0";
+import { ethers } from "npm:ethers@6.12.1";
 import {
   DeployContractOptions,
   FactoryOptions,

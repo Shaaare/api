@@ -11,7 +11,7 @@ import type {
   EventLog,
   TransactionRequest,
   LogDescription,
-} from "npm:ethers@6.12.0";
+} from "npm:ethers@6.12.1";
 
 export interface TypedDeferredTopicFilter<_TCEvent extends TypedContractEvent>
   extends DeferredTopicFilter {}

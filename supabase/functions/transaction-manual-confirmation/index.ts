@@ -1,4 +1,4 @@
-import { formatEther } from 'npm:ethers@6.12.0'
+import { formatEther } from 'npm:ethers@6.12.1'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'

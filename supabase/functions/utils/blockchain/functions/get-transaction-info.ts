@@ -1,4 +1,4 @@
-import { JsonRpcProvider } from 'npm:ethers@6.12.0'
+import { JsonRpcProvider } from 'npm:ethers@6.12.1'
 
 const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 

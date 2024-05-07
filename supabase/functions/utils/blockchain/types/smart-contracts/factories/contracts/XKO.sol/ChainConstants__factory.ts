@@ -9,7 +9,7 @@ import {
   Signer,
   ContractDeployTransaction,
   ContractRunner,
-} from "npm:ethers@6.12.0";
+} from "npm:ethers@6.12.1";
 import type { NonPayableOverrides } from "../../../common.ts";
 import type {
   ChainConstants,
