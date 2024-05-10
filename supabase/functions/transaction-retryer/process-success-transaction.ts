@@ -62,10 +62,7 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 		const i18n = i18nInitializer()
 		const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
 		sendNotification({ user_id, message, supabase, logger })
-			.then((res) => {
-				logger.success(`Notification sent to user ${user_id}.`)
-				logger.debug({ notification: res })
-			})
+			.then()
 			.catch((err) => logger.error(ErrorCodes.notification_failed, err))
 	}
 }

@@ -41,7 +41,7 @@ export const sendNotification = async ({ user_id, message, supabase, logger }: I
 			})
 				.then(async (res) => {
 					const data = res ? await res.json() : null
-					if (data) logger.info(data)
+					if (data) logger.info({ notification: data })
 				})
 				.catch((err) => {
 					logger.error(ErrorCodes.notification_failed, err)
