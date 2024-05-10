@@ -4,6 +4,8 @@ import { Logger } from '../utils/error/logger.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { sendNotification } from '../utils/functions/send-notification.ts'
+import { i18nInitializer } from '../utils/i18n/i18n.ts'
 
 type SuccessTransactionParams = {
 	transaction: TransactionReceipt
@@ -50,4 +52,20 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 		throw new Error(`Update transaction status has failed.`)
 	}
 	logger.success(`Transaction ${hash} has succeeded.`)
+
+	/** Notify user */
+	const { data } = updateResponse
+	if (data && data.length > 0) {
+		const { user_id, amount, token_symbol } = data[0]
+
+		/** I18n translator */
+		const i18n = i18nInitializer()
+		const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
+		sendNotification({ user_id, message, supabase, logger })
+			.then((res) => {
+				logger.success(`Notification sent to user ${user_id}.`)
+				logger.debug({ notification: res })
+			})
+			.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+	}
 }
