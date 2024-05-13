@@ -2,12 +2,13 @@
 # Hook pre-commit
 
 echo "Fix files permissions..."
-# Unix permissions
-find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -exec chmod 755 {} \;
-# Force Windows permissions
-find . -type d \( -name .git -o -name node_modules \) -prune -o -type f -exec git update-index --chmod=+x {} \;
 
-# Add updated files on commit
-git add $(git ls-files -m '*.sh')
+# Get commit staged files
+STAGED_FILES=$(git diff --cached --name-only)
+
+# Unix permissions
+for file in $STAGED_FILES; do
+  git update-index --chmod=+x "$file"
+done
 
 exit 0
