@@ -1,13 +1,12 @@
 #!/bin/sh
 # Hook pre-commit
 
-echo "Fix files permissions..."
-
 # Get commit staged files
 STAGED_FILES=$(git diff --cached --name-only)
 
 # Unix permissions
 for file in $STAGED_FILES; do
+  echo "Fixing permissions for $file"
   git update-index --chmod=+x "$file"
 done
 
