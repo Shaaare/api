@@ -46,6 +46,8 @@ export const sendNotification = async ({ user_id, message, supabase, logger }: I
 				.catch((err) => {
 					logger.error(ErrorCodes.notification_failed, err)
 				})
-		} else logger.error(ErrorCodes.notification_failed, 'Push token not found.')
+		}
+		else if (!push_token || push_token === '') logger.error(ErrorCodes.notification_failed, `Push token not found for user ${user_id}.`)
+		else logger.warn(ErrorCodes.notification_failed, `Push token ${push_token} from user ${user_id} not logged in.`)
 	})
 }
