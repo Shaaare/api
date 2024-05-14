@@ -118,11 +118,8 @@ Deno.serve(async (req) => {
 		if (status === 'success' && data) {
 			const { user_id, amount, token_symbol } = data[0]
 			const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
-			sendNotification({ user_id, body: message }, supabaseService, logger)
-				.then((res) => {
-					logger.success(`Notification sent to user ${user_id}.`)
-					logger.debug({ notification: res })
-				})
+			sendNotification({ user_id, message, supabase: supabaseService, logger })
+				.then()
 				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
 		}
 
