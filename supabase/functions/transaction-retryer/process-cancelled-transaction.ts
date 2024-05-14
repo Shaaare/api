@@ -5,9 +5,8 @@ import { TransactionRecord } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
-import { parseEther } from 'npm:ethers@6.11.1'
+import { parseEther, isAddress } from 'npm:ethers@6.12.1'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { isAddress } from 'npm:ethers@6.11.1'
 
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
 const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
