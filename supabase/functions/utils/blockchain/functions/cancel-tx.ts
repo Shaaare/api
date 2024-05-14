@@ -1,4 +1,4 @@
-import { TransactionRequest } from 'npm:ethers@6.11.1'
+import { TransactionRequest } from 'npm:ethers@6.12.1'
 import { Logger } from '../../error/logger.ts'
 import { GasStation } from '../../functions/gas-station.ts'
 import { xkoRelayer } from '../relayers/xko-relayer.ts'

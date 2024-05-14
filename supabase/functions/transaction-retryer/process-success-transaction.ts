@@ -1,5 +1,5 @@
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
-import { TransactionReceipt, formatEther } from 'npm:ethers@6.11.1'
+import { TransactionReceipt, formatEther } from 'npm:ethers@6.12.1'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { Database } from '../utils/database/types/database.types.ts'
