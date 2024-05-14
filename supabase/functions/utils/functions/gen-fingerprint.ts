@@ -1,4 +1,4 @@
-import Stripe from 'npm:stripe@14.19.0'
+import Stripe from 'npm:stripe@15.5.0'
 
 type GenFingerprintParams = {
   first_name: string

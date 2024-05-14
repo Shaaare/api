@@ -1,4 +1,4 @@
-import { Json } from '../../utils/database/types/database.types.ts';
+import { Json } from '../../utils/database/types/database.types.ts'
 import { _analysisPostPrompt } from './_dev/analysis-post.ts'
 import { _analysisUserPrompt } from './_dev/analysis-user.ts'
 import { _scoringPostPrompt } from './_dev/scoring-post.ts'

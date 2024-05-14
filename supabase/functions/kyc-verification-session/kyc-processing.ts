@@ -1,4 +1,4 @@
-import Stripe from 'npm:stripe@14.19.0'
+import Stripe from 'npm:stripe@15.5.0'
 import { KycRecord, KycStatus } from '../utils/types/common-types.ts'
 
 const KYC_RETRIES_LIMIT = parseInt(Deno.env.get('KYC_RETRIES_LIMIT') || '3')

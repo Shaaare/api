@@ -1,4 +1,4 @@
-import { JsonRpcProvider, Wallet } from 'npm:ethers@6.11.1'
+import { JsonRpcProvider, Wallet } from 'npm:ethers@6.12.1'
 
 const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 const BLOCKCHAIN_RELAYER_PRIVATE_KEY = Deno.env.get('BLOCKCHAIN_RELAYER_PRIVATE_KEY') || ''

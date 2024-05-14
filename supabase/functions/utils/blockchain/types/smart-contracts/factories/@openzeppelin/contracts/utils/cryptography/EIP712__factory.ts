@@ -2,7 +2,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import { Contract, Interface, type ContractRunner } from "npm:ethers@6.11.1";
+import { Contract, Interface, type ContractRunner } from "npm:ethers@6.12.1";
 import type {
   EIP712,
   EIP712Interface,

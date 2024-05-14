@@ -1,4 +1,4 @@
-import OpenAI from 'npm:openai@^4.28.4'
+import OpenAI from 'npm:openai@4.42.0'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { Json } from '../utils/database/types/database.types.ts'

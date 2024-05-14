@@ -1,4 +1,4 @@
-import i18next, { i18n } from 'npm:i18next@23.10.0'
+import i18next, { i18n } from 'npm:i18next@23.11.3'
 import en from './locales/en.json' with { type: 'json' }
 
 export const i18nInitializer = (lng?: string): i18n => {

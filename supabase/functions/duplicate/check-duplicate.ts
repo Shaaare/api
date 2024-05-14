@@ -95,7 +95,7 @@ export const checkIsDuplicate = async (
 			p_user_id: userId,
 			p_threshold: DISTANCE_THRESHOLD,
 		})
-		logger.info(`Media of user ${userId} have ${userDuplicateCount} duplicate vectors`)
+		logger.info(`Media of user ${userId} have ${userDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
 	}
 

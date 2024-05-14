@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../error/logger.ts'
 import { getBase64Path, getUint8Path } from './image-path.ts'
 import { ErrorCodes } from '../error/codes.error.ts'

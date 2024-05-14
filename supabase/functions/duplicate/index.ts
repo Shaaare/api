@@ -96,6 +96,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** Reset old value moderation (handle trigger) */
+			logger.debug({ moderation: OLD_POST.moderation })
 			if (
 				OLD_POST.moderation === 'duplicate' ||
 				OLD_POST.moderation === 'unique'
@@ -162,6 +163,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** Reset old value moderation (handle trigger) */
+			logger.debug({ profile_pic_moderation: OLD_USER.profile_pic_moderation })
 			if (
 				OLD_USER.profile_pic_moderation === 'duplicate' ||
 				OLD_USER.profile_pic_moderation === 'unique'

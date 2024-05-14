@@ -12,7 +12,7 @@ import type {
   ContractRunner,
   ContractMethod,
   Listener,
-} from "npm:ethers@6.11.1";
+} from "npm:ethers@6.12.1";
 import type {
   TypedContractEvent,
   TypedDeferredTopicFilter,

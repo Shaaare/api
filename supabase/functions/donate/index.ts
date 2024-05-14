@@ -1,5 +1,5 @@
-import { ethers, isAddress, verifyTypedData } from 'npm:ethers@6.11.1'
-import { User } from 'npm:@supabase/supabase-js@2.39.7'
+import { ethers, formatEther, isAddress, verifyTypedData } from 'npm:ethers@6.12.1'
+import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -7,7 +7,6 @@ import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { formatEther } from 'npm:ethers@6.11.1'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''

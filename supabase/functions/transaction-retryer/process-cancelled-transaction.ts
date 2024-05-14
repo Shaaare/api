@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
@@ -55,7 +55,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
     updateResponse.error
 	) throw new Error(`Update transaction with failed status has failed.`)
 
-	logger.success(`Reward (${data.type}) of transaction ${data.id} | Retry sent: ${retryTx.hash}`)
+	logger.success(`Reward (${data.type}) of transaction ${data.id} | Retry sent: ${retryTx.hash}`)
 }
 
 type ProcessCancelledParams = {

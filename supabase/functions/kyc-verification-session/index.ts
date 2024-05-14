@@ -1,5 +1,5 @@
-import { User } from 'npm:@supabase/supabase-js@2.39.7'
-import Stripe from 'npm:stripe@14.19.0'
+import { User } from 'npm:@supabase/supabase-js@2.43.1'
+import Stripe from 'npm:stripe@15.5.0'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'

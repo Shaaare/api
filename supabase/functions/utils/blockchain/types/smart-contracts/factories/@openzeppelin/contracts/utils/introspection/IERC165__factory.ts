@@ -2,7 +2,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import { Contract, Interface, type ContractRunner } from "npm:ethers@6.11.1";
+import { Contract, Interface, type ContractRunner } from "npm:ethers@6.12.1";
 import type {
   IERC165,
   IERC165Interface,

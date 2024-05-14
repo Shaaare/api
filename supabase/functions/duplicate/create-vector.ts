@@ -1,6 +1,5 @@
-import { Buffer } from 'https://deno.land/std@0.166.0/node/internal/buffer.mjs'
 import { Logger } from '../utils/error/logger.ts'
-import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda'
+import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.569.0'
 
 const AWS_REGION = Deno.env.get('AWS_REGION') || ''
 const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') || ''
@@ -41,7 +40,7 @@ export const createVectors = async (base64: string, logger: Logger): Promise<num
 	const lambdaResponseClient = await lambdaClient.send(invokeCommand)
 
 	if (lambdaResponseClient.Payload != undefined) {
-		const lambdaReadableResponse = Buffer.from(lambdaResponseClient.Payload).toString()
+		const lambdaReadableResponse = lambdaResponseClient.Payload.transformToString()
 
 		const lambdaResponse: LambdaResponse = JSON.parse(lambdaReadableResponse)
 		logger.debug({ lambdaResponse })

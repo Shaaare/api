@@ -1,10 +1,10 @@
+import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { checkModeration } from './check-moderation.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
 import { postHandler } from './post-handler.ts'
 import { userPictureHandler } from './user-picture-handler.ts'
-import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ModerationResponse } from './check-moderation.ts'
@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
 			const OLD_USER = payload.old_record as UserRecord
 
 			/** Verify if the post media is marked as unique */
+			logger.debug({ profile_pic_moderation: NEW_USER.profile_pic_moderation })
 			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Profile picture not unique for user ${NEW_USER.id}.`)
 			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
 				return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${OLD_USER.id} profile picture moderation status not changed.`)

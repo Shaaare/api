@@ -1,4 +1,4 @@
-import { JsonRpcProvider, parseUnits } from 'npm:ethers@6.11.1'
+import { JsonRpcProvider, parseUnits } from 'npm:ethers@6.12.1'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 

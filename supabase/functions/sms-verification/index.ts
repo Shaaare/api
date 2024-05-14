@@ -1,12 +1,12 @@
-import axios from 'npm:axios@1.6.7'
-import { User } from 'npm:@supabase/supabase-js@2.39.7'
+import axios from 'npm:axios@1.6.8'
+import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TwilioVerificationResponse } from '../utils/types/user-verification-response-types.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
-import { Json } from '../utils/database/types/database.types.ts';
+import { Json } from '../utils/database/types/database.types.ts'
 
 const TWILIO_ACCOUNT_SID = Deno.env.get('TWILIO_ACCOUNT_SID') || ''
 const TWILIO_AUTH_TOKEN = Deno.env.get('TWILIO_AUTH_TOKEN') || ''

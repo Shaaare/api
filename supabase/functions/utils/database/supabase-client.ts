@@ -1,6 +1,6 @@
-import { SupabaseClient, User, createClient } from 'npm:@supabase/supabase-js@2.39.7'
+import { SupabaseClient, User, createClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Database } from './types/database.types.ts'
-import { i18n } from 'npm:i18next@23.10.0'
+import { i18n } from 'npm:i18next@23.11.3'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || ''
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') || ''

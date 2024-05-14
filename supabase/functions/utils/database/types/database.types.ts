@@ -721,7 +721,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      transaction_confirmation_handler: {
+      storage_clear_post_bucket_handler: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      storage_clear_user_bucket_handler: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      transaction_retryer_handler: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }

@@ -1,4 +1,4 @@
-import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.525.0'
+import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.569.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
@@ -61,7 +61,7 @@ export const userPictureHandler = async (
 		return logger.fatalError(ErrorCodes.user_update_failed, `Update of the user ${userRecord.id} with status 'approved' has failed.`)
 
 	/** Response */
-	logger.success(`Profile picture of user ${userRecord.id} has passed the moderation stage.`)
+	logger.success(`Profile picture of user ${userRecord.id} is approved.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },

@@ -1,4 +1,4 @@
-import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.525.0'
+import { ModerationLabel } from 'https://esm.sh/@aws-sdk/client-rekognition@3.569.0'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ModerationResponse } from './check-moderation.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
@@ -62,7 +62,7 @@ export const postHandler = async (
 		return logger.fatalError(ErrorCodes.post_update_failed, `Update of the post ${currentPost.id} with status 'approved' has failed.`)
 
 	/** Response */
-	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} has passed the moderation stage.`)
+	logger.success(`Post ${currentPost.id} from user ${currentPost.user_id} is approved.`)
 	return new Response(
 		JSON.stringify('ok'),
 		{ headers: { 'Content-Type': 'application/json' } },
