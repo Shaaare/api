@@ -1,6 +1,6 @@
 import { TransactionRequest } from 'npm:ethers@6.12.1'
 import { Logger } from '../../error/logger.ts'
-import { GasStation } from '../../functions/gas-station.ts'
+import { GasStation } from './gas-station.ts'
 import { xkoRelayer } from '../relayers/xko-relayer.ts'
 import { getTransactionInfo } from './get-transaction-info.ts'
 import { TransactionRecord } from '../../types/common-types.ts'
