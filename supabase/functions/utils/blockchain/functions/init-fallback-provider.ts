@@ -11,8 +11,6 @@ export const initFallbackProvider = () => {
 	if (BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 && BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 !== '') providers.push(BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1)
 	if (BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 && BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 !== '') providers.push(BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2)
 
-	console.log({ providers })
-
 	const configs = providers.map((provider, index) => {
 		const config: FallbackProviderConfig = {
 			provider: new JsonRpcProvider(provider),
