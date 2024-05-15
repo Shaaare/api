@@ -1,20 +1,21 @@
-import { isAddress, TransactionResponse, JsonRpcProvider, Contract, Wallet } from 'npm:ethers@6.12.1'
+import { isAddress, TransactionResponse, FallbackProvider, Contract, Wallet } from 'npm:ethers@6.12.1'
 import { XKOPolygon } from '../types/smart-contracts/index.ts'
 import ERC20Artifact from '../artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { GasStation } from '../functions/gas-station.ts'
 import { Logger } from '../../error/logger.ts'
+import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 
-const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
+// const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
 export class XKOContract {
 	static EIP721_VERSION = '1'
 	private logger: Logger
 	private contract: XKOPolygon
-	private provider: JsonRpcProvider
+	private provider: FallbackProvider
 	public readonly address: string = BLOCKCHAIN_CONTRACT_ADDRESS
 	constructor(logger: Logger){
-		this.provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+		this.provider = initFallbackProvider()
 		this.contract = new Contract(
 			BLOCKCHAIN_CONTRACT_ADDRESS,
 			ERC20Artifact.abi,

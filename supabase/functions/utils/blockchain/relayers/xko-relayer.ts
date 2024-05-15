@@ -1,7 +1,7 @@
-import { JsonRpcProvider, Wallet } from 'npm:ethers@6.12.1'
+import { Wallet } from 'npm:ethers@6.12.1'
+import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 
-const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 const BLOCKCHAIN_RELAYER_PRIVATE_KEY = Deno.env.get('BLOCKCHAIN_RELAYER_PRIVATE_KEY') || ''
 
-const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+const provider = initFallbackProvider()
 export const xkoRelayer = new Wallet(BLOCKCHAIN_RELAYER_PRIVATE_KEY, provider)

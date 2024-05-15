@@ -1,12 +1,12 @@
-import { JsonRpcProvider, isAddress } from 'npm:ethers@6.12.1'
+import { isAddress } from 'npm:ethers@6.12.1'
 import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
+import { initFallbackProvider } from '../utils/blockchain/functions/init-fallback-provider.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
-const BLOCKCHAIN_MATIC_PROVIDER_URI = Deno.env.get('BLOCKCHAIN_MATIC_PROVIDER_URI') || ''
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
 			.eq('status', 'pending')
 			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
-			const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+			const provider = initFallbackProvider()
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {
