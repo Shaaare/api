@@ -1,19 +1,13 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
-import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
-import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
-import { getAnalysisUserPrompt } from './prompts/index.ts'
-import { getScoringUserPrompt } from './prompts/index.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
-const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
-const OPENAI_INPUT_IMAGE_DETAIL = (Deno.env.get('OPENAI_INPUT_IMAGE_DETAIL') || 'low') as OpenAIDetail
 
 const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord, logger: Logger): boolean => {
 	let isValid = true
@@ -49,25 +43,20 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
 		logger.debug({ user: id, profile_pic })
 
-		/** Profile pic base64 */
-		let profilePicBase64: string | null
-		if (IMAGE_OPTIMIZATION) {
-			profilePicBase64 = await ImageOptimizer.fetchBase64FromTxt(profile_pic)
-		} else {
-			const path = retrieveMediaPath(profile_pic, table)
-			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
-			profilePicBase64 = await imageOptimizer.fetchBase64()
+		/** Analysis */
+		const analysisRequest: IAnalysisRequest = {
+			type: 'analysis',
+			table,
+			user_id: id,
+			media_url: profile_pic,
 		}
-		if (!profilePicBase64) throw new Error(`Media ${profile_pic} from user ${id} not found.`)
-
-		/** Image analysis */
-		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-		const analysisPrompt = getAnalysisUserPrompt()
-		const analysisResponse = await processOpenAINotation({
-			mediaBase64: profilePicBase64,
-			prompt: analysisPrompt,
-			detail: OPENAI_INPUT_IMAGE_DETAIL,
-		}, logger)
+		const { data: analysisResponse, error: analysisError } = await supabaseService
+			.functions
+			.invoke(
+				'notation-openai-request',
+				{ body: analysisRequest },
+			)
+		if (analysisError) logger.error(ErrorCodes.openai_api_analysis_error, analysisError)
 
 		/** Save analysis response to analysis_response from post in DB */
 		const saveAnalysisResponse = await supabaseService
@@ -82,11 +71,20 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		logger.info(`User ${id} profile picture analysis response saved.`)
 
 		/** Notation */
-		const scoringPrompt = getScoringUserPrompt(analysisResponse)
-		const scoringResponse = await processOpenAINotation({
-			prompt: scoringPrompt,
-			detail: OPENAI_INPUT_IMAGE_DETAIL,
-		}, logger )
+		const scoringRequest: IScoringRequest = {
+			table,
+			type: 'scoring',
+			analysisResponse,
+		}
+		const { data: scoringResponse, error: scoringError } = await supabaseService
+			.functions
+			.invoke(
+				'notation-openai-request',
+				{ body: scoringRequest },
+			)
+		logger.debug({ scoringResponse })
+		if (scoringError) logger.error(ErrorCodes.openai_api_scoring_error, scoringError)
+
 		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string }
 		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
 		logger.info(`User ${id} profile pic score ${score} with reason: ${reason}`)

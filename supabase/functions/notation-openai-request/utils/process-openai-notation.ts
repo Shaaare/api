@@ -1,8 +1,8 @@
 import OpenAI from 'npm:openai@4.42.0'
-import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { Logger } from '../utils/error/logger.ts'
-import { Json } from '../utils/database/types/database.types.ts'
-import { jsonSafeParse } from '../utils/functions/json-safe-parse.ts'
+import { ErrorCodes } from '../../utils/error/codes.error.ts'
+import { Logger } from '../../utils/error/logger.ts'
+import { Json } from '../../utils/database/types/database.types.ts'
+import { jsonSafeParse } from '../../utils/functions/json-safe-parse.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 const OPENAI_API_MAX_TOKENS_RESPONSE = Deno.env.get('OPENAI_API_MAX_TOKENS_RESPONSE')
@@ -91,7 +91,7 @@ const formatResponse = (
 	return output
 }
 
-export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail }: IOpenAINotationRequest, logger: Logger): Promise<Json> => {
+export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail, logger }: IOpenAINotationRequest & { logger: Logger }): Promise<Json> => {
 	logger.debug({ MAX_TOKENS_RESPONSE })
 	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
 	// if (!mediaBase64) throw new Error('Missing media base64.')
