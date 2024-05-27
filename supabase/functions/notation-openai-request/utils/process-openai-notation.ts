@@ -93,8 +93,7 @@ const formatResponse = (
 
 export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail, logger }: IOpenAINotationRequest & { logger: Logger }): Promise<Json> => {
 	logger.debug({ MAX_TOKENS_RESPONSE })
-	let gptResponse: OpenAI.Chat.Completions.ChatCompletion
-	// if (!mediaBase64) throw new Error('Missing media base64.')
+	let openaiResponse: OpenAI.Chat.Completions.ChatCompletion
 	try {
 		/** Media base64 */
 		const media_base64 = mediaBase64 ? 'data:image/jpeg;base64,' + mediaBase64 : undefined
@@ -111,13 +110,11 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, pro
 			prompt,
 			detail,
 		})
-		logger.debug({ openaiRequest: request })
 
 		/** Send request */
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
-		logger.debug('OpenAI client initialized.')
 		try {
-			gptResponse = await openai.chat.completions.create({
+			openaiResponse = await openai.chat.completions.create({
 				model: 'gpt-4-vision-preview',
 				messages: [
 					{
@@ -129,7 +126,7 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, pro
 				],
 				max_tokens: MAX_TOKENS_RESPONSE,
 			})
-			logger.debug({ gptResponse })
+			logger.debug({ openaiResponse })
 		}	catch (e) {
 			const { type, message, status, error, headers } = e
 			if (type) {
@@ -146,7 +143,5 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, pro
 	}
 
 	/** Response */
-	const response = formatResponse(gptResponse, logger)
-	logger.debug({ gptResponseFormated: response })
-	return response
+	return formatResponse(openaiResponse, logger)
 }

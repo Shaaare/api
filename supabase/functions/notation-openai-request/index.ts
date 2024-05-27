@@ -19,6 +19,8 @@ Deno.serve(async (req) => {
 		else if (reqData.type === 'scoring') response = await openaiScoring({ ...reqData, logger })
 		else return logger.fatalError(ErrorCodes.openai_not_implemented, `Request type ${reqData.type} not implemented.`)
 
+		logger.success({ response })
+
 		return new Response(
 			JSON.stringify(response),
 			{ headers: { 'Content-Type': 'application/json' } },
