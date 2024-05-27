@@ -12,9 +12,11 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
+		const reqData = await req.json()
+		logger.debug({ type: reqData.type })
+
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		let response: any
-		const reqData = await req.json()
 		if (reqData.type === 'analysis') response = await openaiAnalysis({ ...reqData, logger })
 		else if (reqData.type === 'scoring') response = await openaiScoring({ ...reqData, logger })
 		else return logger.fatalError(ErrorCodes.openai_not_implemented, `Request type ${reqData.type} not implemented.`)
