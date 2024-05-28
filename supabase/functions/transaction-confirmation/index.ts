@@ -116,11 +116,35 @@ Deno.serve(async (req) => {
 
 		/** Notify user */
 		if (status === 'success' && data) {
-			const { user_id, amount, token_symbol } = data[0]
-			const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
-			sendNotification({ user_id, message, supabase: supabaseService, logger })
-				.then()
-				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+			let receiver_id: number | undefined
+			const { amount, token_symbol, to, type } = data[0]
+
+			/** Donation receiver */
+			if (type === 'donation') {
+				if (to) {
+					const walletData = await supabaseService
+						.from('wallet')
+						.select('*')
+						.ilike('address', to)
+					if (walletData.error) logger.error(ErrorCodes.wallet_not_found, walletData.error)
+					if (walletData.data && walletData.data.length > 0) {
+						receiver_id = walletData.data[0].user_id
+					}
+				}
+			}
+
+			/** Default receiver */
+			else {
+				receiver_id = data[0].user_id
+			}
+
+			/** Send notification */
+			if (receiver_id) {
+				const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
+				sendNotification({ user_id: receiver_id, message, supabase: supabaseService, logger })
+					.then()
+					.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+			}
 		}
 
 	} catch (e) {
