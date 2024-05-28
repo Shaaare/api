@@ -45,6 +45,7 @@ export const sendNotification = async ({ user_id, message, supabase, logger }: I
 					logger.success(`Notification sent to user ${user_id} with token ID: ${id}`)
 				})
 				.catch((err) => {
+					logger.warn(ErrorCodes.notification_failed, `Notification failed to user ${user_id} with token ID: ${id}`)
 					logger.error(ErrorCodes.notification_failed, err)
 				})
 		}
