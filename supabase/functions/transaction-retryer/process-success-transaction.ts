@@ -6,6 +6,7 @@ import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
+import { supabaseService } from '../utils/database/supabase-client.ts'
 
 type SuccessTransactionParams = {
 	transaction: TransactionReceipt
@@ -56,13 +57,35 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 	/** Notify user */
 	const { data } = updateResponse
 	if (data && data.length > 0) {
-		const { user_id, amount, token_symbol } = data[0]
+		let receiver_id: number | undefined
+		const { amount, token_symbol, to, type } = data[0]
 
-		/** I18n translator */
-		const i18n = i18nInitializer()
-		const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
-		sendNotification({ user_id, message, supabase, logger })
-			.then()
-			.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+		/** Donation receiver */
+		if (type === 'donation') {
+			if (to) {
+				const walletData = await supabaseService
+					.from('wallet')
+					.select('*')
+					.ilike('address', to)
+				if (walletData.error) logger.error(ErrorCodes.wallet_not_found, walletData.error)
+				if (walletData.data && walletData.data.length > 0) {
+					receiver_id = walletData.data[0].user_id
+				}
+			}
+		}
+
+		/** Default receiver */
+		else {
+			receiver_id = data[0].user_id
+		}
+
+		/** Send notification */
+		if (receiver_id) {
+			const i18n = i18nInitializer()
+			const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
+			sendNotification({ user_id: receiver_id, message, supabase, logger })
+				.then()
+				.catch((err) => logger.error(ErrorCodes.notification_failed, err))
+		}
 	}
 }

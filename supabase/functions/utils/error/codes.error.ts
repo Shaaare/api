@@ -30,9 +30,12 @@ export enum ErrorCodes {
 	notation_score_too_low = 'notation/score-too-low', /** Notation score too low */
 	notation_failed = 'notation/failed', /** Notation failed */
 	notification_failed = 'notification/failed', /** Notification: failed */
+	openai_api_analysis_error = 'openai/api-analysis-error', /** OpenAI analysis failed */
 	openai_api_error = 'openai/api-error', /** OpenAI API error */
+	openai_api_scoring_error = 'openai/api-scoring-error', /** OpenAI scoring failed */
 	openai_bad_json_format = 'openai/bad-json-format', /** OpenAI response parsing as failed */
 	openai_failed = 'openai/failed', /** OpenAI request failed */
+	openai_not_implemented = 'openai/not-implemented', /** OpenAI request not implemented */
 	parameter_invalid = 'parameter/invalid', /** Api request receive wrong data parameter */
 	pdqhash_failed = 'pdqhash/failed', /** PDQHash failed */
 	post_not_found = 'post/not-found', /** Post not found */

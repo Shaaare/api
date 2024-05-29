@@ -1,20 +1,13 @@
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
-import { processOpenAINotation } from './process-openai-notation.ts'
-import { ImageOptimizer } from '../utils/functions/image-optimizer.ts'
-import { OpenAIDetail } from './process-openai-notation.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
-import { getAnalysisPostPrompt } from './prompts/index.ts'
-import { getScoringPostPrompt } from './prompts/index.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
-const IMAGE_OPTIMIZATION = (Deno.env.get('IMAGE_OPTIMIZATION') || 'false').toLowerCase() === 'true'
-const OPENAI_INPUT_IMAGE_DETAIL = (Deno.env.get('OPENAI_INPUT_IMAGE_DETAIL') || 'low') as OpenAIDetail
 
 const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord, logger: Logger): boolean => {
 	let isValid = true
@@ -50,7 +43,6 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 	const { id, user_id } = OLD
 
 	if (verifyPostCondition(NEW, OLD, logger)) {
-		/** media_url */
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
 		logger.debug({ post: id, media_url })
@@ -59,27 +51,23 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		const { data: user } = await supabaseService.from('user').select().eq('id', user_id).single()
 		if (!user) throw new Error(`User ${user_id} not found.`)
 
-		/** Media base64 */
-		let mediaBase64: string | null
-		if (IMAGE_OPTIMIZATION) {
-			mediaBase64 = await ImageOptimizer.fetchBase64FromTxt(media_url)
-		} else {
-			const path = retrieveMediaPath(media_url, table)
-			const imageOptimizer = new ImageOptimizer({ path, supabase: supabaseService, logger })
-			mediaBase64 = await imageOptimizer.fetchBase64()
+		/** Analysis */
+		const analysisRequest: IAnalysisRequest = {
+			type: 'analysis',
+			table,
+			user_id,
+			media_url,
 		}
-		if (!mediaBase64) throw new Error(`Media ${media_url} from user ${user_id} not found.`)
+		const { data: analysisResponse, error: analysisError } = await supabaseService
+			.functions
+			.invoke(
+				'notation-openai-request',
+				{ body: analysisRequest },
+			)
+		logger.debug({ analysisResponse })
+		if (analysisError) logger.error(ErrorCodes.openai_api_analysis_error, analysisError)
 
-		/** Image analysis */
-		logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-		const analysisPrompt = getAnalysisPostPrompt()
-		const analysisResponse = await processOpenAINotation({
-			mediaBase64,
-			prompt: analysisPrompt,
-			detail: OPENAI_INPUT_IMAGE_DETAIL,
-		}, logger)
-
-		/** Save analysis response to analysis_response from post in DB */
+		/** Save analysis response in DB */
 		const saveAnalysisResponse = await supabaseService
 			.from('post')
 			.update({
@@ -91,13 +79,21 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		if (!saveAnalysisResponse.data || saveAnalysisResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Saving of Post-${id} analysis response has failed.`)
 
 		/** Notation */
-		const scoringPrompt = getScoringPostPrompt(analysisResponse)
-		const scoringResponse = await processOpenAINotation({
-			prompt: scoringPrompt,
-			detail: OPENAI_INPUT_IMAGE_DETAIL,
-		}, logger)
+		const scoringRequest: IScoringRequest = {
+			table,
+			type: 'scoring',
+			analysisResponse,
+		}
+		const { data: scoringResponse, error: scoringError } = await supabaseService
+			.functions
+			.invoke(
+				'notation-openai-request',
+				{ body: scoringRequest },
+			)
+		logger.debug({ scoringResponse })
+		if (scoringError) logger.error(ErrorCodes.openai_api_scoring_error, scoringError)
 
-		/** Save scoring response to scoring_response from post in DB */
+		/** Save scoring response in DB */
 		const saveScoringResponse = await supabaseService
 			.from('post')
 			.update({
