@@ -25,7 +25,7 @@ export const sendNotification = async ({ user_id, message, supabase, logger }: I
 	if (!data || data.length === 0) throw new Error('User push token not found.')
 
 	/** Each logged in user device send notification */
-	data.forEach(({ push_token, logged_in }) => {
+	data.forEach(({ id, push_token, logged_in }) => {
 		if (logged_in && push_token && push_token !== '') {
 			fetch('https://exp.host/--/api/v2/push/send', {
 				method: 'POST',
@@ -42,8 +42,10 @@ export const sendNotification = async ({ user_id, message, supabase, logger }: I
 				.then(async (res) => {
 					const data = res ? await res.json() : null
 					if (data) logger.info({ notification: data })
+					logger.success(`Notification sent to user ${user_id} with token ID: ${id}`)
 				})
 				.catch((err) => {
+					logger.warn(ErrorCodes.notification_failed, `Notification failed to user ${user_id} with token ID: ${id}`)
 					logger.error(ErrorCodes.notification_failed, err)
 				})
 		}
