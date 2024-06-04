@@ -12,12 +12,15 @@ export interface CheckIsDuplicateResponse {
 	vectorsId: number[]
 }
 
-export const checkIsDuplicate = async (
-	base64: string,
-	logger: Logger,
-	postId?: number | null,
-	userId?: number | null,
-): Promise<CheckIsDuplicateResponse> => {
+type CheckIsDuplicateParams = {
+	base64: string
+	fileUrl: string
+	logger: Logger
+	postId?: number | null
+	userId?: number | null
+}
+
+export const checkIsDuplicate = async ({ base64, fileUrl, postId, userId, logger }: CheckIsDuplicateParams): Promise<CheckIsDuplicateResponse> => {
 	const vectorsId: number[] = []
 	const isUnique = false
 
@@ -50,6 +53,7 @@ export const checkIsDuplicate = async (
 					vector: JSON.stringify(vector),
 					post_id: postId,
 					user_id: userId,
+					file_url: fileUrl,
 				})
 			}
 			const insertResponse = await supabaseService

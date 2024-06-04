@@ -112,7 +112,12 @@ Deno.serve(async (req) => {
 
 			let duplicate: CheckIsDuplicateResponse
 			try {
-				duplicate = await checkIsDuplicate(base64String, logger, NEW_POST.id, null)
+				duplicate = await checkIsDuplicate({
+					base64: base64String,
+					fileUrl: NEW_POST.media_url,
+					postId: NEW_POST.id,
+					logger,
+				})
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
@@ -179,7 +184,12 @@ Deno.serve(async (req) => {
 
 			let duplicate: CheckIsDuplicateResponse
 			try {
-				duplicate = await checkIsDuplicate(base64String, logger, null, NEW_USER.id)
+				duplicate = await checkIsDuplicate({
+					base64: base64String,
+					fileUrl: NEW_USER.profile_pic,
+					userId: NEW_USER.id,
+					logger,
+				})
 				logger.debug({ duplicate })
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
