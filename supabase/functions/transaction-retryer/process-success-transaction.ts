@@ -62,6 +62,7 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 
 		/** Donation receiver */
 		if (type === 'donation') {
+			logger.debug(`User ${data[0].user_id} has donated ${amount} ${token_symbol} to ${to}.`)
 			if (to) {
 				const walletData = await supabaseService
 					.from('wallet')
@@ -70,6 +71,8 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 				if (walletData.error) logger.error(ErrorCodes.wallet_not_found, walletData.error)
 				if (walletData.data && walletData.data.length > 0) {
 					receiver_id = walletData.data[0].user_id
+				} else {
+					logger.warn(ErrorCodes.wallet_not_found, `Wallet not found for address: ${to}`)
 				}
 			}
 		}
@@ -81,6 +84,7 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 
 		/** Send notification */
 		if (receiver_id) {
+			logger.debug(`Send notification to user: ${receiver_id}`)
 			const i18n = i18nInitializer()
 			const message = i18n.t('transaction.transfer-success', { amount, symbol: token_symbol })
 			sendNotification({ user_id: receiver_id, message, supabase, logger })
