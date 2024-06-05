@@ -26,6 +26,8 @@ export enum ErrorCodes {
 	kyc_redacted = 'kyc/redacted', /** KYC status: redacted */
 	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
 	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
+	media_vector_delete_failed = 'media-vector/delete-failed', /** Media vector delete failed */
+	media_vector_not_found = 'media-vector/not-found', /** Media vector not found */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	notation_score_too_low = 'notation/score-too-low', /** Notation score too low */
 	notation_failed = 'notation/failed', /** Notation failed */
