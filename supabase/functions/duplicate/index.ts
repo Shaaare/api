@@ -47,17 +47,7 @@ Deno.serve(async (req) => {
 
 			/** Delete old media */
 			if (OLD_POST.media_url && OLD_POST.media_url !== '') {
-				try {
-					await deleteImage({
-						url: OLD_POST.media_url,
-						type: payload.table,
-						supabase: supabaseService,
-						logger,
-					})
-				} catch (e) {
-					logger.error(ErrorCodes.storage_error, e)
-				}
-
+				/** Delete vectors */
 				try {
 					const isDeleted = await deletePostVectors({
 						postId: NEW_POST.id,
@@ -68,6 +58,18 @@ Deno.serve(async (req) => {
 					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${NEW_POST.id} could be deleted.`)
 				} catch (e) {
 					logger.error(ErrorCodes.media_vector_delete_failed, e)
+				}
+
+				/** Delete file */
+				try {
+					await deleteImage({
+						url: OLD_POST.media_url,
+						type: payload.table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
 				}
 			}
 
@@ -161,19 +163,9 @@ Deno.serve(async (req) => {
 			if (NEW_USER.profile_pic === null || NEW_USER.profile_pic === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
 
-			/** Delete old profile pic */
+			/** Delete old profile_pic if not profile_pic_original */
 			if (OLD_USER.profile_pic && OLD_USER.profile_pic !== '' && OLD_USER.profile_pic !== OLD_USER.profile_pic_original) {
-				try {
-					await deleteImage({
-						url: OLD_USER.profile_pic,
-						type: payload.table,
-						supabase: supabaseService,
-						logger,
-					})
-				} catch (e) {
-					logger.error(ErrorCodes.storage_error, e)
-				}
-
+				/** Delete vectors */
 				try {
 					const isDeleted = await deleteProfilePictureVectors({
 						userId: NEW_USER.id,
@@ -184,6 +176,18 @@ Deno.serve(async (req) => {
 					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${NEW_USER.id} could be deleted.`)
 				} catch (e) {
 					logger.error(ErrorCodes.media_vector_delete_failed, e)
+				}
+
+				/** Delete file */
+				try {
+					await deleteImage({
+						url: OLD_USER.profile_pic,
+						type: payload.table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
 				}
 			}
 
@@ -200,18 +204,6 @@ Deno.serve(async (req) => {
 					/** Reset profile pic retries limit */
 					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
 				} else {
-					/** Remove file */
-					try {
-						await deleteImage({
-							url: NEW_USER.profile_pic,
-							type: payload.table,
-							supabase: supabaseService,
-							logger,
-						})
-					} catch (e) {
-						logger.error(ErrorCodes.storage_error, e)
-					}
-
 					/** Remove vectors */
 					try {
 						const isDeleted = await deleteProfilePictureVectors({
@@ -223,6 +215,18 @@ Deno.serve(async (req) => {
 						if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${NEW_USER.id} could be deleted.`)
 					} catch (e) {
 						logger.error(ErrorCodes.media_vector_delete_failed, e)
+					}
+
+					/** Remove file */
+					try {
+						await deleteImage({
+							url: NEW_USER.profile_pic,
+							type: payload.table,
+							supabase: supabaseService,
+							logger,
+						})
+					} catch (e) {
+						logger.error(ErrorCodes.storage_error, e)
 					}
 
 					return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${OLD_USER.max_profile_pic_per_day}).`)
