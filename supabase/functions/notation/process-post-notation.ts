@@ -6,6 +6,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
 import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
+import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -145,6 +146,16 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 			/** Delete image in storage */
 			if (media_url) {
 				try {
+					/** Delete vectors */
+					const isDeleted = await deletePostVectors({
+						postId: id,
+						path: media_url,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${id} could be deleted.`)
+
+					/** Delete file */
 					await deleteImage({
 						url: media_url,
 						type: table,
