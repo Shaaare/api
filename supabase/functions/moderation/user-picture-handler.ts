@@ -18,6 +18,20 @@ export const userPictureHandler = async (
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		if (userRecord.profile_pic) {
+			/** Delete vectors */
+			try {
+				const isDeleted = await deleteImage({
+					url: userRecord.profile_pic,
+					type: 'user',
+					supabase: supabaseService,
+					logger,
+				})
+				if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${userRecord.id} could be deleted.`)
+			} catch (e) {
+				logger.error(ErrorCodes.media_vector_delete_failed, e)
+			}
+
+			/** Delete file */
 			try {
 				await deleteImage({
 					url: userRecord.profile_pic,
