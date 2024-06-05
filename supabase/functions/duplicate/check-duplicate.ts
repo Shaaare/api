@@ -62,7 +62,6 @@ export const checkIsDuplicate = async ({ base64, post, user, logger }: CheckIsDu
 					post_id: (post && post.id) ? post.id : null,
 					user_id: (user && user.id) ? user.id : null,
 					file_url: fileUrl,
-					notes: (user && user.profile_pic_original === fileUrl) ? 'profile_pic_original' : null,
 				})
 			}
 			const insertResponse = await supabaseService
