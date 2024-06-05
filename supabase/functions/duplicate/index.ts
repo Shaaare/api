@@ -142,8 +142,7 @@ Deno.serve(async (req) => {
 			try {
 				check = await checkIsDuplicate({
 					base64: base64String,
-					fileUrl: NEW_POST.media_url,
-					postId: NEW_POST.id,
+					post: NEW_POST,
 					logger,
 				})
 			} catch (error) {
@@ -252,8 +251,7 @@ Deno.serve(async (req) => {
 			try {
 				check = await checkIsDuplicate({
 					base64: base64String,
-					fileUrl: NEW_USER.profile_pic,
-					userId: NEW_USER.id,
+					user: NEW_USER,
 					logger,
 				})
 				logger.debug({ check })
