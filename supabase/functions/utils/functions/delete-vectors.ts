@@ -43,11 +43,13 @@ type DeleteProfilePictureVectorsParams = {
 }
 
 export const deleteProfilePictureVectors = async ({ userId, path, supabase, logger }: DeleteProfilePictureVectorsParams): Promise<boolean> => {
+	/** Will never delete profile_pic_original vectors */
 	const { count, data, error, status, statusText } = await supabase
 		.from('media_vector')
 		.delete()
 		.eq('user_id', userId)
 		.eq('file_url', path)
+		.neq('notes', 'profile_pic_original')
 		.select()
 	logger.debug({ type: 'profile_pic', count, data, error, status, statusText })
 
