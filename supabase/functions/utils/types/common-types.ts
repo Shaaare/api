@@ -7,6 +7,7 @@ export type PostRecord = Database['public']['Tables']['post']['Row']
 export type UserRecord = Database['public']['Tables']['user']['Row']
 export type UserUpdate = Database['public']['Tables']['user']['Update']
 export type VectorInsert = Database['public']['Tables']['media_vector']['Insert']
+export type VectorRecord = Database['public']['Tables']['media_vector']['Row']
 export type TransactionRecord = Database['public']['Tables']['transaction']['Row']
 export type TransactionUpdate = Database['public']['Tables']['transaction']['Update']
 
@@ -20,6 +21,10 @@ export type KycStatus = Database['public']['Enums']['kyc_status']
 export type ProfilePicModeration = Database['public']['Enums']['media_moderation']
 export type TxStatus = Database['public']['Enums']['tx_status']
 export type TxType = Database['public']['Enums']['tx_type']
+export enum VectorType {
+  profile_pic = 'profile_pic',
+  profile_pic_original = 'profile_pic_original',
+}
 
 /** Fields */
 export type LastProfilePicData = {

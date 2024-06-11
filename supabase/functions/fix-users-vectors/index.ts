@@ -1,0 +1,76 @@
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
+import { UserRecord } from '../utils/types/common-types.ts'
+
+const limit = 10
+let offset = 0
+
+Deno.serve(async (req) => {
+	const logger = new Logger()
+	logger.debug('Start `fix-users-vectors` EF')
+
+	try {
+		const isServiceRole = await verifyServiceRole(req)
+		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
+
+		let users: UserRecord[] = []
+
+		/** get first users */
+		const response = await supabaseService
+			.from('user')
+			.select('*')
+			.limit(limit)
+			.gt('id', offset)
+			.order('id', { ascending: true })
+
+		if (response.error) {
+			console.error('Error fetching users', response.error)
+		} else if (!response.data || response.data.length === 0) {
+			console.log('No users found')
+		} else {
+			users = response.data
+		}
+
+		do {
+			for (const user of users) {
+				logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
+
+				/** If media_url */
+				if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {
+					const response = await supabaseService
+						.functions
+						.invoke(
+							'fix-post-vectors',
+							{ body: { user } },
+						)
+					logger.debug({ response })
+				} else {
+					if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
+					if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
+				}
+			}
+
+			offset = users[users.length - 1].id
+			console.log({ offset })
+
+			const { data: newUsers } = await supabaseService
+				.from('user')
+				.select('*')
+				.limit(limit)
+				.gt('id', offset)
+				.order('id', { ascending: true })
+			if (newUsers) {
+				users = newUsers
+			}
+		} while (users.length > 0)
+
+		return new Response(
+			JSON.stringify('ok'),
+			{ headers: { 'Content-Type': 'application/json' } },
+		)
+	} catch (e) {
+		return logger.fatalError(ErrorCodes.internal_server_error, e)
+	}
+})
