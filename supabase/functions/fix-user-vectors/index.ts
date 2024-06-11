@@ -23,7 +23,6 @@ Deno.serve(async (req) => {
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 
 		const { user } = await req.json() as FixUserVectorsRequest
-
 		logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
 
 		/** If profile_pic && original is the same or null */
