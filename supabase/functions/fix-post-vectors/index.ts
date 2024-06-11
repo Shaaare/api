@@ -28,9 +28,14 @@ Deno.serve(async (req) => {
 		/** If media_url */
 		if (post.media_url &&	post.media_url !== '') {
 			const vectors = await getPostVectors({ post, supabase: supabaseService, logger })
+			logger.debug({ vectors_length: vectors.length })
+
+			/** 8 vectors */
 			if (vectors.length === DIHEDRAL_AMOUNT) {
 				await fixPostVectors({ post, vectors, supabase: supabaseService, logger })
 			}
+
+			/** more than 8 vectors */
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
 				// Generate file vectors
 				const newVectors = await createVectorsFromUrl({
@@ -44,6 +49,8 @@ Deno.serve(async (req) => {
 				// Fix vectors
 				await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
+
+			/** less than 8 vectors */
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
 				logger.error(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}

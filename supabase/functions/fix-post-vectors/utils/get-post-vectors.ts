@@ -15,7 +15,7 @@ export const getPostVectors = async ({ post, supabase, logger }: GetPostVectorsP
 	const response = await supabase
 		.from('media_vector')
 		.select('*')
-		.eq('user_id', post.id)
+		.eq('post_id', post.id)
 		.is('file_url', null)
 
 	if (response.error) {

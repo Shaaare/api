@@ -18,7 +18,7 @@ export const fixPostVectors = async ({ post, vectors, supabase, logger }: FixPos
 				.from('media_vector')
 				.update({
 					file_url: post.media_url,
-					node: null,
+					notes: null,
 				})
 				.eq('id', vector.id)
 				.select()

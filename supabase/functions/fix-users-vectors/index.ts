@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 					const response = await supabaseService
 						.functions
 						.invoke(
-							'fix-post-vectors',
+							'fix-user-vectors',
 							{ body: { user } },
 						)
 					logger.debug({ response })
