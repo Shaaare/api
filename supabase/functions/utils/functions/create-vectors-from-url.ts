@@ -4,7 +4,7 @@ import { Logger } from '../error/logger.ts'
 import { retrieveMediaPath } from './retrieve-media-path.ts'
 import { ImageOptimizer } from './image-optimizer.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
-import { createVectors } from '../../duplicate/create-vector.ts'
+import { createVectors } from './create-vector.ts'
 
 type RegenVectorsParams = { url: string, table: string, supabase: SupabaseClient<Database>, logger: Logger }
 

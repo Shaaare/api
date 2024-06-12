@@ -1,7 +1,7 @@
 import { Logger } from '../utils/error/logger.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { createVectors } from './create-vector.ts'
+import { createVectors } from '../utils/functions/create-vector.ts'
 import { PostRecord, UserRecord, VectorInsert } from '../utils/types/common-types.ts'
 
 const DISTANCE_THRESHOLD = parseFloat(Deno.env.get('PDQHASH_DISTANCE_THRESHOLD') || '0.85')

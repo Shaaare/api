@@ -1,4 +1,4 @@
-import { Logger } from '../utils/error/logger.ts'
+import { Logger } from '../error/logger.ts'
 import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.569.0'
 
 const AWS_REGION = Deno.env.get('AWS_REGION') || ''
