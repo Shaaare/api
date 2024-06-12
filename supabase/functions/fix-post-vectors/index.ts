@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 				})
 				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
-				// Fix vectors
+				/** Fix vectors */
 				await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
 

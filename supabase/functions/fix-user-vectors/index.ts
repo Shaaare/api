@@ -36,13 +36,13 @@ Deno.serve(async (req) => {
 				await fixProfilePicVectors({ user, vectors, supabase: supabaseService, logger })
 			}
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
-				// Generate file vectors
+				/** Generate file vectors */
 				const newVectors = await createVectorsFromUrl({ url: user.profile_pic, table: 'user', supabase: supabaseService, logger })
 				logger.debug({ newVectors })
-				// Compare vectors and just keep them the sames
+				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
 				logger.debug({ vectorsToFix })
-				// Fix vectors
+				/** Fix vectors */
 				await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
@@ -62,11 +62,11 @@ Deno.serve(async (req) => {
 				await fixProfilePicOriginalVectors({ user, vectors, supabase: supabaseService, logger })
 			}
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
-				// Generate file vectors
+				/** Generate file vectors */
 				const newVectors = await createVectorsFromUrl({ url: user.profile_pic_original, table: 'user', supabase: supabaseService, logger })
-				// Compare vectors and just keep them the sames
+				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
-				// Fix vectors
+				/** Fix vectors */
 				await fixProfilePicOriginalVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
