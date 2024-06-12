@@ -11,8 +11,9 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `fix-users-vectors` EF')
 
-	let processed = 0
 	let skepped = 0
+	let errors = 0
+	let success = 0
 
 	try {
 		const isServiceRole = await verifyServiceRole(req)
@@ -49,7 +50,13 @@ Deno.serve(async (req) => {
 							{ body: { user } },
 						)
 					logger.debug({ response })
-					processed++
+					const { error } = response.data
+					if (error) {
+						errors++
+						logger.error(ErrorCodes.media_vector_update_failed, error)
+					} else {
+						success++
+					}
 				} else {
 					if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
 					if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
@@ -71,8 +78,7 @@ Deno.serve(async (req) => {
 			}
 		} while (users.length > 0)
 
-		logger.debug(`Skepped: ${skepped}`)
-		logger.success(`Processed: ${processed}`)
+		logger.success({ skepped, errors, success })
 
 		return new Response(
 			JSON.stringify('ok'),
