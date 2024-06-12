@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 				logger.debug({ vectorsToFix })
 
 				/** Fix vectors */
-				if (vectorsToFix.length === 0) {
+				if (vectorsToFix.length > 0) {
 					await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 				} else {
 					logger.info(`profile_pic from user ${user.id} has no vector to update.`)
