@@ -37,16 +37,34 @@ Deno.serve(async (req) => {
 			}
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
 				/** Generate file vectors */
-				const newVectors = await createVectorsFromUrl({ url: user.profile_pic, table: 'user', supabase: supabaseService, logger })
+				const newVectors = await createVectorsFromUrl({
+					url: user.profile_pic,
+					table: 'user',
+					supabase: supabaseService,
+					logger,
+				})
 				logger.debug({ newVectors })
+
 				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
 				logger.debug({ vectorsToFix })
+
 				/** Fix vectors */
-				await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
+				if (vectorsToFix.length === 0) {
+					await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
+				}else {
+					logger.info(`profile_pic from user ${user.id} has no vector to update.`)
+				}
 			}
+
+			/** less than 8 vectors */
 			else if (vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+			}
+
+			/** No vectors */
+			else if (vectors.length === 0) {
+				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has no vectors.`)
 			}
 		}
 
@@ -63,14 +81,32 @@ Deno.serve(async (req) => {
 			}
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
 				/** Generate file vectors */
-				const newVectors = await createVectorsFromUrl({ url: user.profile_pic_original, table: 'user', supabase: supabaseService, logger })
+				const newVectors = await createVectorsFromUrl({
+					url: user.profile_pic_original,
+					table: 'user',
+					supabase: supabaseService,
+					logger,
+				})
+
 				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
+
 				/** Fix vectors */
-				await fixProfilePicOriginalVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
+				if (vectorsToFix.length === 0) {
+					await fixProfilePicOriginalVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
+				} else {
+					logger.info(`profile_pic_original from user ${user.id} has no vector to update.`)
+				}
 			}
+
+			/** less than 8 vectors */
 			else if (vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic_original from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+			}
+
+			/** No vectors */
+			else if (vectors.length === 0) {
+				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic_original from user ${user.id} has no vectors.`)
 			}
 		}
 

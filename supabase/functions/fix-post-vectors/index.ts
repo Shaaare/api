@@ -44,15 +44,28 @@ Deno.serve(async (req) => {
 					supabase: supabaseService,
 					logger,
 				})
+				logger.debug({ newVectors })
+
 				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
+				logger.debug({ vectorsToFix })
+
 				/** Fix vectors */
-				await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
+				if (vectorsToFix.length === 0) {
+					await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
+				} else {
+					logger.info(`media_url from post ${post.id} has no vector to update.`)
+				}
 			}
 
 			/** less than 8 vectors */
 			else if (vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+			}
+
+			/** No vectors */
+			else if (vectors.length === 0) {
+				logger.info(`media_url from post ${post.id} has no vectors to update.`)
 			}
 		}
 
