@@ -10,7 +10,7 @@ echo "Deleting old EFs..."
 # npx supabase functions delete reward-manual-confirmation --project-ref $PROJECT_REF (Already deleted...)
 # npx supabase functions delete clear_profile_pic_data --project-ref $PROJECT_REF (Already deleted...)
 # npx supabase functions delete reward-confirmation --project-ref $PROJECT_REF (Already deleted...)
-npx supabase functions delete transaction-manual-confirmation --project-ref $PROJECT_REF
+# npx supabase functions delete transaction-manual-confirmation --project-ref $PROJECT_REF
 
 # Deploy EFs
 echo "Deploying new EFs..."
