@@ -5,7 +5,7 @@ import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
 
 const limit = 10
-let offset = 0
+let offset = 1
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -22,13 +22,13 @@ Deno.serve(async (req) => {
 			.from('user')
 			.select('*')
 			.limit(limit)
-			.gt('id', offset)
+			.gte('id', offset)
 			.order('id', { ascending: true })
 
 		if (response.error) {
-			console.error('Error fetching users', response.error)
+			return logger.fatalError(ErrorCodes.user_not_found, response.error)
 		} else if (!response.data || response.data.length === 0) {
-			console.log('No users found')
+			return logger.fatalError(ErrorCodes.user_not_found)
 		} else {
 			users = response.data
 		}
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 			}
 
 			offset = users[users.length - 1].id
-			console.log({ offset })
+			logger.debug({ offset })
 
 			const { data: newUsers } = await supabaseService
 				.from('user')

@@ -38,13 +38,15 @@ Deno.serve(async (req) => {
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
 				// Generate file vectors
 				const newVectors = await createVectorsFromUrl({ url: user.profile_pic, table: 'user', supabase: supabaseService, logger })
+				logger.debug({ newVectors })
 				// Compare vectors and just keep them the sames
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
+				logger.debug({ vectorsToFix })
 				// Fix vectors
 				await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
-				logger.error(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}
 		}
 
@@ -68,7 +70,7 @@ Deno.serve(async (req) => {
 				await fixProfilePicOriginalVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
-				logger.error(ErrorCodes.media_vector_bad_dihedral, `profile_pic_original from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic_original from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}
 		}
 

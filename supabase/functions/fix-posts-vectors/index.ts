@@ -26,9 +26,9 @@ Deno.serve(async (req) => {
 			.order('id', { ascending: true })
 
 		if (response.error) {
-			console.error('Error fetching posts', response.error)
+			return logger.fatalError(ErrorCodes.post_not_found, response.error)
 		} else if (!response.data || response.data.length === 0) {
-			console.log('No post found')
+			return logger.fatalError(ErrorCodes.post_not_found)
 		} else {
 			posts = response.data
 		}
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 			}
 
 			offset = posts[posts.length - 1].id
-			console.log({ offset })
+			logger.debug({ offset })
 
 			const { data: newUsers } = await supabaseService
 				.from('post')
