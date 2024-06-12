@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
 
 		let posts: PostRecord[] = []
 
-		/** get first users */
+		/** get first posts */
 		const response = await supabaseService
 			.from('post')
 			.select('*')
@@ -67,6 +67,7 @@ Deno.serve(async (req) => {
 			offset = posts[posts.length - 1].id
 			logger.debug({ offset })
 
+			/** get next posts */
 			const { data: newUsers } = await supabaseService
 				.from('post')
 				.select('*')

@@ -16,6 +16,7 @@ export const fixProfilePicVectors = async ({ user, vectors, supabase, logger }: 
 		notes = VectorType.profile_pic_original
 	}
 
+	/** Update vectors */
 	for (const vector of vectors) {
 		if (!vector.file_url || vector.file_url === '') {
 			const { data, error } = await supabase
@@ -44,6 +45,7 @@ export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, lo
 	const file_url = user.profile_pic_original
 	const notes: string = VectorType.profile_pic_original
 
+	/** Update vectors */
 	for (const vector of vectors) {
 		if (!vector.file_url || vector.file_url === '') {
 			const { data, error } = await supabase

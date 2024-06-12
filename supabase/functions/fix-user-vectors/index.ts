@@ -71,8 +71,8 @@ Deno.serve(async (req) => {
 		/** If profile_pic && original is different */
 		if (
 			user.profile_pic_original &&
-					user.profile_pic_original !== ''
-					&& user.profile_pic_original !== user.profile_pic
+			user.profile_pic_original !== '' &&
+			user.profile_pic_original !== user.profile_pic
 		) {
 			const vectors = await getUserVectors({ user, supabase: supabaseService, logger })
 

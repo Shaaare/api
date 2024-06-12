@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 			for (const user of users) {
 				logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
 
-				/** If media_url */
+				/** If profile_pic || profile_pic_original */
 				if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {
 					const response = await supabaseService
 						.functions
@@ -67,6 +67,7 @@ Deno.serve(async (req) => {
 			offset = users[users.length - 1].id
 			logger.debug({ offset })
 
+			/** get next users */
 			const { data: newUsers } = await supabaseService
 				.from('user')
 				.select('*')

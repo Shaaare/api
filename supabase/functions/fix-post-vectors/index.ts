@@ -69,7 +69,6 @@ Deno.serve(async (req) => {
 			}
 		}
 
-
 		return new Response(
 			JSON.stringify('ok'),
 			{ headers: { 'Content-Type': 'application/json' } },
