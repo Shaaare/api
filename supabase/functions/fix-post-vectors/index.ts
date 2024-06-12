@@ -37,14 +37,14 @@ Deno.serve(async (req) => {
 
 			/** more than 8 vectors */
 			else if (vectors.length > DIHEDRAL_AMOUNT) {
-				// Generate file vectors
+				/** Generate file vectors */
 				const newVectors = await createVectorsFromUrl({
 					url: post.media_url,
 					table: 'post',
 					supabase: supabaseService,
 					logger,
 				})
-				// Compare vectors and just keep them the sames
+				/** Compare vectors and just keep them the sames */
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
 				// Fix vectors
 				await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
 			/** less than 8 vectors */
 			else if (vectors.length < DIHEDRAL_AMOUNT) {
-				logger.error(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
+				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}
 		}
 
