@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 				/** Fix vectors */
 				await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 			}
-			else if (vectors.length < DIHEDRAL_AMOUNT) {
+			else if (vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}
 		}
