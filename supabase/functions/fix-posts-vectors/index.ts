@@ -5,7 +5,7 @@ import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 
 const limit = 10
-let offset = 0
+let offset = 1
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 			.from('post')
 			.select('*')
 			.limit(limit)
-			.gt('id', offset)
+			.gte('id', offset)
 			.order('id', { ascending: true })
 
 		if (response.error) {
