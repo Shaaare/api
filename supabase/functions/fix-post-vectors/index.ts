@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** less than 8 vectors */
-			else if (vectors.length < DIHEDRAL_AMOUNT) {
+			else if (vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 			}
 		}

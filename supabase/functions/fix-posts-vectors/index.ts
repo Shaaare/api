@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
 	logger.debug('Start `fix-posts-vectors` EF')
 
 	let processed = 0
-	let errors = 0
+	let skepped = 0
 
 	try {
 		const isServiceRole = await verifyServiceRole(req)
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 					logger.debug({ response })
 					processed++
 				} else {
-					errors++
+					skepped++
 					logger.debug(`Post ${post.id} has no media_url.`)
 				}
 
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
 			}
 		} while (posts.length > 0)
 
-		logger.debug(`Errors: ${errors}`)
+		logger.debug(`Skepped: ${skepped}`)
 		logger.success(`Processed: ${processed}`)
 
 		return new Response(
