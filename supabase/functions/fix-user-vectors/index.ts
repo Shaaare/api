@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 				/** Fix vectors */
 				if (vectorsToFix.length === 0) {
 					await fixProfilePicVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
-				}else {
+				} else {
 					logger.info(`profile_pic from user ${user.id} has no vector to update.`)
 				}
 			}
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
 				const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
 
 				/** Fix vectors */
-				if (vectorsToFix.length === 0) {
+				if (vectorsToFix.length > 0) {
 					await fixProfilePicOriginalVectors({ user, vectors: vectorsToFix, supabase: supabaseService, logger })
 				} else {
 					logger.info(`profile_pic_original from user ${user.id} has no vector to update.`)

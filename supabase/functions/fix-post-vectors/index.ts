@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 				logger.debug({ vectorsToFix })
 
 				/** Fix vectors */
-				if (vectorsToFix.length === 0) {
+				if (vectorsToFix.length > 0) {
 					await fixPostVectors({ post, vectors: vectorsToFix, supabase: supabaseService, logger })
 				} else {
 					logger.info(`media_url from post ${post.id} has no vector to update.`)
