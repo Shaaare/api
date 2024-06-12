@@ -11,6 +11,9 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `fix-posts-vectors` EF')
 
+	let processed = 0
+	let errors = 0
+
 	try {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
@@ -46,7 +49,11 @@ Deno.serve(async (req) => {
 							{ body: { post } },
 						)
 					logger.debug({ response })
-				} else logger.debug(`Post ${post.id} has no media_url.`)
+					processed++
+				} else {
+					errors++
+					logger.debug(`Post ${post.id} has no media_url.`)
+				}
 
 			}
 
@@ -63,6 +70,9 @@ Deno.serve(async (req) => {
 				posts = newUsers
 			}
 		} while (posts.length > 0)
+
+		logger.debug(`Errors: ${errors}`)
+		logger.success(`Processed: ${processed}`)
 
 		return new Response(
 			JSON.stringify('ok'),

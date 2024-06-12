@@ -11,6 +11,9 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `fix-users-vectors` EF')
 
+	let processed = 0
+	let errors = 0
+
 	try {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
@@ -46,9 +49,11 @@ Deno.serve(async (req) => {
 							{ body: { user } },
 						)
 					logger.debug({ response })
+					processed++
 				} else {
 					if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
 					if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
+					errors++
 				}
 			}
 
@@ -65,6 +70,9 @@ Deno.serve(async (req) => {
 				users = newUsers
 			}
 		} while (users.length > 0)
+
+		logger.debug(`Errors: ${errors}`)
+		logger.success(`Processed: ${processed}`)
 
 		return new Response(
 			JSON.stringify('ok'),
