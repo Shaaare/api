@@ -17,22 +17,24 @@ export const fixProfilePicVectors = async ({ user, vectors, supabase, logger }: 
 	}
 
 	for (const vector of vectors) {
-		const { data, error } = await supabase
-			.from('media_vector')
-			.update({ file_url, notes })
-			.eq('id', vector.id)
-			.select()
-		logger.debug({ data, error })
-		if (error) {
-			logger.error(ErrorCodes.media_vector_update_failed, error)
-			logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
-		}
-		else if (!data || data.length === 0) {
-			logger.error(ErrorCodes.media_vector_not_found, `Vector ${vector.id} not found.`)
-		}
-		else {
-			for (const media_vector of data) {
-				logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+		if (!vector.file_url || vector.file_url === '') {
+			const { data, error } = await supabase
+				.from('media_vector')
+				.update({ file_url, notes })
+				.eq('id', vector.id)
+				.select()
+			logger.debug({ data, error })
+			if (error) {
+				logger.error(ErrorCodes.media_vector_update_failed, error)
+				logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
+			}
+			else if (!data || data.length === 0) {
+				logger.error(ErrorCodes.media_vector_not_found, `Vector ${vector.id} not found.`)
+			}
+			else {
+				for (const media_vector of data) {
+					logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+				}
 			}
 		}
 	}
@@ -43,22 +45,24 @@ export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, lo
 	const notes: string = VectorType.profile_pic_original
 
 	for (const vector of vectors) {
-		const { data, error } = await supabase
-			.from('media_vector')
-			.update({ file_url, notes })
-			.eq('id', vector.id)
-			.select()
-		logger.debug({ data, error })
-		if (error) {
-			logger.error(ErrorCodes.media_vector_update_failed, error)
-			logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
-		}
-		else if (!data || data.length === 0) {
-			logger.error(ErrorCodes.media_vector_not_found, `Vector ${vector.id} not found.`)
-		}
-		else {
-			for (const media_vector of data) {
-				logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+		if (!vector.file_url || vector.file_url === '') {
+			const { data, error } = await supabase
+				.from('media_vector')
+				.update({ file_url, notes })
+				.eq('id', vector.id)
+				.select()
+			logger.debug({ data, error })
+			if (error) {
+				logger.error(ErrorCodes.media_vector_update_failed, error)
+				logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
+			}
+			else if (!data || data.length === 0) {
+				logger.error(ErrorCodes.media_vector_not_found, `Vector ${vector.id} not found.`)
+			}
+			else {
+				for (const media_vector of data) {
+					logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+				}
 			}
 		}
 	}
