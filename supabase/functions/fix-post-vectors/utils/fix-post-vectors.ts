@@ -28,7 +28,7 @@ export const fixPostVectors = async ({ post, vectors, supabase, logger }: FixPos
 				logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
 			}
 			else if (!data || data.length === 0) {
-				logger.error(ErrorCodes.media_vector_not_found, `file_url from vector ${vector.id} not found.`)
+				logger.error(ErrorCodes.media_vector_not_found, `file_url from vector ${vector.id} not updated.`)
 			}
 			else {
 				for (const media_vector of data) {
