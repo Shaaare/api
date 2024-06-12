@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
 
 			/** No vectors */
 			else if (vectors.length === 0) {
-				return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `profile_pic from user ${user.id} has no vectors.`)
+				logger.info(`profile_pic from user ${user.id} has no vectors.`)
 			}
 		}
 
