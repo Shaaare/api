@@ -22,6 +22,11 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord, logger: Log
 		isValid = false
 	}
 
+	if (OLD.has_user_approval) {
+		logger.warn(ErrorCodes.parameter_invalid, `User ${OLD.id} already approved.`)
+		isValid = false
+	}
+
 	return isValid
 }
 
