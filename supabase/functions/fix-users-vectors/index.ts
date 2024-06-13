@@ -19,67 +19,74 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 
-		let users: UserRecord[] = []
+		const fixUsersVectors = async () => {
+			let users: UserRecord[] = []
 
-		/** get first users */
-		const response = await supabaseService
-			.from('user')
-			.select('*')
-			.limit(limit)
-			.gte('id', offset)
-			.order('id', { ascending: true })
-
-		if (response.error) {
-			return logger.fatalError(ErrorCodes.user_not_found, response.error)
-		} else if (!response.data || response.data.length === 0) {
-			return logger.fatalError(ErrorCodes.user_not_found)
-		} else {
-			users = response.data
-		}
-
-		do {
-			for (const user of users) {
-				logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
-
-				/** If profile_pic || profile_pic_original */
-				if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {
-					const response = await supabaseService
-						.functions
-						.invoke(
-							'fix-user-vectors',
-							{ body: { user } },
-						)
-					logger.debug({ response })
-					const { error } = response.data
-					if (error) {
-						errors++
-						logger.error(ErrorCodes.media_vector_update_failed, error)
-					} else {
-						success++
-					}
-				} else {
-					if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
-					if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
-					skepped++
-				}
-			}
-
-			offset = users[users.length - 1].id
-			logger.debug({ offset })
-
-			/** get next users */
-			const { data: newUsers } = await supabaseService
+			/** get first users */
+			const response = await supabaseService
 				.from('user')
 				.select('*')
 				.limit(limit)
-				.gt('id', offset)
+				.gte('id', offset)
 				.order('id', { ascending: true })
-			if (newUsers) {
-				users = newUsers
-			}
-		} while (users.length > 0)
 
-		logger.success({ skepped, errors, success })
+			if (response.error) {
+				return logger.fatalError(ErrorCodes.user_not_found, response.error)
+			} else if (!response.data || response.data.length === 0) {
+				return logger.fatalError(ErrorCodes.user_not_found)
+			} else {
+				users = response.data
+			}
+
+			do {
+				for (const user of users) {
+					logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
+
+					/** If profile_pic || profile_pic_original */
+					if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {
+						const response = await supabaseService
+							.functions
+							.invoke(
+								'fix-user-vectors',
+								{ body: { user } },
+							)
+						logger.debug({ response })
+						const { error } = response.data
+						if (error) {
+							errors++
+							logger.error(ErrorCodes.media_vector_update_failed, error)
+						} else {
+							success++
+						}
+					} else {
+						if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
+						if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
+						skepped++
+					}
+				}
+
+				offset = users[users.length - 1].id
+				logger.debug({ offset })
+
+				/** get next users */
+				const { data: newUsers } = await supabaseService
+					.from('user')
+					.select('*')
+					.limit(limit)
+					.gt('id', offset)
+					.order('id', { ascending: true })
+				if (newUsers) {
+					users = newUsers
+				}
+			} while (users.length > 0)
+
+			logger.success({ skepped, errors, success })
+		}
+
+		/** Async execution */
+		fixUsersVectors()
+			.then()
+			.catch((e) => logger.fatalError(ErrorCodes.internal_server_error, e))
 
 		return new Response(
 			JSON.stringify('ok'),

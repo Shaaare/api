@@ -19,67 +19,74 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, `Bad token: ${req.headers.get('Authorization')}`)
 
-		let posts: PostRecord[] = []
+		const fixPostsVectors = async () => {
+			let posts: PostRecord[] = []
 
-		/** get first posts */
-		const response = await supabaseService
-			.from('post')
-			.select('*')
-			.limit(limit)
-			.gte('id', offset)
-			.order('id', { ascending: true })
-
-		if (response.error) {
-			return logger.fatalError(ErrorCodes.post_not_found, response.error)
-		} else if (!response.data || response.data.length === 0) {
-			return logger.fatalError(ErrorCodes.post_not_found)
-		} else {
-			posts = response.data
-		}
-
-		do {
-			for (const post of posts) {
-				logger.debug({ id: post.id, media_url: post.media_url })
-
-				/** If media_url */
-				if (post.media_url &&	post.media_url !== '') {
-					const response = await supabaseService
-						.functions
-						.invoke(
-							'fix-post-vectors',
-							{ body: { post } },
-						)
-					logger.debug({ response })
-					const { error } = response.data
-					if (error) {
-						errors++
-						logger.error(ErrorCodes.media_vector_update_failed, error)
-					} else {
-						success++
-					}
-				} else {
-					skepped++
-					logger.debug(`Post ${post.id} has no media_url.`)
-				}
-
-			}
-
-			offset = posts[posts.length - 1].id
-			logger.debug({ offset })
-
-			/** get next posts */
-			const { data: newUsers } = await supabaseService
+			/** get first posts */
+			const response = await supabaseService
 				.from('post')
 				.select('*')
 				.limit(limit)
-				.gt('id', offset)
+				.gte('id', offset)
 				.order('id', { ascending: true })
-			if (newUsers) {
-				posts = newUsers
-			}
-		} while (posts.length > 0)
 
-		logger.success({ skepped, errors, success })
+			if (response.error) {
+				return logger.fatalError(ErrorCodes.post_not_found, response.error)
+			} else if (!response.data || response.data.length === 0) {
+				return logger.fatalError(ErrorCodes.post_not_found)
+			} else {
+				posts = response.data
+			}
+
+			do {
+				for (const post of posts) {
+					logger.debug({ id: post.id, media_url: post.media_url })
+
+					/** If media_url */
+					if (post.media_url &&	post.media_url !== '') {
+						const response = await supabaseService
+							.functions
+							.invoke(
+								'fix-post-vectors',
+								{ body: { post } },
+							)
+						logger.debug({ response })
+						const { error } = response.data
+						if (error) {
+							errors++
+							logger.error(ErrorCodes.media_vector_update_failed, error)
+						} else {
+							success++
+						}
+					} else {
+						skepped++
+						logger.debug(`Post ${post.id} has no media_url.`)
+					}
+
+				}
+
+				offset = posts[posts.length - 1].id
+				logger.debug({ offset })
+
+				/** get next posts */
+				const { data: newUsers } = await supabaseService
+					.from('post')
+					.select('*')
+					.limit(limit)
+					.gt('id', offset)
+					.order('id', { ascending: true })
+				if (newUsers) {
+					posts = newUsers
+				}
+			} while (posts.length > 0)
+
+			logger.success({ skepped, errors, success })
+		}
+
+		/** Async execution */
+		fixPostsVectors()
+			.then(() => logger.success('End `fix-posts-vectors` EF'))
+			.catch((e) => logger.fatalError(ErrorCodes.internal_server_error, e))
 
 		return new Response(
 			JSON.stringify('ok'),
