@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
 		if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Reset user profile picture data has failed.`)
 
 		/** Delete old profile_pic  */
-		if (user.profile_pic && user.profile_pic !== '') {
+		if (user.profile_pic && user.profile_pic !== '' && user.profile_pic !== user.profile_pic_original) {
 			/** Vectors */
 			try {
 				await deleteProfilePictureVectors({ userId: user.id, path: user.profile_pic, supabase: supabaseService, logger })
