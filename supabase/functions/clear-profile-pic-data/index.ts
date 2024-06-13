@@ -70,17 +70,6 @@ Deno.serve(async (req) => {
 				await deleteImage({ url: user.profile_pic, type: 'user', supabase: supabaseService, logger })
 			} catch (e) { logger.error(ErrorCodes.storage_error, e) }
 		}
-		/** Delete old profile_pic_original  */
-		if (user.profile_pic_original && user.profile_pic_original !== '') {
-			/** Vectors */
-			try {
-				await deleteProfilePictureOriginalVectors({ userId: user.id, path: user.profile_pic_original, supabase: supabaseService, logger })
-			} catch (e) { logger.error(ErrorCodes.media_vector_delete_failed, e) }
-			/** File */
-			try {
-				await deleteImage({ url: user.profile_pic_original, type: 'user', supabase: supabaseService, logger })
-			} catch (e) { logger.error(ErrorCodes.storage_error, e) }
-		}
 
 		return new Response(
 			JSON.stringify('ok'),
