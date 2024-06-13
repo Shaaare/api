@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `fix-users-vectors` EF')
 
-	let skepped = 0
+	let skipped = 0
 	let errors = 0
 	let success = 0
 
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
 					} else {
 						if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
 						if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
-						skepped++
+						skipped++
 					}
 				}
 
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 				}
 			} while (users.length > 0)
 
-			logger.success({ skepped, errors, success })
+			logger.success({ skipped, errors, success })
 		}
 
 		/** Async execution */

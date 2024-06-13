@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `fix-posts-vectors` EF')
 
-	let skepped = 0
+	let skipped = 0
 	let errors = 0
 	let success = 0
 
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 							success++
 						}
 					} else {
-						skepped++
+						skipped++
 						logger.debug(`Post ${post.id} has no media_url.`)
 					}
 
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 				}
 			} while (posts.length > 0)
 
-			logger.success({ skepped, errors, success })
+			logger.success({ skipped, errors, success })
 		}
 
 		/** Async execution */
