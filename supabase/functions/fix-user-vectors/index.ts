@@ -25,11 +25,11 @@ Deno.serve(async (req) => {
 		const { user } = await req.json() as FixUserVectorsRequest
 		logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
 
-		/** If profile_pic && original is the same or null */
+		/** Fix profile_pic */
 		if (
 			user.profile_pic &&
 			user.profile_pic !== '' &&
-			(user.profile_pic_original === null || user.profile_pic_original === user.profile_pic)
+			user.profile_pic !== user.profile_pic_original
 		) {
 			const vectors = await getUserVectors({ user, supabase: supabaseService, logger })
 			if (vectors.length === DIHEDRAL_AMOUNT) {
@@ -68,12 +68,8 @@ Deno.serve(async (req) => {
 			}
 		}
 
-		/** If profile_pic && original is different */
-		if (
-			user.profile_pic_original &&
-			user.profile_pic_original !== '' &&
-			user.profile_pic_original !== user.profile_pic
-		) {
+		/** Fix profile_pic_original */
+		if (user.profile_pic_original && user.profile_pic_original !== '') {
 			const vectors = await getUserVectors({ user, supabase: supabaseService, logger })
 
 			if (vectors.length === DIHEDRAL_AMOUNT) {
