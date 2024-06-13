@@ -4,7 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { UserUpdate } from '../utils/types/common-types.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
-import { deleteProfilePictureVectors, deleteProfilePictureOriginalVectors } from '../utils/functions/delete-vectors.ts'
+import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
