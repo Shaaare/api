@@ -43,7 +43,6 @@ type DeleteProfilePictureVectorsParams = {
 }
 
 export const deleteProfilePictureVectors = async ({ userId, path, supabase, logger }: DeleteProfilePictureVectorsParams): Promise<boolean> => {
-	/** Will never delete profile_pic_original vectors */
 	const { count, data, error, status, statusText } = await supabase
 		.from('media_vector')
 		.delete()
@@ -62,7 +61,33 @@ export const deleteProfilePictureVectors = async ({ userId, path, supabase, logg
 
 	if (data && data.length > 0) {
 		for(const vector of data) {
-			logger.info(`Vector ${vector.id} of user ${userId} has been deleted.`)
+			logger.info(`Vector ${vector.id} from profile_pic of user ${userId} has been deleted.`)
+		}
+	}
+
+	return true
+}
+
+export const deleteProfilePictureOriginalVectors = async ({ userId, path, supabase, logger }: DeleteProfilePictureVectorsParams): Promise<boolean> => {
+	const { count, data, error, status, statusText } = await supabase
+		.from('media_vector')
+		.delete()
+		.eq('user_id', userId)
+		.eq('file_url', path)
+		.eq('notes', 'profile_pic_original')
+		.select()
+	logger.debug({ type: 'profile_pic_original', count, data, error, status, statusText })
+
+	if (error) {
+		const e = new Error(`Delete profile_pic_original vectors ${path} from user ${userId} has failed.`)
+		logger.error(ErrorCodes.media_vector_delete_failed, e)
+		logger.error(ErrorCodes.media_vector_delete_failed, error)
+		return false
+	}
+
+	if (data && data.length > 0) {
+		for(const vector of data) {
+			logger.info(`Vector ${vector.id} from profile_pic_original of user ${userId} has been deleted.`)
 		}
 	}
 

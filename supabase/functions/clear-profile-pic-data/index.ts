@@ -4,6 +4,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { UserUpdate } from '../utils/types/common-types.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deleteProfilePictureVectors, deleteProfilePictureOriginalVectors } from '../utils/functions/delete-vectors.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -38,9 +39,6 @@ Deno.serve(async (req) => {
 
 		if (retries_profile_pic >= max_profile_pic_per_day && diffInSec <= 86400) return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${user.id} profile picture retries has exceeded today (${retries_profile_pic}/${max_profile_pic_per_day}).`)
 
-		/** Old image for deletion */
-		const oldImage = user.profile_pic
-
 		/** Update user data */
 		const newValues: UserUpdate = {
 			profile_pic: null,
@@ -61,9 +59,27 @@ Deno.serve(async (req) => {
 		if (updateResponse && updateResponse.error) return logger.fatalError(ErrorCodes.user_update_failed, updateResponse.error)
 		if (!updateResponse || !updateResponse.data || updateResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_update_failed, `Reset user profile picture data has failed.`)
 
-		/** Delete old image  */
-		if (oldImage && oldImage !== user.profile_pic_original) {
-			deleteImage({ url: oldImage, type: 'user', supabase: supabaseService, logger })
+		/** Delete old profile_pic  */
+		if (user.profile_pic && user.profile_pic !== '') {
+			/** Vectors */
+			try {
+				await deleteProfilePictureVectors({ userId: user.id, path: user.profile_pic, supabase: supabaseService, logger })
+			} catch (e) { logger.error(ErrorCodes.media_vector_delete_failed, e) }
+			/** File */
+			try {
+				await deleteImage({ url: user.profile_pic, type: 'user', supabase: supabaseService, logger })
+			} catch (e) { logger.error(ErrorCodes.storage_error, e) }
+		}
+		/** Delete old profile_pic_original  */
+		if (user.profile_pic_original && user.profile_pic_original !== '') {
+			/** Vectors */
+			try {
+				await deleteProfilePictureOriginalVectors({ userId: user.id, path: user.profile_pic_original, supabase: supabaseService, logger })
+			} catch (e) { logger.error(ErrorCodes.media_vector_delete_failed, e) }
+			/** File */
+			try {
+				await deleteImage({ url: user.profile_pic_original, type: 'user', supabase: supabaseService, logger })
+			} catch (e) { logger.error(ErrorCodes.storage_error, e) }
 		}
 
 		return new Response(
