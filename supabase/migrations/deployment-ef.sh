@@ -22,6 +22,7 @@ npx supabase functions deploy disposable-email-domain-updater --project-ref $PRO
 npx supabase functions deploy disposable-email-domain-updater-batch-processing --project-ref $PROJECT_REF
 npx supabase functions deploy donate --project-ref $PROJECT_REF
 npx supabase functions deploy duplicate --project-ref $PROJECT_REF
+npx supabase functions deploy fix-clean-vectors --project-ref $PROJECT_REF
 npx supabase functions deploy fix-post-vectors --project-ref $PROJECT_REF
 npx supabase functions deploy fix-posts-vectors --project-ref $PROJECT_REF
 npx supabase functions deploy fix-user-vectors --project-ref $PROJECT_REF
