@@ -6,6 +6,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Json } from '../utils/database/types/database.types.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
 
 export const postHandler = async (
 	currentPost: PostRecord,
@@ -19,6 +20,20 @@ export const postHandler = async (
 	if (!moderationResponse.isValid) {
 		/** Delete image of storage */
 		if (currentPost.media_url) {
+			/** Delete vectors */
+			try {
+				const isDeleted = await deletePostVectors({
+					postId: currentPost.id,
+					path: currentPost.media_url,
+					supabase: supabaseService,
+					logger,
+				})
+				if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${currentPost.id} could be deleted.`)
+			} catch (e) {
+				logger.error(ErrorCodes.media_vector_delete_failed, e)
+			}
+
+			/** Delete file */
 			try {
 				await deleteImage({
 					url: currentPost.media_url,
@@ -48,6 +63,7 @@ export const postHandler = async (
 		/** Response */
 		return logger.fatalError(ErrorCodes.post_rejected, `Moderation EF has rejected the post ${currentPost.id} of user ${currentPost.user_id}.`)
 	}
+
 	/** Post approved */
 	const updatedPost = await supabaseService
 		.from('post')

@@ -26,6 +26,10 @@ export enum ErrorCodes {
 	kyc_redacted = 'kyc/redacted', /** KYC status: redacted */
 	kyc_create_failed = 'kyc/create-failed', /** KYC create: execution as faild */
 	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
+	media_vector_bad_dihedral = 'media-vector/bad-dihedral', /** Media vector bad dihedral */
+	media_vector_delete_failed = 'media-vector/delete-failed', /** Media vector delete failed */
+	media_vector_not_found = 'media-vector/not-found', /** Media vector not found */
+	media_vector_update_failed = 'media-vector/update-failed', /** Media vector update failed */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
 	notation_score_too_low = 'notation/score-too-low', /** Notation score too low */
 	notation_failed = 'notation/failed', /** Notation failed */
@@ -42,6 +46,8 @@ export enum ErrorCodes {
 	post_rejected = 'post/rejected', /** Post rejected */
 	post_retries_exceeded = 'post/retries-exceeded', /** Post retries limit exceeded */
 	post_update_failed = 'post/update-failed', /** Post update: execution as faild */
+	profile_pic_not_found = 'profile-pic/not-found', /** Profile picture not found */
+	profile_pic_original_not_found = 'profile-pic/original-not-found', /** Profile picture original not found */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */

@@ -3,31 +3,32 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
+import { CheckIsDuplicateResponse } from './check-duplicate.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,
 	userOldRecord: UserRecord,
-	isUnique: boolean,
-	newVectorIds: number[],
+	check: CheckIsDuplicateResponse,
 	logger: Logger,
 ): Promise<Response> => {
-	if (!isUnique) {
-		if (newVectorIds && newVectorIds.length > 0) {
-			/** Delete vectors */
-			const deletedVectors = await supabaseService
-				.from('media_vector')
-				.delete()
-				.in('id', newVectorIds)
-				.select()
-			if (deletedVectors.error) logger.error(ErrorCodes.db_delete_failed, deletedVectors.error)
-			if (!deletedVectors.data || deletedVectors.data.length === 0)
-				logger.warn(ErrorCodes.db_delete_failed, `No vector was deleted for the picture of the user ${userRecord.id}.`)
-			if (deletedVectors.data)
-				logger.info(`Vectors ${newVectorIds} of user ${userRecord.id} has been deleted from media_vectors table.`)
-		}
-
+	if (!check.isUnique) {
 		/** Delete image of storage */
 		if (userRecord.profile_pic) {
+			/** Delete vectors */
+			try {
+				const isDeleted = await deleteProfilePictureVectors({
+					userId: userRecord.id,
+					path: userRecord.profile_pic,
+					supabase: supabaseService,
+					logger,
+				})
+				if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${userRecord.id} could be deleted.`)
+			} catch (e) {
+				logger.error(ErrorCodes.media_vector_delete_failed, e)
+			}
+
+			/** Delete file */
 			try {
 				await deleteImage({
 					url: userRecord.profile_pic,

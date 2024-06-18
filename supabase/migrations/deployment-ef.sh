@@ -10,7 +10,7 @@ echo "Deleting old EFs..."
 # npx supabase functions delete reward-manual-confirmation --project-ref $PROJECT_REF (Already deleted...)
 # npx supabase functions delete clear_profile_pic_data --project-ref $PROJECT_REF (Already deleted...)
 # npx supabase functions delete reward-confirmation --project-ref $PROJECT_REF (Already deleted...)
-npx supabase functions delete transaction-manual-confirmation --project-ref $PROJECT_REF
+# npx supabase functions delete transaction-manual-confirmation --project-ref $PROJECT_REF
 
 # Deploy EFs
 echo "Deploying new EFs..."
@@ -22,6 +22,11 @@ npx supabase functions deploy disposable-email-domain-updater --project-ref $PRO
 npx supabase functions deploy disposable-email-domain-updater-batch-processing --project-ref $PROJECT_REF
 npx supabase functions deploy donate --project-ref $PROJECT_REF
 npx supabase functions deploy duplicate --project-ref $PROJECT_REF
+npx supabase functions deploy fix-clean-vectors --project-ref $PROJECT_REF
+npx supabase functions deploy fix-post-vectors --project-ref $PROJECT_REF
+npx supabase functions deploy fix-posts-vectors --project-ref $PROJECT_REF
+npx supabase functions deploy fix-user-vectors --project-ref $PROJECT_REF
+npx supabase functions deploy fix-users-vectors --project-ref $PROJECT_REF
 npx supabase functions deploy get-nonce --project-ref $PROJECT_REF
 npx supabase functions deploy kyc-identity-verification --project-ref $PROJECT_REF --no-verify-jwt
 npx supabase functions deploy kyc-verification-session --project-ref $PROJECT_REF

@@ -3,22 +3,28 @@ import { PostRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
+import { CheckIsDuplicateResponse } from './check-duplicate.ts'
 
-export const postHandler = async (currentPost: PostRecord, isUnique: boolean, newEntries: number[], logger: Logger) => {
+export const postHandler = async (currentPost: PostRecord, check: CheckIsDuplicateResponse, logger: Logger) => {
 
-	if (!isUnique) {
-		/** Delete vectors */
-		if(newEntries.length > 0) {
-			const deletedVectors = await supabaseService.from('media_vector').delete().in('id', newEntries).select()
-			if (deletedVectors.error) logger.fatalError(ErrorCodes.db_delete_failed, deletedVectors.error.message)
-			if (deletedVectors.error) return logger.fatalError(ErrorCodes.db_update_failed, deletedVectors.error)
-			if (!deletedVectors.data || deletedVectors.data.length === 0)
-				return logger.fatalError(ErrorCodes.db_update_failed, `Deletion of vectors ${newEntries} for post ${currentPost.id} has failed.`)
-			if (deletedVectors.data)
-				logger.info(`Vectors ${newEntries} of post ${currentPost.id} has been deleted from media_vectors table.`)
-		}
-		/** Delete image of storage */
+	if (!check.isUnique) {
+		/** Delete image */
 		if (currentPost.media_url) {
+			/** Delete vectors */
+			try {
+				const isDeleted = await deletePostVectors({
+					postId: currentPost.id,
+					path: currentPost.media_url,
+					supabase: supabaseService,
+					logger,
+				})
+				if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${currentPost.id} could be deleted.`)
+			} catch (e) {
+				logger.error(ErrorCodes.media_vector_delete_failed, e)
+			}
+
+			/** Delete file */
 			try {
 				await deleteImage({
 					url: currentPost.media_url,

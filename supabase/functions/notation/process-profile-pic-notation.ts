@@ -22,11 +22,6 @@ const verifyProfilePicCondition = (NEW: UserRecord, OLD: UserRecord, logger: Log
 		isValid = false
 	}
 
-	if (OLD.has_user_approval) {
-		logger.warn(ErrorCodes.parameter_invalid, `User ${OLD.id} already approved.`)
-		isValid = false
-	}
-
 	return isValid
 }
 
@@ -121,6 +116,16 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			/** Delete image in storage */
 			if (profile_pic) {
 				try {
+					/** Delete vectors */
+					const isDeleted = await deleteImage({
+						url: profile_pic,
+						type: table,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${id} could be deleted.`)
+
+					/** Delete file */
 					await deleteImage({
 						url: profile_pic,
 						type: table,

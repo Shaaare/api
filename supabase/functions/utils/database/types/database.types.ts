@@ -87,7 +87,9 @@ export type Database = {
       media_vector: {
         Row: {
           created_at: string
+          file_url: string | null
           id: number
+          notes: string | null
           post_id: number | null
           updated_at: string
           user_id: number | null
@@ -95,7 +97,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          file_url?: string | null
           id?: never
+          notes?: string | null
           post_id?: number | null
           updated_at?: string
           user_id?: number | null
@@ -103,7 +107,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          file_url?: string | null
           id?: never
+          notes?: string | null
           post_id?: number | null
           updated_at?: string
           user_id?: number | null

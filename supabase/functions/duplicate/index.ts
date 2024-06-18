@@ -15,6 +15,7 @@ import { check24HoursProfilePicRetries, resetProfilePicRetries } from '../notati
 import { check24HoursPostRetries, resetPostRetries } from '../notation/utils/update-post-retries.ts'
 import { postFolderDeletion } from '../storage-folder-deletion/post-folder-deletion-processing.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deletePostVectors, deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
 
 interface WebhookPayload {
 	type: 'UPDATE'
@@ -46,6 +47,20 @@ Deno.serve(async (req) => {
 
 			/** Delete old media */
 			if (OLD_POST.media_url && OLD_POST.media_url !== '') {
+				/** Delete vectors */
+				try {
+					const isDeleted = await deletePostVectors({
+						postId: NEW_POST.id,
+						path: OLD_POST.media_url,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${NEW_POST.id} could be deleted.`)
+				} catch (e) {
+					logger.error(ErrorCodes.media_vector_delete_failed, e)
+				}
+
+				/** Delete file */
 				try {
 					await deleteImage({
 						url: OLD_POST.media_url,
@@ -91,6 +106,19 @@ Deno.serve(async (req) => {
 						logger.error(ErrorCodes.internal_server_error, e)
 					}
 
+					/** Remove vectors */
+					try {
+						const isDeleted = await deletePostVectors({
+							postId: NEW_POST.id,
+							path: NEW_POST.media_url,
+							supabase: supabaseService,
+							logger,
+						})
+						if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${NEW_POST.id} could be deleted.`)
+					} catch (e) {
+						logger.error(ErrorCodes.media_vector_delete_failed, e)
+					}
+
 					return logger.fatalError(ErrorCodes.post_retries_exceeded, `User ${NEW_POST.user_id} has exceeded post retries (${user.retries_posts} of ${user.max_posts_per_day}).`)
 				}
 			}
@@ -110,15 +138,19 @@ Deno.serve(async (req) => {
 			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Base64 generation has failed.')
 			logger.debug(`Base64 height: ${base64String.length}.`)
 
-			let duplicate: CheckIsDuplicateResponse
+			let check: CheckIsDuplicateResponse
 			try {
-				duplicate = await checkIsDuplicate(base64String, logger, NEW_POST.id, null)
+				check = await checkIsDuplicate({
+					base64: base64String,
+					post: NEW_POST,
+					logger,
+				})
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
-			logger.debug({ duplicate })
+			logger.debug({ check })
 
-			return await postHandler(NEW_POST, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await postHandler(NEW_POST, check, logger)
 		}
 
 		/** Handle User */
@@ -130,10 +162,23 @@ Deno.serve(async (req) => {
 			if (NEW_USER.profile_pic === null || NEW_USER.profile_pic === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)
 			if (OLD_USER.profile_pic === NEW_USER.profile_pic) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'profile_pic' has not changed for user ${NEW_USER.id}.`)
 
-			/** Delete old profile pic */
+			/** Delete old profile_pic if not profile_pic_original */
 			if (OLD_USER.profile_pic && OLD_USER.profile_pic !== '' && OLD_USER.profile_pic !== OLD_USER.profile_pic_original) {
+				/** Delete vectors */
 				try {
+					const isDeleted = await deleteProfilePictureVectors({
+						userId: NEW_USER.id,
+						path: OLD_USER.profile_pic,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${NEW_USER.id} could be deleted.`)
+				} catch (e) {
+					logger.error(ErrorCodes.media_vector_delete_failed, e)
+				}
 
+				/** Delete file */
+				try {
 					await deleteImage({
 						url: OLD_USER.profile_pic,
 						type: payload.table,
@@ -152,12 +197,37 @@ Deno.serve(async (req) => {
 				NEW_USER.profile_pic_score === (OLD_USER.last_profile_pic_data as LastProfilePicData).profile_pic_score
 			) return logger.fatalWarn(ErrorCodes.parameter_invalid, `Cannot start duplicate checks on reset profile picture from user ${NEW_USER.id}.`)
 
-			/** Check profile pic retries limit */
+			/** If profile pic retries limit exceeded */
 			if (OLD_USER.retries_profile_pic && OLD_USER.retries_profile_pic >= OLD_USER.max_profile_pic_per_day) {
 				if (check24HoursProfilePicRetries(OLD_USER)) {
 					/** Reset profile pic retries limit */
 					await resetProfilePicRetries({ user: OLD_USER, supabase: supabaseService, logger })
 				} else {
+					/** Remove vectors */
+					try {
+						const isDeleted = await deleteProfilePictureVectors({
+							userId: NEW_USER.id,
+							path: NEW_USER.profile_pic,
+							supabase: supabaseService,
+							logger,
+						})
+						if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${NEW_USER.id} could be deleted.`)
+					} catch (e) {
+						logger.error(ErrorCodes.media_vector_delete_failed, e)
+					}
+
+					/** Remove file */
+					try {
+						await deleteImage({
+							url: NEW_USER.profile_pic,
+							type: payload.table,
+							supabase: supabaseService,
+							logger,
+						})
+					} catch (e) {
+						logger.error(ErrorCodes.storage_error, e)
+					}
+
 					return logger.fatalError(ErrorCodes.profile_pic_retries_exceeded, `User ${NEW_USER.id} has exceeded profile picture retries (${OLD_USER.retries_profile_pic} of ${OLD_USER.max_profile_pic_per_day}).`)
 				}
 			}
@@ -177,15 +247,19 @@ Deno.serve(async (req) => {
 			if (!base64String) return logger.fatalError(ErrorCodes.file_load_failed, 'Base64 generation has failed.')
 			logger.debug(`Base64 height: ${base64String.length}.`)
 
-			let duplicate: CheckIsDuplicateResponse
+			let check: CheckIsDuplicateResponse
 			try {
-				duplicate = await checkIsDuplicate(base64String, logger, null, NEW_USER.id)
-				logger.debug({ duplicate })
+				check = await checkIsDuplicate({
+					base64: base64String,
+					user: NEW_USER,
+					logger,
+				})
+				logger.debug({ check })
 			} catch (error) {
 				return logger.fatalError(ErrorCodes.moderation_failed, error)
 			}
 
-			return await userPictureHandler(NEW_USER, OLD_USER, duplicate.isUnique, duplicate.vectorsId, logger)
+			return await userPictureHandler(NEW_USER, OLD_USER, check, logger)
 		} else {
 			return logger.fatalWarn(ErrorCodes.parameter_invalid, `Table ${payload.table} and type ${payload.type} not supported.`)
 		}

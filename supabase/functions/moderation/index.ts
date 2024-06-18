@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
 		/** Get value from webhook */
 		const payload: WebhookPayload = await req.json()
 
-		/** Handle Post */
+		/** Post moderaion */
 		if (payload.table === 'post' && payload.type === 'UPDATE') {
 			const NEW_POST = payload.record as PostRecord
 			const OLD_POST = payload.old_record as PostRecord
@@ -75,7 +75,8 @@ Deno.serve(async (req) => {
 			/** Format response */
 			return await postHandler(NEW_POST, moderation, logger)
 		}
-		/** Handle User */
+
+		/** User moderation */
 		if (payload.table === 'user' && payload.type === 'UPDATE') {
 			const NEW_USER = payload.record as UserRecord
 			const OLD_USER = payload.old_record as UserRecord
@@ -85,9 +86,6 @@ Deno.serve(async (req) => {
 			if (NEW_USER.profile_pic_moderation !== 'unique') return logger.fatalWarn(ErrorCodes.parameter_invalid, `Profile picture not unique for user ${NEW_USER.id}.`)
 			else if (NEW_USER.profile_pic_moderation === OLD_USER.profile_pic_moderation)
 				return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${OLD_USER.id} profile picture moderation status not changed.`)
-
-			/** Require has_user_approval === false */
-			if (NEW_USER.has_user_approval) return logger.fatalWarn(ErrorCodes.parameter_invalid, `User ${NEW_USER.id} profile picture already rewarded.`)
 
 			/** Verify if the user has an updated picture */
 			if (NEW_USER.profile_pic === null) return logger.fatalWarn(ErrorCodes.parameter_invalid, `No profile picture to check for user ${NEW_USER.id}.`)

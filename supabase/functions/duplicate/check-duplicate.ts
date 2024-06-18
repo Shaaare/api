@@ -1,8 +1,8 @@
 import { Logger } from '../utils/error/logger.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { createVectors } from './create-vector.ts'
-import { VectorInsert } from '../utils/types/common-types.ts'
+import { createVectors } from '../utils/functions/create-vector.ts'
+import { PostRecord, UserRecord, VectorInsert } from '../utils/types/common-types.ts'
 
 const DISTANCE_THRESHOLD = parseFloat(Deno.env.get('PDQHASH_DISTANCE_THRESHOLD') || '0.85')
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('PDQHASH_DIHEDRAL_AMOUNT')) || 8
@@ -12,14 +12,20 @@ export interface CheckIsDuplicateResponse {
 	vectorsId: number[]
 }
 
-export const checkIsDuplicate = async (
-	base64: string,
-	logger: Logger,
-	postId?: number | null,
-	userId?: number | null,
-): Promise<CheckIsDuplicateResponse> => {
+type CheckIsDuplicateParams = {
+	base64: string
+	logger: Logger
+	post?: PostRecord | null
+	user?: UserRecord | null
+}
+
+export const checkIsDuplicate = async ({ base64, post, user, logger }: CheckIsDuplicateParams): Promise<CheckIsDuplicateResponse> => {
 	const vectorsId: number[] = []
 	const isUnique = false
+
+	let fileUrl: string | undefined
+	if (post && post.media_url) fileUrl = post.media_url
+	else if (user && user.profile_pic) fileUrl = user.profile_pic
 
 	/** Handle vectors creation */
 	let vectorsArray: number[][] | undefined
@@ -33,11 +39,16 @@ export const checkIsDuplicate = async (
 		if (vectorsArray.length === DIHEDRAL_AMOUNT) {
 
 			/** Check if the vector of original image is already in the database */
-			if(userId){
-				const foundedVector = await supabaseService.from('media_vector').select().eq('vector', JSON.stringify(vectorsArray[0]))
+			if(user && user.id){
+				// TODO: est ce que vérifier 1 seule vecteur est sufisant ?
+				// je pense que c'est de là que les posts en doublon peuvent passer
+				const foundedVector = await supabaseService
+					.from('media_vector')
+					.select()
+					.eq('vector', JSON.stringify(vectorsArray[0]))
 				if(foundedVector.error) logger.error(ErrorCodes.db_select_failed, foundedVector.error.message)
-				if(foundedVector.data && foundedVector.data.length > 0 && foundedVector.data[0].user_id === userId){
-					logger.info(`Profile picture of user ${userId} already exists in database. User ${userId} is already the owner.`)
+				if(foundedVector.data && foundedVector.data.length > 0 && foundedVector.data[0].user_id === user.id){
+					logger.info(`Profile picture of user ${user.id} already exists in database. User ${user.id} is already the owner.`)
 					return { isUnique: true, vectorsId: [] }
 				}
 			}
@@ -48,8 +59,9 @@ export const checkIsDuplicate = async (
 				const vector = vectorsArray[i]
 				vectors.push({
 					vector: JSON.stringify(vector),
-					post_id: postId,
-					user_id: userId,
+					post_id: (post && post.id) ? post.id : null,
+					user_id: (user && user.id) ? user.id : null,
+					file_url: fileUrl,
 				})
 			}
 			const insertResponse = await supabaseService
@@ -80,22 +92,22 @@ export const checkIsDuplicate = async (
 	}
 
 	/** Post vectors response */
-	if (postId && vectorsId.length === DIHEDRAL_AMOUNT) {
+	if (post && post.id && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const postDuplicateCount = await supabaseService.rpc('get_post_duplicate_count', {
-			p_post_id: postId,
+			p_post_id: post.id,
 			p_threshold: DISTANCE_THRESHOLD,
 		})
-		logger.info(`Media of post ${postId} have ${postDuplicateCount.data} duplicate vectors.`)
+		logger.info(`Media of post ${post.id} have ${postDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: postDuplicateCount.data === 0, vectorsId }
 	}
 
 	/** User vectors response */
-	if (userId && vectorsId.length === DIHEDRAL_AMOUNT) {
+	else if (user && user.id && vectorsId.length === DIHEDRAL_AMOUNT) {
 		const userDuplicateCount = await supabaseService.rpc('get_user_duplicate_count', {
-			p_user_id: userId,
+			p_user_id: user.id,
 			p_threshold: DISTANCE_THRESHOLD,
 		})
-		logger.info(`Media of user ${userId} have ${userDuplicateCount.data} duplicate vectors.`)
+		logger.info(`Media of user ${user.id} have ${userDuplicateCount.data} duplicate vectors.`)
 		return { isUnique: userDuplicateCount.data === 0, vectorsId }
 	}
 
