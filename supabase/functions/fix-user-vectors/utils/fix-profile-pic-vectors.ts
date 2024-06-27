@@ -17,6 +17,7 @@ export const fixProfilePicVectors = async ({ user, vectors, supabase, logger }: 
 	}
 
 	/** Update vectors */
+	const idList: number[] = []
 	for (const vector of vectors) {
 		if (!vector.file_url || vector.file_url === '') {
 			const { data, error } = await supabase
@@ -34,11 +35,12 @@ export const fixProfilePicVectors = async ({ user, vectors, supabase, logger }: 
 			}
 			else {
 				for (const media_vector of data) {
-					logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+					idList.push(media_vector.id)
 				}
 			}
 		}
 	}
+	if (idList.length > 0) logger.success(`Vectors ${idList.toString()} updated with file_url: ${file_url}`)
 }
 
 export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, logger }: FixProfilePicVectorsParams) => {
@@ -46,6 +48,7 @@ export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, lo
 	const notes: string = VectorType.profile_pic_original
 
 	/** Update vectors */
+	const idList: number[] = []
 	for (const vector of vectors) {
 		if (!vector.file_url || vector.file_url === '') {
 			const { data, error } = await supabase
@@ -63,9 +66,10 @@ export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, lo
 			}
 			else {
 				for (const media_vector of data) {
-					logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+					idList.push(media_vector.id)
 				}
 			}
 		}
 	}
+	if (idList.length > 0) logger.success(`Vectors ${idList.toString()} updated with file_url: ${file_url}`)
 }
