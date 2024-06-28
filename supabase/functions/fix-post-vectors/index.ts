@@ -2,6 +2,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { compareAndExtractSameVectors } from '../utils/functions/compare-vectors.ts'
+import { generateVectors } from '../utils/functions/generate-vectors.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord } from '../utils/types/common-types.ts'
 import { fixPostVectors } from './utils/fix-post-vectors.ts'
@@ -36,32 +37,16 @@ Deno.serve(async (req) => {
 				if (vectors.length >= DIHEDRAL_AMOUNT) {
 					/** Generate file vectors */
 					let newVectors: number[][] = []
-
-					const { data, error } = await supabaseService.functions.invoke('create-vectors-from-url', {
-						body: { url: post.media_url, table: 'post' },
-					})
-					if (data && (!error && !data.error)) {
-						newVectors = data as number[][]
-					}	else if (error || data?.error) {
-						// const e =  error || data?.error
-						// return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
-						const { data, error } = await supabaseService.functions.invoke('create-vectors-from-signed-url', {
-							body: { url: post.media_url, table: 'post' },
-						})
-						if (data && (!error && !data.error)) {
-							newVectors = data as number[][]
-						}
-						if (error || data?.error) {
-							const e =  error || data?.error
-							return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
-						}
-
+					try {
+						newVectors = await generateVectors({ url: post.media_url, table: 'post' })
+					} catch (e) {
+						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
 					}
 					logger.debug({ newVectors })
 
 					/** Compare vectors and just keep them the sames */
 					const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
-					logger.debug({ vectorsToFix })
+					logger.debug(`${vectorsToFix.length} vectors to fix: ${vectorsToFix.map(v => v.id).join(',').toString()}`)
 
 					/** Fix vectors */
 					if (vectorsToFix && vectorsToFix.length > 0) {
@@ -77,14 +62,34 @@ Deno.serve(async (req) => {
 					}
 				}
 
-				/** less than 8 vectors */
+				/** Less than 8 vectors */
 				else if (vectors && vectors.length < DIHEDRAL_AMOUNT && vectors.length > 0) {
 					return logger.fatalError(ErrorCodes.media_vector_bad_dihedral, `media_url from post ${post.id} has less than ${DIHEDRAL_AMOUNT} vectors.`)
 				}
 
 				/** No vectors */
 				else if (!vectors || vectors.length === 0) {
-					logger.info(`media_url from post ${post.id} has no vectors to update.`)
+					/** Generate file vectors */
+					let newVectors: number[][] = []
+					try {
+						newVectors = await generateVectors({ url: post.media_url, table: 'post' })
+					} catch (e) {
+						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
+					}
+					logger.debug({ newVectors })
+
+					if (newVectors && newVectors.length > 0) {
+						/** Insert new vectors */
+						const vectorsInserted = await insertNewPostVectors({ post, newVectors, supabase: supabaseService, logger })
+						logger.debug({ vectorsInserted })
+						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
+							logger.success(`Post ${post.id} has been fixed.`)
+						} else {
+							logger.error(ErrorCodes.media_vector_insert_failed, `Post ${post.id} has not been fixed.`)
+						}
+					} else {
+						logger.error(ErrorCodes.media_vector_update_failed, `Post ${post.id} has no vector to update.`)
+					}
 				}
 			} else {
 				logger.info(`Post ${post.id} has already been fixed.`)

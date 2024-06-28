@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
 			do {
 				for (const post of posts) {
-					logger.debug({ id: post.id, media_url: post.media_url })
+					logger.info({ id: post.id, media_url: post.media_url })
 
 					/** If media_url */
 					if (post.media_url &&	post.media_url !== '') {

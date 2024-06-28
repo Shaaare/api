@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
 			do {
 				for (const user of users) {
-					logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
+					logger.info({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
 
 					/** If profile_pic || profile_pic_original */
 					if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {

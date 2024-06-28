@@ -40,7 +40,7 @@ export const fixProfilePicVectors = async ({ user, vectors, supabase, logger }: 
 			}
 		}
 	}
-	if (idList.length > 0) logger.success(`Vectors ${idList.toString()} updated with file_url: ${file_url}`)
+	if (idList.length > 0) logger.success(`Vector(s) ${idList.toString()} updated file_url with: ${file_url}`)
 }
 
 export const fixProfilePicOriginalVectors = async ({ user, vectors, supabase, logger }: FixProfilePicVectorsParams) => {

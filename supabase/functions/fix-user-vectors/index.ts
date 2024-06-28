@@ -10,6 +10,7 @@ import { insertNewProfilePicVectors } from './utils/insert-new-profile-pic-vecto
 import { insertNewProfilePicOriginalVectors } from './utils/insert-new-profile-pic-vectors.ts'
 import { getUserProfilePicFixedVectors } from './utils/get-user-vectors.ts'
 import { getUserProfilePicOriginalFixedVectors } from './utils/get-user-vectors.ts'
+import { generateVectors } from '../utils/functions/generate-vectors.ts'
 
 const DIHEDRAL_AMOUNT = Number(Deno.env.get('PDQHASH_DIHEDRAL_AMOUNT')) || 8
 
@@ -39,21 +40,18 @@ Deno.serve(async (req) => {
 
 				const vectors = await getUserVectors({ user, supabase: supabaseService, logger })
 				if (vectors.length >= DIHEDRAL_AMOUNT) {
-				/** Generate file vectors */
-					const { data, error } = await supabaseService.functions.invoke('create-vectors-from-url', {
-						body: { url: user.profile_pic, table: 'user' },
-					})
-					if (error || data?.error) {
-						const e =  error || data?.error
+					/** Generate vectors */
+					let newVectors: number[][] = []
+					try {
+						newVectors = await generateVectors({ url: user.profile_pic, table: 'user' })
+					} catch (e) {
 						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
 					}
-					logger.debug({ newVectors: data })
-					const newVectors =  data ? data as number[][] : []
 
 					if (newVectors.length === DIHEDRAL_AMOUNT) {
 					/** Compare vectors and just keep them the sames */
 						const vectorsToFix = compareAndExtractSameVectors({ vectors, newVectors })
-						logger.debug({ vectorsToFix })
+						logger.debug(`${vectorsToFix.length} vectors to fix: ${vectorsToFix.map(v => v.id).join(',').toString()}`)
 
 						/** Fix vectors */
 						if (vectorsToFix.length > 0) {
@@ -81,7 +79,26 @@ Deno.serve(async (req) => {
 
 				/** No vectors */
 				else if (vectors.length === 0) {
-					logger.info(`profile_pic from user ${user.id} has no vectors to update.`)
+					/** Generate vectors */
+					let newVectors: number[][] = []
+					try {
+						newVectors = await generateVectors({ url: user.profile_pic, table: 'user' })
+					} catch (e) {
+						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
+					}
+
+					if (newVectors && newVectors.length > 0) {
+						/** Insert new vectors */
+						const vectorsInserted = await insertNewProfilePicVectors({ user, newVectors, supabase: supabaseService, logger })
+						logger.debug({ vectorsInserted })
+						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
+							logger.success(`profile_pic from user ${user.id} has been fixed.`)
+						} else {
+							logger.error(ErrorCodes.media_vector_insert_failed, `profile_pic from user ${user.id} has not been fixed.`)
+						}
+					} else {
+						logger.info(`profile_pic from user ${user.id} has no vectors to update.`)
+					}
 				}
 			} else {
 				logger.info(`profile_pic from user ${user.id} has already been fixed.`)
@@ -95,16 +112,13 @@ Deno.serve(async (req) => {
 
 				const vectors = await getUserVectors({ user, supabase: supabaseService, logger })
 				if (vectors.length >= DIHEDRAL_AMOUNT) {
-				/** Generate file vectors */
-					const { data, error } = await supabaseService.functions.invoke('create-vectors-from-url', {
-						body: { url: user.profile_pic, table: 'user' },
-					})
-					if (error || data?.error) {
-						const e =  error || data?.error
+					/** Generate file vectors */
+					let newVectors: number[][] = []
+					try {
+						newVectors = await generateVectors({ url: user.profile_pic_original, table: 'user' })
+					} catch (e) {
 						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
 					}
-					logger.debug({ newVectors: data })
-					const newVectors =  data ? data as number[][] : []
 
 					if (newVectors.length === DIHEDRAL_AMOUNT) {
 					/** Compare vectors and just keep them the sames */
@@ -137,7 +151,26 @@ Deno.serve(async (req) => {
 
 				/** No vectors */
 				else if (vectors.length === 0) {
-					logger.info(`profile_pic_original from user ${user.id} has no vectors to update.`)
+					/** Generate file vectors */
+					let newVectors: number[][] = []
+					try {
+						newVectors = await generateVectors({ url: user.profile_pic_original, table: 'user' })
+					} catch (e) {
+						return logger.fatalError(ErrorCodes.media_vector_update_failed, e as Error)
+					}
+
+					if (newVectors && newVectors.length > 0) {
+						/** Insert new vectors */
+						const vectorsInserted = await insertNewProfilePicOriginalVectors({ user, newVectors, supabase: supabaseService, logger })
+						logger.debug({ vectorsInserted })
+						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
+							logger.success(`profile_pic_original from user ${user.id} has been fixed.`)
+						} else {
+							logger.error(ErrorCodes.media_vector_insert_failed, `profile_pic_original from user ${user.id} has not been fixed.`)
+						}
+					} else {
+						logger.info(`profile_pic_original from user ${user.id} has no vectors to update.`)
+					}
 				}
 			} else {
 				logger.info(`profile_pic_original from user ${user.id} has already been fixed.`)

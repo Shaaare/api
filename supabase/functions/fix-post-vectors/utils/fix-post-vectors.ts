@@ -13,6 +13,7 @@ type FixPostVectorsParams = {
 
 export const fixPostVectors = async ({ post, vectors, supabase, logger }: FixPostVectorsParams) => {
 	if (post.media_url && post.media_url !== '') {
+		const idList: number[] = []
 		for (const vector of vectors) {
 			const { data, error } = await supabase
 				.from('media_vector')
@@ -22,7 +23,7 @@ export const fixPostVectors = async ({ post, vectors, supabase, logger }: FixPos
 				})
 				.eq('id', vector.id)
 				.select()
-			logger.debug({ data, error })
+
 			if (error) {
 				logger.error(ErrorCodes.media_vector_update_failed, error)
 				logger.error(ErrorCodes.media_vector_update_failed, `file_url from vector ${vector.id} not updated.`)
@@ -32,9 +33,10 @@ export const fixPostVectors = async ({ post, vectors, supabase, logger }: FixPos
 			}
 			else {
 				for (const media_vector of data) {
-					logger.success(`file_url from vector ${media_vector.id} updated with: ${media_vector.file_url}`)
+					idList.push(media_vector.id)
 				}
 			}
 		}
+		if (idList.length > 0) logger.success(`Vector(s) ${idList.toString()} updated file_url with: ${post.media_url}`)
 	}
 }
