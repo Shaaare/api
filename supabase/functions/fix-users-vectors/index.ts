@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
 			do {
 				for (const user of users) {
-					logger.debug({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
+					logger.info({ id: user.id, profile_pic: user.profile_pic, original: user.profile_pic_original })
 
 					/** If profile_pic || profile_pic_original */
 					if ((user.profile_pic &&	user.profile_pic !== '') || (user.profile_pic_original && user.profile_pic_original !== '')) {
@@ -56,9 +56,11 @@ Deno.serve(async (req) => {
 							errors++
 							logger.error(ErrorCodes.media_vector_update_failed, error)
 						} else {
+							logger.success(`User ${user.id} vectors fixed.`)
 							success++
 						}
 					} else {
+						logger.debug(`User ${user.id} skipped.`)
 						if (!user.profile_pic || user.profile_pic === '') logger.warn(ErrorCodes.profile_pic_not_found, `User ${user.id} has no profile_pic.`)
 						if (!user.profile_pic_original || user.profile_pic_original === '') logger.warn(ErrorCodes.profile_pic_original_not_found, `User ${user.id} has no profile_pic_original.`)
 						skipped++

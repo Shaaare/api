@@ -28,6 +28,7 @@ export enum ErrorCodes {
 	kyc_update_failed = 'kyc/update-failed', /** KYC update: execution as faild */
 	media_vector_bad_dihedral = 'media-vector/bad-dihedral', /** Media vector bad dihedral */
 	media_vector_delete_failed = 'media-vector/delete-failed', /** Media vector delete failed */
+	media_vector_insert_failed = 'media-vector/insert-failed', /** Media vector insert failed */
 	media_vector_not_found = 'media-vector/not-found', /** Media vector not found */
 	media_vector_update_failed = 'media-vector/update-failed', /** Media vector update failed */
 	moderation_failed = 'moderation/failed', /** The media failed the moderation validation */
