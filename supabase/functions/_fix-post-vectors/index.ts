@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
 						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
 							logger.success(`Post ${post.id} has been fixed.`)
 						} else {
-							logger.error(ErrorCodes.media_vector_insert_failed, `Post ${post.id} has not been fixed.`)
+							return logger.fatalError(ErrorCodes.media_vector_insert_failed, `Post ${post.id} has not been fixed.`)
 						}
 					}
 				}
@@ -85,10 +85,10 @@ Deno.serve(async (req) => {
 						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
 							logger.success(`Post ${post.id} has been fixed.`)
 						} else {
-							logger.error(ErrorCodes.media_vector_insert_failed, `Post ${post.id} has not been fixed.`)
+							return logger.fatalError(ErrorCodes.media_vector_insert_failed, `Post ${post.id} has not been fixed.`)
 						}
 					} else {
-						logger.error(ErrorCodes.media_vector_update_failed, `Post ${post.id} has no vector to update.`)
+						return logger.fatalError(ErrorCodes.media_vector_update_failed, `Post ${post.id} has no vector to update.`)
 					}
 				}
 			} else {

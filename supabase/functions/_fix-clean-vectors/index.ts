@@ -16,7 +16,6 @@ Deno.serve(async (req) => {
 			.from('media_vector')
 			.delete()
 			.is('file_url', null)
-			.not('user_id', 'is', null)
 			.select()
 
 		if (response.error) return logger.fatalError(ErrorCodes.post_not_found, response.error)

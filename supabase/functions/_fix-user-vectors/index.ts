@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
 							if (originalVectorsInserted.length === DIHEDRAL_AMOUNT) {
 								logger.success(`profile_pic_original from user ${user.id} has been fixed.`)
 							} else {
-								logger.error(ErrorCodes.media_vector_insert_failed, `profile_pic_original from user ${user.id} has not been fixed.`)
+								return logger.fatalError(ErrorCodes.media_vector_insert_failed, `profile_pic_original from user ${user.id} has not been fixed.`)
 							}
 						}
 					} else {
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
 						if (vectorsInserted && vectorsInserted.length === DIHEDRAL_AMOUNT) {
 							logger.success(`profile_pic_original from user ${user.id} has been fixed.`)
 						} else {
-							logger.error(ErrorCodes.media_vector_insert_failed, `profile_pic_original from user ${user.id} has not been fixed.`)
+							return logger.fatalError(ErrorCodes.media_vector_insert_failed, `profile_pic_original from user ${user.id} has not been fixed.`)
 						}
 					} else {
 						logger.info(`profile_pic_original from user ${user.id} has no vectors to update.`)

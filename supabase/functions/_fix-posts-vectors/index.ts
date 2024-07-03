@@ -30,11 +30,11 @@ Deno.serve(async (req) => {
 				.gte('id', offset)
 				.order('id', { ascending: true })
 
-			if (response.error) {
+			if (response && response.error) {
 				return logger.fatalError(ErrorCodes.post_not_found, response.error)
-			} else if (!response.data || response.data.length === 0) {
+			} else if (!response || !response.data || response.data.length === 0) {
 				return logger.fatalError(ErrorCodes.post_not_found)
-			} else {
+			} else if (response && response.data) {
 				posts = response.data
 			}
 
@@ -51,12 +51,18 @@ Deno.serve(async (req) => {
 								{ body: { post } },
 							)
 						logger.debug({ response })
-						const { error } = response.data
-						if (error) {
-							errors++
-							logger.error(ErrorCodes.media_vector_update_failed, error)
+						if (response && response.data) {
+							const { error } = response.data
+							if (error) {
+								errors++
+								logger.error(ErrorCodes.media_vector_update_failed, error)
+							} else {
+								success++
+								logger.success(`Post ${post.id} vectors fixed.`)
+							}
 						} else {
-							success++
+							errors++
+							logger.error(ErrorCodes.media_vector_update_failed, `Fix post ${post.id} vectors failed.`)
 						}
 					} else {
 						skipped++
