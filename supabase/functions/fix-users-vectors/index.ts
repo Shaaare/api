@@ -30,11 +30,11 @@ Deno.serve(async (req) => {
 				.gte('id', offset)
 				.order('id', { ascending: true })
 
-			if (response.error) {
+			if (response && response.error) {
 				return logger.fatalError(ErrorCodes.user_not_found, response.error)
-			} else if (!response.data || response.data.length === 0) {
+			} else if (!response || !response.data || response.data.length === 0) {
 				return logger.fatalError(ErrorCodes.user_not_found)
-			} else {
+			} else if (response && response.data) {
 				users = response.data
 			}
 
@@ -51,13 +51,18 @@ Deno.serve(async (req) => {
 								{ body: { user } },
 							)
 						logger.debug({ response })
-						const { error } = response.data
-						if (error) {
-							errors++
-							logger.error(ErrorCodes.media_vector_update_failed, error)
+						if (response && response.data) {
+							const { error } = response.data
+							if (error) {
+								errors++
+								logger.error(ErrorCodes.media_vector_update_failed, error)
+							} else {
+								logger.success(`User ${user.id} vectors fixed.`)
+								success++
+							}
 						} else {
-							logger.success(`User ${user.id} vectors fixed.`)
-							success++
+							errors++
+							logger.error(ErrorCodes.media_vector_update_failed, `Fix user ${user.id} vectors failed.`)
 						}
 					} else {
 						logger.debug(`User ${user.id} skipped.`)
