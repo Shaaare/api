@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
 	if (!postDeleted) return logger.fatalError(ErrorCodes.db_delete_failed, `Post ${id} not deleted.`)
 
 	/** Delete file */
-	const isDeleted = await deleteImage({ path, supabase, logger })
+	const isDeleted = await deleteImage({ url: path, type: 'post', supabase, logger })
 	if (!isDeleted) logger.error(ErrorCodes.storage_error, `Media ${path} not deleted.`)
 
 	logger.success(`Post ${id} deleted.`)

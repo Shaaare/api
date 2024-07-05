@@ -6,6 +6,7 @@ import { INotationRequest } from './index.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
 import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
+import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts';
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 
@@ -117,13 +118,13 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			if (profile_pic) {
 				try {
 					/** Delete vectors */
-					const isDeleted = await deleteImage({
-						url: profile_pic,
-						type: table,
+					const isDeleted = await deleteProfilePictureVectors({
+						userId: id,
+						path: profile_pic,
 						supabase: supabaseService,
 						logger,
 					})
-					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No profile_pic vectors of user ${id} could be deleted.`)
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of profile_pic from user ${id} could be deleted.`)
 
 					/** Delete file */
 					await deleteImage({
