@@ -125,7 +125,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 						logger,
 					})
 					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of profile_pic from user ${id} could be deleted.`)
+				} catch (e) {
+					logger.error(ErrorCodes.media_vector_delete_failed, e)
+				}
 
+				try {
 					/** Delete file */
 					await deleteImage({
 						url: profile_pic,
