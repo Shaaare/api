@@ -5,7 +5,7 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
-import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts';
+import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
 
 export const userPictureHandler = async (
 	userRecord: UserRecord,

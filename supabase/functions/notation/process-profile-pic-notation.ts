@@ -6,7 +6,7 @@ import { INotationRequest } from './index.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
 import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
-import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts';
+import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
 

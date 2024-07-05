@@ -3,6 +3,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
+import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
 import { retrieveMediaPath } from '../utils/functions/retrieve-media-path.ts'
 
 /** @dev !!! Don't deploy !!! Use for local dev only */
@@ -47,6 +48,10 @@ Deno.serve(async (req) => {
 	const postDeleted = deleteResponse.data[0]
 	logger.debug(postDeleted)
 	if (!postDeleted) return logger.fatalError(ErrorCodes.db_delete_failed, `Post ${id} not deleted.`)
+
+	/** Delete vectors */
+	const isVectorsDeleted = await deletePostVectors({ postId: id, path, supabase, logger })
+	if (!isVectorsDeleted) logger.error(ErrorCodes.media_vector_not_found, `No vector of post ${id} could be deleted.`)
 
 	/** Delete file */
 	const isDeleted = await deleteImage({ url: path, type: 'post', supabase, logger })
