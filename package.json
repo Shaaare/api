@@ -8,6 +8,7 @@
     "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
     "fs:permissions": "bash -c 'find . -type d \\( -name .git -o -name node_modules \\) -prune -o -type f -exec chmod 755 {} \\;'",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
+    "genTypes:local": "supabase gen types typescript --db-url postgres://postgres:postgres@localhost:54322/postgres > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",
     "git:hooks:install": "bash scripts/git-hooks-install.sh",
