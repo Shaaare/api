@@ -247,6 +247,51 @@ export type Database = {
           },
         ]
       }
+      rpc: {
+        Row: {
+          chain_id: number | null
+          enabled: boolean | null
+          id: number
+          url: string | null
+          url_fallback_1: string | null
+          url_fallback_2: string | null
+        }
+        Insert: {
+          chain_id?: number | null
+          enabled?: boolean | null
+          id?: never
+          url?: string | null
+          url_fallback_1?: string | null
+          url_fallback_2?: string | null
+        }
+        Update: {
+          chain_id?: number | null
+          enabled?: boolean | null
+          id?: never
+          url?: string | null
+          url_fallback_1?: string | null
+          url_fallback_2?: string | null
+        }
+        Relationships: []
+      }
+      smart_contract_abi: {
+        Row: {
+          abi: string | null
+          fingerprint: string | null
+          id: number
+        }
+        Insert: {
+          abi?: string | null
+          fingerprint?: string | null
+          id?: never
+        }
+        Update: {
+          abi?: string | null
+          fingerprint?: string | null
+          id?: never
+        }
+        Relationships: []
+      }
       terms: {
         Row: {
           created_at: string
@@ -291,6 +336,48 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      token: {
+        Row: {
+          abi: number | null
+          contract_address: string | null
+          enabled: boolean | null
+          id: number
+          meta_transaction: boolean | null
+          rpc: number | null
+        }
+        Insert: {
+          abi?: number | null
+          contract_address?: string | null
+          enabled?: boolean | null
+          id?: never
+          meta_transaction?: boolean | null
+          rpc?: number | null
+        }
+        Update: {
+          abi?: number | null
+          contract_address?: string | null
+          enabled?: boolean | null
+          id?: never
+          meta_transaction?: boolean | null
+          rpc?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abi_fk"
+            columns: ["abi"]
+            isOneToOne: false
+            referencedRelation: "smart_contract_abi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rpc_fk"
+            columns: ["rpc"]
+            isOneToOne: false
+            referencedRelation: "rpc"
             referencedColumns: ["id"]
           },
         ]
@@ -856,3 +943,4 @@ export type Enums<
   : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
     ? PublicSchema["Enums"][PublicEnumNameOrOptions]
     : never
+
