@@ -7,6 +7,7 @@
   "scripts": {
     "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
     "fs:permissions": "bash -c 'find . -type d \\( -name .git -o -name node_modules \\) -prune -o -type f -exec chmod 755 {} \\;'",
+    "genAesKey": "ts-node ./supabase/functions/utils/functions/aes-key-generator.ts",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
     "genTypes:local": "supabase gen types typescript --db-url postgres://postgres:postgres@localhost:54322/postgres > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
@@ -29,6 +30,7 @@
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.0",
-    "supabase": "^1.178.2"
+    "supabase": "^1.178.2",
+    "ts-node": "^10.9.2"
   }
 }
