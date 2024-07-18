@@ -1,26 +1,39 @@
-import * as crypto from 'node:crypto'
+import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto'
+import { Buffer } from 'node:buffer'
 
-const AES_KEY = Deno.env.get('AES_KEY') || null
-const ALGORITHM = 'aes-256-cbc'
+const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
+const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
+const AAD = AES_AAD ? Buffer.from(AES_AAD) : null
+const ALGORITHM = 'aes-256-gcm'
 
-export const encrypt = (url: string): string => {
-	if (!AES_KEY) throw new Error('AES_KEY is not defined.')
+export const encrypt = (data: string): string => {
+	if (!AES_KEY) throw new Error('AES_KEY is not correctly defined.')
+	if (!AAD) throw new Error('AES_AAD is not correctly defined.')
 	const key = Buffer.from(AES_KEY, 'hex')
-	const iv = crypto.randomBytes(16)
-	const cipher = crypto.createCipheriv(ALGORITHM, Buffer.from(key), iv)
-	const encryptedBuffer = cipher.update(url)
-	const encrypted = Buffer.concat([encryptedBuffer, cipher.final()])
-	return iv.toString('hex') + ':' + encrypted.toString('hex')
+	const iv = randomBytes(12) // 96 bits for GCM
+
+	const cipher = createCipheriv(ALGORITHM, key, iv)
+	cipher.setAAD(AAD)
+	let encrypted = cipher.update(data, 'utf8')
+	encrypted = Buffer.concat([encrypted, cipher.final()])
+	const tag = cipher.getAuthTag()
+	return Buffer.concat([iv, encrypted, tag]).toString('hex')
 }
 
-export const decrypt = (encryptedUrl: string): string => {
-	if (!AES_KEY) throw new Error('AES_KEY is not defined.')
+export const decrypt = (data: string): string => {
+	if (!AES_KEY) throw new Error('AES_KEY is not correctly defined.')
+	if (!AAD) throw new Error('AES_AAD is not correctly defined.')
 	const key = Buffer.from(AES_KEY, 'hex')
-	const textParts = encryptedUrl.split(':')
-	const iv = Buffer.from(textParts.shift()!, 'hex')
-	const encryptedText = Buffer.from(textParts.join(':'), 'hex')
-	const decipher = crypto.createDecipheriv(ALGORITHM, Buffer.from(key), iv)
-	const  encryptedBuffer = decipher.update(encryptedText)
-	const decrypted = Buffer.concat([encryptedBuffer, decipher.final()])
-	return decrypted.toString()
+
+	const dataBuffer = Buffer.from(data, 'hex')
+	const iv = Buffer.from(dataBuffer.subarray(0, 12)) // Les 12 premiers octets sont l'IV
+	const tag = Buffer.from(dataBuffer.subarray(dataBuffer.length - 16)) // Les 16 derniers octets sont le tag
+	const encryptedText = Buffer.from(dataBuffer.subarray(12, dataBuffer.length - 16)) // Le reste est le texte chiffré
+
+	const decipher = createDecipheriv(ALGORITHM, key, iv)
+	decipher.setAAD(AAD)
+	decipher.setAuthTag(tag)
+	let decrypted = decipher.update(encryptedText)
+	decrypted = Buffer.concat([decrypted, decipher.final()])
+	return decrypted.toString('utf8')
 }
