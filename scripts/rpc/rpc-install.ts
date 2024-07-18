@@ -1,0 +1,126 @@
+import { config } from 'dotenv'
+import { JsonRpcProvider } from 'ethers'
+import { createClient } from '@supabase/supabase-js'
+import { Database } from '../../supabase/functions/utils/database/types/database.types'
+
+const { parsed, error } = config({ path: 'supabase/functions/.env' })
+
+if (error) throw new Error(error.message)
+if (!parsed) throw new Error('No .env file found')
+
+const SUPABASE_URL = parsed.API_URL || null
+const SUPABASE_SERVICE_ROLE_KEY = parsed.SUPABASE_SERVICE_ROLE_KEY || null
+const BLOCKCHAIN_MATIC_PROVIDER_URI = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI || null
+const BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 || null
+const BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 || null
+
+type CheckFallbacksParams = {
+  provider: JsonRpcProvider
+  fallbacks: string[]
+}
+
+const checkFallbacks = async ({ provider, fallbacks }: CheckFallbacksParams): Promise<boolean> => {
+	let isChecked = true
+	const network = await provider.getNetwork()
+	const chainId = network.chainId
+	for (const fallback of fallbacks) {
+		console.info(`Fallback:`, fallback)
+		if (fallback) {
+			try {
+				const fallbackProvider = new JsonRpcProvider(fallback)
+				const network = await fallbackProvider.getNetwork()
+				const fallbackChainId = network.chainId
+				console.debug(`Fallback chainId:`, fallbackChainId)
+				if (chainId !== fallbackChainId) {
+					isChecked = false
+					break
+				}
+			} catch (e) {
+				console.error(`🔴`, e)
+				isChecked = false
+				break
+			}
+		}
+	}
+	return isChecked
+
+}
+
+const main = async () => {
+	if (!SUPABASE_URL) throw new Error('SUPABASE_URL is not defined.')
+	if (!SUPABASE_SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not defined.')
+	if (!BLOCKCHAIN_MATIC_PROVIDER_URI) throw new Error('BLOCKCHAIN_MATIC_PROVIDER_URI is not defined.')
+	const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
+	const network = await provider.getNetwork()
+	const chainId = parseInt(network.chainId.toString())
+
+	/** Check Fallbacks RPC */
+	const fallbacks: string[] = []
+	if (BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1) fallbacks.push(BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1)
+	if (BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2) fallbacks.push(BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2)
+	const isFallbacksChecked = await checkFallbacks({ provider, fallbacks })
+	if (!isFallbacksChecked) throw new Error(`🔴 Fallbacks RPC are not the same chainId. Main RPC chain id: ${chainId}`)
+
+	/** Get rpc whith the same chainId in database */
+	let isAlreadyAdded = false
+	const supabaseService = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+	const { data, error } = await supabaseService
+		.from('rpc')
+		.select('*')
+		.eq('chain_id', chainId)
+	if (error) throw new Error(error.message)
+	if (!data) throw new Error('No data found')
+	if (data.length > 0) isAlreadyAdded = true
+
+	/** Add new RPC */
+	if (!isAlreadyAdded) {
+		const { data, error } = await supabaseService
+			.from('rpc')
+			.insert([
+				{
+					chain_id: chainId,
+					url: BLOCKCHAIN_MATIC_PROVIDER_URI,
+					url_fallback_1: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1,
+					url_fallback_2: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2,
+					enabled: true,
+				},
+			])
+			.select()
+
+		if (error) throw new Error(error.message)
+		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
+		if (data.length > 0) {
+			for (const rpc of data) {
+				console.log(`🟢 New RPC inserted with id: ${rpc.id}`)
+			}
+		}
+	}
+
+	/** Update RPC */
+	else {
+		const { data, error } = await supabaseService
+			.from('rpc')
+			.update({
+				url: BLOCKCHAIN_MATIC_PROVIDER_URI,
+				url_fallback_1: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1,
+				url_fallback_2: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2,
+				enabled: true,
+			})
+			.eq('chain_id', chainId)
+			.select()
+
+		if (error) throw new Error(error.message)
+		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
+		if (data.length > 0) {
+			for (const rpc of data) {
+				console.log(`🟢 RPC for network ${chainId} updated with id: ${rpc.id}`)
+			}
+		}
+	}
+}
+
+main()
+	.then()
+	.catch((e) => {
+		console.error(`🔴`, e)
+	})
