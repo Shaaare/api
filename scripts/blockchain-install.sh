@@ -32,6 +32,9 @@ fi
 # Install RPC functions
 ts-node $SCRIPT_DIR/blockchain/rpc-install.ts
 
+# Install XKO Token
+ts-node $SCRIPT_DIR/blockchain/xko-token-install.ts
+
 # Remove SUPABASE_SERVICE_ROLE_KEY in .env file
 if [ "$IS_ROLE_KEY_EXIST" = false ]; then
   # Creating a temporary file without the SUPABASE_SERVICE_ROLE_KEY line
