@@ -96,7 +96,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 New RPC inserted with id: ${rpc.id}`)
+				console.log(`🟢 New RPC ${rpc.id} inserted for chain id: ${chainId}`)
 			}
 		}
 	}
@@ -118,7 +118,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 RPC for network ${chainId} updated with id: ${rpc.id}`)
+				console.log(`🟢 RPC ${rpc.id} for network ${chainId} updated.`)
 			}
 		}
 	}

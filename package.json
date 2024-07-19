@@ -12,6 +12,7 @@
     "genTypes:local": "supabase gen types typescript --db-url postgres://postgres:postgres@localhost:54322/postgres > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",
+    "getEnv:prod": "doppler setup -p shaaare-api -c prod && doppler configure && npm run getEnv",
     "git:hooks:install": "bash scripts/git-hooks-install.sh",
     "lint": "eslint ./supabase --ext .ts",
     "lint:fix": "eslint ./supabase --ext .ts --fix",

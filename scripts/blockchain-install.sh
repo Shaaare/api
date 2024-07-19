@@ -2,14 +2,27 @@ SCRIPT_DIR=$(dirname "$0")
 
 # Check .env file
 ENV_FILE="$SCRIPT_DIR/../supabase/functions/.env"
+IS_ENV_FILE_EXIST=false
+if [ -f "$ENV_FILE" ]; then
+  IS_ENV_FILE_EXIST=true
+fi
+
+if [ "$IS_ENV_FILE_EXIST" = false ]; then
+  echo "⚠️⚠️⚠️ Generate \".env\" after execute this script. ⚠️⚠️⚠️"
+  echo "To fix:"
+  echo "  > for prod: npm run genEnv:prod"
+  echo "  > for dev : npm run genEnv:dev"
+  exit 1
+fi
+
 echo "env file: $ENV_FILE"
 KEY="SUPABASE_SERVICE_ROLE_KEY"
-IS_EXIST=false
+IS_ROLE_KEY_EXIST=false
 # Check if SUPABASE_SERVICE_ROLE_KEY already exists in the .env file
 if grep -q "^$KEY=" "$ENV_FILE"; then
-  IS_EXIST=true
+  IS_ROLE_KEY_EXIST=true
 fi
-if [ "$IS_EXIST" = false ]; then
+if [ "$IS_ROLE_KEY_EXIST" = false ]; then
   # Add Service Role Key in .env file
   echo "Supabase Service Role Key:"
   read -s SERVICE_ROLE
@@ -18,3 +31,9 @@ fi
 
 # Install RPC functions
 ts-node $SCRIPT_DIR/blockchain/rpc-install.ts
+
+# Remove SUPABASE_SERVICE_ROLE_KEY in .env file
+if [ "$IS_ROLE_KEY_EXIST" = false ]; then
+  # Creating a temporary file without the SUPABASE_SERVICE_ROLE_KEY line
+  grep -v "^$KEY=" "$ENV_FILE" > "$ENV_FILE.tmp" && mv "$ENV_FILE.tmp" "$ENV_FILE"
+fi
