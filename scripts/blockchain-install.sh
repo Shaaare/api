@@ -17,4 +17,4 @@ if [ "$IS_EXIST" = false ]; then
 fi
 
 # Install RPC functions
-ts-node $SCRIPT_DIR/rpc/rpc-install.ts
+ts-node $SCRIPT_DIR/blockchain/rpc-install.ts

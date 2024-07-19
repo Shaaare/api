@@ -1,12 +1,14 @@
 import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 
-const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
-const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
-const AAD = AES_AAD ? Buffer.from(AES_AAD) : null
+// const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
+// const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
 const ALGORITHM = 'aes-256-gcm'
 
-export const encrypt = (data: string): string => {
+type EncryptParams = { data: string, AES_KEY: string | null, AES_AAD: string | null }
+
+export const encrypt = ({ data, AES_KEY, AES_AAD }: EncryptParams): string => {
+	const AAD = AES_AAD ? Buffer.from(AES_AAD) : null
 	if (!AES_KEY) throw new Error('AES_KEY is not correctly defined.')
 	if (!AAD) throw new Error('AES_AAD is not correctly defined.')
 	const key = Buffer.from(AES_KEY, 'hex')
@@ -20,7 +22,8 @@ export const encrypt = (data: string): string => {
 	return Buffer.concat([iv, encrypted, tag]).toString('hex')
 }
 
-export const decrypt = (data: string): string => {
+export const decrypt = ({ data, AES_KEY, AES_AAD }: EncryptParams): string => {
+	const AAD = AES_AAD ? Buffer.from(AES_AAD) : null
 	if (!AES_KEY) throw new Error('AES_KEY is not correctly defined.')
 	if (!AAD) throw new Error('AES_AAD is not correctly defined.')
 	const key = Buffer.from(AES_KEY, 'hex')

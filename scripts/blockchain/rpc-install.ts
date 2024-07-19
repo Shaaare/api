@@ -2,12 +2,15 @@ import { config } from 'dotenv'
 import { JsonRpcProvider } from 'ethers'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '../../supabase/functions/utils/database/types/database.types'
+import { encrypt } from '../../supabase/functions/utils/functions/aes-256'
 
 const { parsed, error } = config({ path: 'supabase/functions/.env' })
 
 if (error) throw new Error(error.message)
 if (!parsed) throw new Error('No .env file found')
 
+const AES_KEY = parsed.AES_KEY || null
+const AES_AAD = parsed.AES_AAD || null
 const SUPABASE_URL = parsed.API_URL || null
 const SUPABASE_SERVICE_ROLE_KEY = parsed.SUPABASE_SERVICE_ROLE_KEY || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI || null
@@ -24,13 +27,11 @@ const checkFallbacks = async ({ provider, fallbacks }: CheckFallbacksParams): Pr
 	const network = await provider.getNetwork()
 	const chainId = network.chainId
 	for (const fallback of fallbacks) {
-		console.info(`Fallback:`, fallback)
 		if (fallback) {
 			try {
 				const fallbackProvider = new JsonRpcProvider(fallback)
 				const network = await fallbackProvider.getNetwork()
 				const fallbackChainId = network.chainId
-				console.debug(`Fallback chainId:`, fallbackChainId)
 				if (chainId !== fallbackChainId) {
 					isChecked = false
 					break
@@ -43,7 +44,6 @@ const checkFallbacks = async ({ provider, fallbacks }: CheckFallbacksParams): Pr
 		}
 	}
 	return isChecked
-
 }
 
 const main = async () => {
@@ -72,6 +72,11 @@ const main = async () => {
 	if (!data) throw new Error('No data found')
 	if (data.length > 0) isAlreadyAdded = true
 
+	/** Encryption */
+	const encodedProviderUri = encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI, AES_KEY, AES_AAD })
+	const encodedProviderUriFbp1 = BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 ? encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1, AES_KEY, AES_AAD }) : null
+	const encodedProviderUriFbp2 = BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 ? encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2, AES_KEY, AES_AAD }) : null
+
 	/** Add new RPC */
 	if (!isAlreadyAdded) {
 		const { data, error } = await supabaseService
@@ -79,9 +84,9 @@ const main = async () => {
 			.insert([
 				{
 					chain_id: chainId,
-					url: BLOCKCHAIN_MATIC_PROVIDER_URI,
-					url_fallback_1: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1,
-					url_fallback_2: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2,
+					url: encodedProviderUri,
+					url_fallback_1: encodedProviderUriFbp1,
+					url_fallback_2: encodedProviderUriFbp2,
 					enabled: true,
 				},
 			])
@@ -101,9 +106,9 @@ const main = async () => {
 		const { data, error } = await supabaseService
 			.from('rpc')
 			.update({
-				url: BLOCKCHAIN_MATIC_PROVIDER_URI,
-				url_fallback_1: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1,
-				url_fallback_2: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2,
+				url: encodedProviderUri,
+				url_fallback_1: encodedProviderUriFbp1,
+				url_fallback_2: encodedProviderUriFbp2,
 				enabled: true,
 			})
 			.eq('chain_id', chainId)
