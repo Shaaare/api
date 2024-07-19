@@ -10,6 +10,7 @@ export type VectorInsert = Database['public']['Tables']['media_vector']['Insert'
 export type VectorRecord = Database['public']['Tables']['media_vector']['Row']
 export type TransactionRecord = Database['public']['Tables']['transaction']['Row']
 export type TransactionUpdate = Database['public']['Tables']['transaction']['Update']
+export type RpcRecord = Database['public']['Tables']['rpc']['Row']
 
 /** Enums */
 export enum DeletionReason {

@@ -4,6 +4,7 @@ export enum ErrorCodes {
 	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
+	blockchain_invalid_rpc = 'blockchain/invalid-rpc', /** Blockchain RPC: invalid */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
 	blockchain_wallet_not_found = 'blockchain/wallet-not-found', /** Blockchain wallet: not found */
