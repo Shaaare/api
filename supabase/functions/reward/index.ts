@@ -1,7 +1,6 @@
 import { isAddress, parseEther } from 'npm:ethers@6.12.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
@@ -12,7 +11,9 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
 
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
 
@@ -138,7 +139,14 @@ Deno.serve(async (req) => {
 			}
 
 			/** XKO Transfert */
-			const xko = new XKOContract(logger)
+			const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
+			if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
+			const xko = new Token({
+				token: tokenData,
+				rpc: tokenData.rpc,
+				smartContractAbi: tokenData.smart_contract_abi,
+				logger,
+			})
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())
 			const tx = await xko.transfer(xkoRelayer, to, amountBigint)

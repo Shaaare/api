@@ -3,11 +3,11 @@ import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
@@ -50,7 +50,7 @@ const verifySignature = ({
 
 	const domain: ethers.TypedDataDomain = {
 		name: tokenName,
-		version: XKOContract.EIP721_VERSION,
+		version: Token.EIP712_VERSION,
 		chainId,
 		verifyingContract: contractAddress,
 	}
@@ -178,7 +178,14 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		/** XKO Contract */
-		const xko = new XKOContract(logger)
+		const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
+		if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
+		const xko = new Token({
+			token: tokenData,
+			rpc: tokenData.rpc,
+			smartContractAbi: tokenData.smart_contract_abi,
+			logger,
+		})
 		const name = await xko.name()
 		const chainId = await xko.chainId()
 

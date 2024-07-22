@@ -3,8 +3,8 @@ import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { initFallbackProvider } from '../utils/blockchain/functions/init-fallback-provider.ts'
+import { getProviders, getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
@@ -49,7 +49,14 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		let nonce: bigint | undefined | null
-		const xko = new XKOContract(logger)
+		const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
+		if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
+		const xko = new Token({
+			token: tokenData,
+			rpc: tokenData.rpc,
+			smartContractAbi: tokenData.smart_contract_abi,
+			logger,
+		})
 		nonce = await xko.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 		logger.debug(`Blockchain nonce: ${nonce}`)
@@ -62,7 +69,8 @@ Deno.serve(async (req) => {
 			.eq('status', 'pending')
 			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
-			const provider = initFallbackProvider()
+			const providers = getProviders(tokenData.rpc)
+			const provider = initFallbackProvider({ providers })
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {

@@ -4,9 +4,11 @@ import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
 import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
+
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
 type FailedRewardParams = {
   data: TransactionRecord
@@ -27,9 +29,18 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 	if (data.hash.toLowerCase() !== hash.toLowerCase()) throw new Error(`Transaction ${hash} not found in database.`)
 	if (!data.amount || data.amount <= 0) throw new Error(`Transaction ${hash} amount is invalid.`)
 	if (!data.to || !isAddress(data.to)) throw new Error(`Transaction ${hash} to address is invalid.`)
+	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
+		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** XKO Transfer */
-	const xko = new XKOContract(logger)
+	const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
+	if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
+	const xko = new Token({
+		token: tokenData,
+		rpc: tokenData.rpc,
+		smartContractAbi: tokenData.smart_contract_abi,
+		logger,
+	})
 	const amountBigint = parseEther(data.amount.toString())
 	const retryTx = await xko.transfer(xkoRelayer, data.to, amountBigint)
 	if (!retryTx) {
