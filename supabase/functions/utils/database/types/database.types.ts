@@ -247,6 +247,27 @@ export type Database = {
           },
         ]
       }
+      relayer: {
+        Row: {
+          address: string | null
+          id: number
+          name: string | null
+          private_key: string | null
+        }
+        Insert: {
+          address?: string | null
+          id?: never
+          name?: string | null
+          private_key?: string | null
+        }
+        Update: {
+          address?: string | null
+          id?: never
+          name?: string | null
+          private_key?: string | null
+        }
+        Relationships: []
+      }
       rpc: {
         Row: {
           chain_id: number | null
@@ -347,7 +368,10 @@ export type Database = {
           enabled: boolean | null
           id: number
           meta_transaction: boolean | null
+          name: string | null
+          relayer: number | null
           rpc: number | null
+          symbol: string | null
         }
         Insert: {
           abi?: number | null
@@ -355,7 +379,10 @@ export type Database = {
           enabled?: boolean | null
           id?: never
           meta_transaction?: boolean | null
+          name?: string | null
+          relayer?: number | null
           rpc?: number | null
+          symbol?: string | null
         }
         Update: {
           abi?: number | null
@@ -363,7 +390,10 @@ export type Database = {
           enabled?: boolean | null
           id?: never
           meta_transaction?: boolean | null
+          name?: string | null
+          relayer?: number | null
           rpc?: number | null
+          symbol?: string | null
         }
         Relationships: [
           {
@@ -371,6 +401,13 @@ export type Database = {
             columns: ["abi"]
             isOneToOne: false
             referencedRelation: "smart_contract_abi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relayer_fk"
+            columns: ["relayer"]
+            isOneToOne: false
+            referencedRelation: "relayer"
             referencedColumns: ["id"]
           },
           {
@@ -810,10 +847,6 @@ export type Database = {
         }
         Returns: number
       }
-      reward_confirmation_handler: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       storage_clear_post_bucket_handler: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -834,8 +867,7 @@ export type Database = {
         | "verified"
         | "redacted"
         | "duplicate"
-        | "bad_user_input"
-      media_moderation: "approved" | "rejected" | "duplicate" | "unique"
+      media_moderation: "unique" | "duplicate" | "approved" | "rejected"
       pin_level: "app" | "transaction"
       post_status: "unpublished" | "published"
       tx_network: "polygon" | "ethereum"
@@ -851,8 +883,8 @@ export type Database = {
         | "username"
         | "dob"
         | "profile_pic"
-        | "share"
         | "kyc"
+        | "share"
         | "all_done"
       user_report_status: "open" | "in_progress" | "resolved"
     }

@@ -5,11 +5,9 @@ import { TransactionRecord } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { parseEther, isAddress } from 'npm:ethers@6.12.1'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token.ts'
 
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
-const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
 
 type FailedCancelledParams = {
@@ -26,20 +24,13 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 	if (!isReward) throw new Error(`Transaction ${data.id} is not a reward.`)
 	if (!amount || amount <= 0) throw new Error(`Transaction ${id} amount is invalid.`)
 	if (!to || !isAddress(to)) throw new Error(`Transaction ${id} to address is invalid.`)
-	if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
+	if (!data.contract_address || !isAddress(data.contract_address))
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
-	/** XKO Transfer */
-	const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
-	if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
-	const xko = new Token({
-		token: tokenData,
-		rpc: tokenData.rpc,
-		smartContractAbi: tokenData.smart_contract_abi,
-		logger,
-	})
+	/** Token Transfer */
+	const token = await initToken(data.contract_address)
 	const amountBigint = parseEther(amount.toString())
-	const retryTx = await xko.transfer(xkoRelayer, to, amountBigint)
+	const retryTx = await token.transfer(token.relayer, to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${type} with id: ${id}`)
 		throw new Error(`Resend reward has failed.`)

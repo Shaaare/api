@@ -3,19 +3,27 @@ import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { initFallbackProvider } from '../utils/blockchain/functions/init-fallback-provider.ts'
-import { getProviders, getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+
+type GetNonceRequest = {
+	tokenAddress?: string
+}
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `get-nonce` EF')
 
 	try {
+		/** Contract address */
+		let contractAddress: string | null = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || null // Default value XKO
+		const { tokenAddress } = await req.json() as GetNonceRequest
+		if (tokenAddress) contractAddress = tokenAddress
+
 		/** Requirement security check */
-		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
-			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid smart contract address.')
+		if (!isAddress(contractAddress))
+			return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid smart contract address.')
 
 		/** Authenticate user */
 		let authUser: User
@@ -29,35 +37,28 @@ Deno.serve(async (req) => {
 		logger.debug(`User uuid: ${authUser.id}`)
 
 		/** User data */
-		const userDbResponse = await supabase
+		const { data: userData, error: userError } = await supabase
 			.from('user')
 			.select()
 			.eq('auth_id', authUser.id)
-		if (userDbResponse && userDbResponse.error) return logger.fatalError(ErrorCodes.user_not_found, userDbResponse.error)
-		if (!userDbResponse || !userDbResponse.data || userDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
-		const user = userDbResponse.data[0]
+		if (userError) return logger.fatalError(ErrorCodes.user_not_found, userError)
+		if (!userData || userData.length === 0) return logger.fatalError(ErrorCodes.user_not_found)
+		const user = userData[0]
 
 		/** User wallet */
-		const walletDbResponse = await supabase
+		const { data: walletData, error: walletError } = await supabase
 			.from('wallet')
 			.select()
 			.eq('user_id', user.id)
-		if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
-		if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
-		const wallet = walletDbResponse.data[0]
+		if (walletError) return logger.fatalError(ErrorCodes.wallet_not_found, walletError)
+		if (!walletData || walletData.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
+		const wallet = walletData[0]
 		if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
 		logger.debug({ signer: wallet.address })
 
 		let nonce: bigint | undefined | null
-		const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
-		if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
-		const xko = new Token({
-			token: tokenData,
-			rpc: tokenData.rpc,
-			smartContractAbi: tokenData.smart_contract_abi,
-			logger,
-		})
-		nonce = await xko.getNonce(wallet.address)
+		const token = await initToken(BLOCKCHAIN_CONTRACT_ADDRESS)
+		nonce = await token.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 		logger.debug(`Blockchain nonce: ${nonce}`)
 
@@ -69,12 +70,10 @@ Deno.serve(async (req) => {
 			.eq('status', 'pending')
 			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
-			const providers = getProviders(tokenData.rpc)
-			const provider = initFallbackProvider({ providers })
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {
-					const tx = await provider.getTransaction(hash)
+					const tx = await token.provider.getTransaction(hash)
 					if (tx && (!tx.blockHash || tx.blockHash === '')) {
 						nonce += BigInt(1)
 					}

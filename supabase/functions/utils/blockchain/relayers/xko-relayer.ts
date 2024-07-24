@@ -1,7 +1,22 @@
 import { Wallet } from 'npm:ethers@6.12.1'
+import { RelayerRecord, RpcRecord } from '../../types/common-types.ts'
+import { getProviders } from '../contracts/token.ts'
 import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
+import { decrypt } from '../../functions/aes-256.ts'
 
-const BLOCKCHAIN_RELAYER_PRIVATE_KEY = Deno.env.get('BLOCKCHAIN_RELAYER_PRIVATE_KEY') || ''
+const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
+const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
 
-const provider = initFallbackProvider()
-export const xkoRelayer = new Wallet(BLOCKCHAIN_RELAYER_PRIVATE_KEY, provider)
+type RelayerParams = {
+  relayer: RelayerRecord
+  rpc: RpcRecord
+}
+
+export const initRelayerWallet = ({ relayer, rpc }: RelayerParams) => {
+	if (!relayer || !relayer.private_key) throw new Error('Missing relayer private key.')
+	if (!rpc || !rpc.url) throw new Error('Missing rpc.')
+
+	const provider = initFallbackProvider({ providers: getProviders(rpc) })
+	const privateKey = decrypt({ data: relayer.private_key, AES_AAD, AES_KEY })
+	return new Wallet(privateKey, provider)
+}

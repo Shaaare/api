@@ -1,7 +1,8 @@
 import { Logger } from '../../error/logger.ts'
 import { TransactionRequest, TransactionResponse } from 'npm:ethers@6.12.1'
 import { GasStation } from './gas-station.ts'
-import { xkoRelayer } from '../relayers/xko-relayer.ts'
+import { supabaseService } from '../../database/supabase-client.ts'
+import { initToken } from '../contracts/token.ts'
 
 type FeeUpdateParams = {
   transaction: TransactionResponse
@@ -26,5 +27,13 @@ export const feeUpdate = async ({ transaction, logger }: FeeUpdateParams): Promi
 		nonce: transaction.nonce,
 	}
 
-	return xkoRelayer.sendTransaction(feeUp)
+	/** Transaction database data */
+	const { data, error } = await supabaseService.from('transaction').select('*').eq('hash', transaction.hash)
+	if (error) throw new Error(`Transaction ${transaction.hash} not found in database.`)
+	if (!data || data.length === 0) throw new Error(`Transaction ${transaction.hash} not found in database.`)
+	const tx = data[0]
+
+	/** Send transaction with new fees */
+	const token = await initToken(tx.contract_address)
+	return token.relayer.sendTransaction(feeUp)
 }

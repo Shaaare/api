@@ -1,7 +1,6 @@
 import { isAddress, parseEther } from 'npm:ethers@6.12.1'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
@@ -11,7 +10,7 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
@@ -138,18 +137,12 @@ Deno.serve(async (req) => {
 				logger.success(`Post ${post_id} has published.`)
 			}
 
-			/** XKO Transfert */
-			const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
-			if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
-			const xko = new Token({
-				token: tokenData,
-				rpc: tokenData.rpc,
-				smartContractAbi: tokenData.smart_contract_abi,
-				logger,
-			})
+			/** Token Transfert */
+			const token = await initToken(BLOCKCHAIN_CONTRACT_ADDRESS) // TODO: Update with SHA-954 - Dynamic prompt
+			const { relayer } = token
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())
-			const tx = await xko.transfer(xkoRelayer, to, amountBigint)
+			const tx = await token.transfer(relayer, to, amountBigint)
 			if (!tx) {
 				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${table} ${post_id || user_id}.`)
 			}
@@ -157,9 +150,9 @@ Deno.serve(async (req) => {
 			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
-			const chain_id = parseInt((await xko.chainId()).toString())
+			const chain_id = parseInt((await token.chainId()).toString())
 			const network_name = getBlockchainName(chain_id)
-			const token_symbol = await xko.symbol()
+			const token_symbol = await token.symbol()
 			const insertResponse = await supabaseService
 				.from('transaction')
 				.insert({
@@ -170,9 +163,9 @@ Deno.serve(async (req) => {
 					chain_id,
 					hash: tx.hash.toLowerCase(),
 					status: 'pending',
-					contract_address: xko.address,
+					contract_address: token.address,
 					token_symbol,
-					from: xkoRelayer.address,
+					from: relayer.address,
 					to,
 					amount,
 					created_at: sent_at,

@@ -6,8 +6,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
-import { getTokenData, Token } from '../utils/blockchain/contracts/token.ts'
+import { initToken, Token } from '../utils/blockchain/contracts/token.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
@@ -178,19 +177,12 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		/** XKO Contract */
-		const tokenData = await getTokenData(BLOCKCHAIN_CONTRACT_ADDRESS)
-		if (!tokenData) return logger.fatalError(ErrorCodes.token_not_found, `${BLOCKCHAIN_CONTRACT_ADDRESS} not found in database.`)
-		const xko = new Token({
-			token: tokenData,
-			rpc: tokenData.rpc,
-			smartContractAbi: tokenData.smart_contract_abi,
-			logger,
-		})
-		const name = await xko.name()
-		const chainId = await xko.chainId()
+		const token = await initToken(BLOCKCHAIN_CONTRACT_ADDRESS) // TODO: Update with SHA-954 - Dynamic prompt
+		const name = await token.name()
+		const chainId = await token.chainId()
 
 		/** Check nonce */
-		const currentNonce = await xko.getNonce(wallet.address)
+		const currentNonce = await token.getNonce(wallet.address)
 		if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
 		logger.debug({ nonce, currentNonce })
 
@@ -224,16 +216,16 @@ Deno.serve(async (req) => {
 		logger.debug({ r, s, v })
 
 		/** Send Meta-transaction */
-		const tx = await xko.executeMetaTransaction(xkoRelayer, signerAddress, functionSignature, r, s, v)
+		const tx = await token.executeMetaTransaction(signerAddress, functionSignature, r, s, v)
 		if (!tx) {
 			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Failed to send donation from ${from} to ${to}.`)
 		}
 		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from} to ${to}.`)
 
 		/** Save transaction to database */
-		const chain_id = parseInt((await xko.chainId()).toString())
+		const chain_id = parseInt((await token.chainId()).toString())
 		const network_name = getBlockchainName(chain_id)
-		const token_symbol = await xko.symbol()
+		const token_symbol = await token.symbol()
 		const insertResponse = await supabaseService
 			.from('transaction')
 			.insert({
@@ -244,7 +236,7 @@ Deno.serve(async (req) => {
 				chain_id,
 				hash: tx.hash.toLowerCase(),
 				status: 'pending',
-				contract_address: xko.address,
+				contract_address: token.address,
 				token_symbol,
 				from,
 				to,
