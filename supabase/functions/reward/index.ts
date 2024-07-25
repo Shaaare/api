@@ -139,6 +139,7 @@ Deno.serve(async (req) => {
 
 			/** Token Transfert */
 			const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
+			if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 			const { relayer } = token
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())

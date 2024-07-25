@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
 
 		let nonce: bigint | undefined | null
 		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger })
+		if (!token) return logger.fatalError(ErrorCodes.internal_server_error, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 		nonce = await token.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 		logger.debug(`Blockchain nonce: ${nonce}`)
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
 			.select('*')
 			.eq('user_id', user.id)
 			.eq('status', 'pending')
-			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS)
+			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase())
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx

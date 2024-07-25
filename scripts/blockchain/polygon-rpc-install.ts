@@ -16,6 +16,7 @@ const SUPABASE_SERVICE_ROLE_KEY = parsed.SUPABASE_SERVICE_ROLE_KEY || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 || null
+const BLOCKCHAIN_GAS_STATION_URL = parsed.BLOCKCHAIN_GAS_STATION_URL || null
 
 type CheckFallbacksParams = {
   provider: JsonRpcProvider
@@ -76,6 +77,7 @@ const main = async () => {
 	const encodedProviderUri = encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI, AES_KEY, AES_AAD })
 	const encodedProviderUriFbp1 = BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1 ? encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP1, AES_KEY, AES_AAD }) : null
 	const encodedProviderUriFbp2 = BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2 ? encrypt({ data: BLOCKCHAIN_MATIC_PROVIDER_URI_FBP2, AES_KEY, AES_AAD }) : null
+	const encodedGasStationUrl = BLOCKCHAIN_GAS_STATION_URL ? encrypt({ data: BLOCKCHAIN_GAS_STATION_URL, AES_KEY, AES_AAD }) : null
 
 	/** Add new RPC */
 	if (!isAlreadyAdded) {
@@ -87,6 +89,7 @@ const main = async () => {
 					url: encodedProviderUri,
 					url_fallback_1: encodedProviderUriFbp1,
 					url_fallback_2: encodedProviderUriFbp2,
+					gas_station_url: encodedGasStationUrl,
 					enabled: true,
 					native_token_decimal: 18,
 					native_token_symbol: 'MATIC',
@@ -98,7 +101,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 New RPC ${rpc.id} inserted for chain id: ${chainId}`)
+				console.log(`🟢 RPC ${rpc.id} added with chain id: ${chainId}`)
 			}
 		}
 	}
@@ -120,7 +123,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 RPC ${rpc.id} for network ${chainId} updated.`)
+				console.log(`🟢 RPC ${rpc.id} updated with chain id: ${chainId}`)
 			}
 		}
 	}

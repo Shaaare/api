@@ -20,7 +20,10 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 	if (!transaction) throw new Error(`Transaction ${hash} not found on blockchain.`)
 	if (transaction.blockHash) throw new Error(`Transaction ${hash} is already minted.`)
 
-	const feeData = await GasStation.estimate(logger)
+	const token = await initToken({ address: data.contract_address, logger })
+	if (!token) throw new Error(`Token ${data.contract_address} initialize failed.`)
+
+	const feeData = await GasStation.estimate({ url: token.gasStationUrl, provider: token.provider, logger })
 	if (!feeData.maxFeePerGas) throw new Error(`'maxFeePerGas' from gas station is undefined.`)
 	if (!feeData.maxPriorityFeePerGas) throw new Error(`'maxPriorityFeePerGas' from gas station is undefined.`)
 
@@ -46,7 +49,6 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 		nonce: transaction.nonce,
 	}
 
-	const token = await initToken({ address: data.contract_address, logger })
 	const cancelTx = await token.relayer.sendTransaction(cancelRequest)
 	if (!cancelTx) throw new Error(`Cancel transaction has failed.`)
 	logger.success({ cancelTx })

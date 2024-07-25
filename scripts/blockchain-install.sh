@@ -29,9 +29,9 @@ if [ "$IS_ROLE_KEY_EXIST" = false ]; then
   echo "SUPABASE_SERVICE_ROLE_KEY=\"$SERVICE_ROLE\"" >> $ENV_FILE
 fi
 
-# Install RPC functions
-echo "Installing RPC functions..."
-ts-node $SCRIPT_DIR/blockchain/rpc-install.ts
+# Install Polygon RPC
+echo "Installing Polygon RPC..."
+ts-node $SCRIPT_DIR/blockchain/polygon-rpc-install.ts
 
 # Install XKO Token
 echo "Installing XKO Token..."

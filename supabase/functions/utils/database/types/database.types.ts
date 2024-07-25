@@ -279,6 +279,7 @@ export type Database = {
           chain_id: number
           created_at: string
           enabled: boolean | null
+          gas_station_url: string | null
           id: number
           native_token_decimal: number
           native_token_symbol: string
@@ -291,6 +292,7 @@ export type Database = {
           chain_id: number
           created_at?: string
           enabled?: boolean | null
+          gas_station_url?: string | null
           id?: never
           native_token_decimal: number
           native_token_symbol: string
@@ -303,6 +305,7 @@ export type Database = {
           chain_id?: number
           created_at?: string
           enabled?: boolean | null
+          gas_station_url?: string | null
           id?: never
           native_token_decimal?: number
           native_token_symbol?: string

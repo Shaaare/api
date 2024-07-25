@@ -4,7 +4,7 @@ import { GasStation } from '../functions/gas-station.ts'
 import { Logger } from '../../error/logger.ts'
 import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 import { RpcRecord, SmartContractAbiRecord, TokenRecord } from '../../types/common-types.ts'
-import { getProviders } from '../functions/get-providers.ts'
+import { getGasStationUrl, getProviders } from '../functions/get-providers.ts'
 
 type TokenParams = {
 	token: TokenRecord
@@ -16,6 +16,7 @@ type TokenParams = {
 
 export class Token {
 	public readonly address: string
+	public readonly gasStationUrl: string | undefined
 	public readonly provider: FallbackProvider
 	public readonly relayer: Wallet
 	private contract: XKOPolygon
@@ -35,6 +36,7 @@ export class Token {
 		this.address = token.contract_address
 		this.metaTransaction = token.meta_transaction ? true : false
 		this.provider = initFallbackProvider({ providers })
+		if (rpc.gas_station_url) this.gasStationUrl = getGasStationUrl(rpc)
 		this.contract = new Contract(
 			token.contract_address,
 			smartContractAbi.abi,
@@ -94,7 +96,7 @@ export class Token {
 		if (!amount) throw new Error('Missing amount.')
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate(this.logger)
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.provider, logger: this.logger })
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.transferEstimateGas(from, to, amount)
 			maxFeePerGas = estimatedGas
@@ -129,7 +131,7 @@ export class Token {
 		const from: Wallet = this.relayer
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate(this.logger)
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.provider, logger: this.logger })
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.executeMetaTransactionEstimateGas(from, signerAddress, functionSignature, sigR, sigS, sigV)
 			maxFeePerGas = estimatedGas

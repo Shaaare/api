@@ -3,6 +3,7 @@ export enum ErrorCodes {
 	bad_request = 'bad-request', /** Api request bad */
 	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
 	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
+	blockchain_initiate_failed = 'blockchain/initiate-failed', /** Blockchain initiate failed */
 	blockchain_invalid_address = 'blockchain/invalid-address', /** Blockchain address: invalid */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */

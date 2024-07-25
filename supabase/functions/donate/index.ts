@@ -179,6 +179,7 @@ Deno.serve(async (req) => {
 
 		/** XKO Contract */
 		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
+		if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 		const name = await token.name()
 		const chainId = await token.chainId()
 
