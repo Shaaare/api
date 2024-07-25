@@ -5,7 +5,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { updatePostRetries } from './utils/update-post-retries.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
-import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
+import { AIRequestType, IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
 import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
@@ -46,15 +46,15 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 	if (verifyPostCondition(NEW, OLD, logger)) {
 		const { media_url } = NEW
 		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
-		logger.debug({ post: id, media_url })
 
 		/** User data */
 		const { data: user } = await supabaseService.from('user').select().eq('id', user_id).single()
 		if (!user) throw new Error(`User ${user_id} not found.`)
 
 		/** Analysis */
+		logger.debug(`Analysis of post ${id} from user ${user_id} started ...`)
 		const analysisRequest: IAnalysisRequest = {
-			type: 'analysis',
+			type: AIRequestType.analysis,
 			table,
 			user_id,
 			media_url,
@@ -82,7 +82,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		/** Notation */
 		const scoringRequest: IScoringRequest = {
 			table,
-			type: 'scoring',
+			type: AIRequestType.scoring,
 			analysisResponse,
 		}
 		const { data: scoringResponse, error: scoringError } = await supabaseService
@@ -136,7 +136,7 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 
 		/** If not valid score */
 		else {
-			logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}`)
+			logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}.`)
 
 			/** Update retries values */
 			updatePostRetries({ user, supabase: supabaseService, logger })

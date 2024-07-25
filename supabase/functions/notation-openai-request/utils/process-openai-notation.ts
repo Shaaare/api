@@ -75,8 +75,6 @@ const formatResponse = (
 		}
 	}
 
-	logger.debug(`Choice selected: ${dataString}`)
-
 	let output: Json
 	try {
 		const outputString = dataString
@@ -126,7 +124,6 @@ export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, pro
 				],
 				max_tokens: MAX_TOKENS_RESPONSE,
 			})
-			logger.debug({ openaiResponse })
 		}	catch (e) {
 			const { type, message, status, error, headers } = e
 			if (type) {

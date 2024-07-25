@@ -29,7 +29,7 @@ export const openaiAnalysis = async ({ media_url, table, user_id, logger }: IAna
 
 	/** Sent request */
 	logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-	return await processOpenAINotation({
+	return processOpenAINotation({
 		mediaBase64,
 		prompt,
 		detail: OPENAI_INPUT_IMAGE_DETAIL,
