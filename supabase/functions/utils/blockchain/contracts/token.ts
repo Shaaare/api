@@ -4,7 +4,7 @@ import { GasStation } from '../functions/gas-station.ts'
 import { Logger } from '../../error/logger.ts'
 import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 import { RpcRecord, SmartContractAbiRecord, TokenRecord } from '../../types/common-types.ts'
-import { getProviders } from '../functions/get-providers.ts';
+import { getProviders } from '../functions/get-providers.ts'
 
 type TokenParams = {
 	token: TokenRecord

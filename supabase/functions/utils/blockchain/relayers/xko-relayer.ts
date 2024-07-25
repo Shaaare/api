@@ -1,8 +1,8 @@
 import { Wallet } from 'npm:ethers@6.12.1'
 import { RelayerRecord, RpcRecord } from '../../types/common-types.ts'
-import { getProviders } from '../contracts/token.ts'
 import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 import { decrypt } from '../../functions/aes-256.ts'
+import { getProviders } from '../functions/get-providers.ts'
 
 const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
 const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
