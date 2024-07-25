@@ -5,7 +5,7 @@ import { Logger } from '../utils/error/logger.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
-import { initToken } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 type FailedRewardParams = {
   data: TransactionRecord
@@ -30,7 +30,7 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** Token Transfer */
-	const token = await initToken(data.contract_address)
+	const token = await initToken({ address: data.contract_address, logger })
 	const amountBigint = parseEther(data.amount.toString())
 	const retryTx = await token.transfer(token.relayer, data.to, amountBigint)
 	if (!retryTx) {

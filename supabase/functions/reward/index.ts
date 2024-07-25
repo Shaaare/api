@@ -10,7 +10,7 @@ import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { initToken } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** Token Transfert */
-			const token = await initToken(BLOCKCHAIN_CONTRACT_ADDRESS) // TODO: Update with SHA-954 - Dynamic prompt
+			const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
 			const { relayer } = token
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())

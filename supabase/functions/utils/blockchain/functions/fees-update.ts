@@ -2,7 +2,7 @@ import { Logger } from '../../error/logger.ts'
 import { TransactionRequest, TransactionResponse } from 'npm:ethers@6.12.1'
 import { GasStation } from './gas-station.ts'
 import { supabaseService } from '../../database/supabase-client.ts'
-import { initToken } from '../contracts/token.ts'
+import { initToken } from '../contracts/token-init.ts'
 
 type FeeUpdateParams = {
   transaction: TransactionResponse
@@ -34,6 +34,6 @@ export const feeUpdate = async ({ transaction, logger }: FeeUpdateParams): Promi
 	const tx = data[0]
 
 	/** Send transaction with new fees */
-	const token = await initToken(tx.contract_address)
+	const token = await initToken({ address: tx.contract_address, logger })
 	return token.relayer.sendTransaction(feeUp)
 }

@@ -4,30 +4,7 @@ import { GasStation } from '../functions/gas-station.ts'
 import { Logger } from '../../error/logger.ts'
 import { initFallbackProvider } from '../functions/init-fallback-provider.ts'
 import { RpcRecord, SmartContractAbiRecord, TokenRecord } from '../../types/common-types.ts'
-import { supabaseService } from '../../database/supabase-client.ts'
-import { initRelayerWallet } from '../relayers/xko-relayer.ts'
-
-const getTokenData = async (address: string) => {
-	if (!address || !isAddress(address)) throw new Error('Invalid address.')
-	const { data: tokenData, error: tokenError } = await supabaseService
-		.from('token')
-		.select('*, rpc!inner(*), smart_contract_abi!inner(*), relayer!inner(*)')
-		.eq('contract_address', address)
-		.eq('rpc.id', 'token.rpc')
-		.eq('smart_contract_abi.id', 'token.abi')
-		.eq('relayer.id', 'token.relayer')
-	if (tokenError) throw new Error(tokenError.message)
-	if (!tokenData || tokenData.length === 0) throw new Error('Token not found.')
-	return tokenData[0] || null
-}
-
-const getProviders = (rpc: RpcRecord): string[] => {
-	const providers: string[] = []
-	if (rpc && rpc.url) providers.push(rpc.url)
-	if (rpc && rpc.url_fallback_1) providers.push(rpc.url_fallback_1)
-	if (rpc && rpc.url_fallback_2) providers.push(rpc.url_fallback_2)
-	return providers
-}
+import { getProviders } from '../functions/get-providers.ts';
 
 type TokenParams = {
 	token: TokenRecord
@@ -67,6 +44,10 @@ export class Token {
 		this.logger = logger
 	}
 
+	decimals(): Promise<bigint> {
+		return this.contract.decimals()
+	}
+
 	name(): Promise<string> {
 		return this.contract.name()
 	}
@@ -91,6 +72,14 @@ export class Token {
 		if (!isAddress(address)) throw new Error('Invalid address.')
 
 		return this.contract.getNonce(address)
+	}
+
+	getNativeBalance(address: string): Promise<bigint> {
+		return this.provider.getBalance(address)
+	}
+
+	getTokenBalance(address: string): Promise<bigint> {
+		return this.contract.balanceOf(address)
 	}
 
 	private transferEstimateGas(from: Wallet, to: string, amount: bigint): Promise<bigint> {
@@ -153,26 +142,4 @@ export class Token {
 			maxPriorityFeePerGas,
 		})
 	}
-}
-
-export const initToken = async (address: string) => {
-	const tokenData = await getTokenData(address)
-	if (!tokenData) throw new Error(`Token ${address}: not found.`)
-	if (!tokenData.enabled) throw new Error(`Token ${address}: is disabled.`)
-	if (!tokenData.rpc) throw new Error(`Token ${address}: missing rpc.`)
-	if (!tokenData.rpc.enabled) throw new Error(`Token ${address}: RPC with chain id ${tokenData.rpc.chain_id} is disabled.`)
-	if (!tokenData.smart_contract_abi) throw new Error(`Token ${address}: missing abi.`)
-	if (!tokenData.relayer) throw new Error(`Token ${address}: missing relayer.`)
-	if (!isAddress(tokenData.relayer.address)) throw new Error(`Token ${address}: Relayer address is invalid.`)
-
-	const relayer = initRelayerWallet({ relayer: tokenData.relayer, rpc: tokenData.rpc })
-	const token = new Token({
-		token: tokenData,
-		rpc: tokenData.rpc,
-		smartContractAbi: tokenData.smart_contract_abi,
-		relayer,
-		logger: new Logger(),
-	})
-	return token
-
 }

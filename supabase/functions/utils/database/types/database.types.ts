@@ -249,47 +249,65 @@ export type Database = {
       }
       relayer: {
         Row: {
-          address: string | null
+          address: string
+          created_at: string
           id: number
-          name: string | null
-          private_key: string | null
+          name: string
+          private_key: string
+          updated_at: string
         }
         Insert: {
-          address?: string | null
+          address: string
+          created_at?: string
           id?: never
-          name?: string | null
-          private_key?: string | null
+          name: string
+          private_key: string
+          updated_at?: string
         }
         Update: {
-          address?: string | null
+          address?: string
+          created_at?: string
           id?: never
-          name?: string | null
-          private_key?: string | null
+          name?: string
+          private_key?: string
+          updated_at?: string
         }
         Relationships: []
       }
       rpc: {
         Row: {
-          chain_id: number | null
+          chain_id: number
+          created_at: string
           enabled: boolean | null
           id: number
-          url: string | null
+          native_token_decimal: number
+          native_token_symbol: string
+          updated_at: string
+          url: string
           url_fallback_1: string | null
           url_fallback_2: string | null
         }
         Insert: {
-          chain_id?: number | null
+          chain_id: number
+          created_at?: string
           enabled?: boolean | null
           id?: never
-          url?: string | null
+          native_token_decimal: number
+          native_token_symbol: string
+          updated_at?: string
+          url: string
           url_fallback_1?: string | null
           url_fallback_2?: string | null
         }
         Update: {
-          chain_id?: number | null
+          chain_id?: number
+          created_at?: string
           enabled?: boolean | null
           id?: never
-          url?: string | null
+          native_token_decimal?: number
+          native_token_symbol?: string
+          updated_at?: string
+          url?: string
           url_fallback_1?: string | null
           url_fallback_2?: string | null
         }
@@ -297,19 +315,25 @@ export type Database = {
       }
       smart_contract_abi: {
         Row: {
-          abi: string | null
-          fingerprint: string | null
+          abi: string
+          created_at: string
+          fingerprint: string
           id: number
+          updated_at: string
         }
         Insert: {
-          abi?: string | null
-          fingerprint?: string | null
+          abi: string
+          created_at?: string
+          fingerprint: string
           id?: never
+          updated_at?: string
         }
         Update: {
-          abi?: string | null
-          fingerprint?: string | null
+          abi?: string
+          created_at?: string
+          fingerprint?: string
           id?: never
+          updated_at?: string
         }
         Relationships: []
       }
@@ -364,36 +388,51 @@ export type Database = {
       token: {
         Row: {
           abi: number | null
-          contract_address: string | null
+          contract_address: string
+          created_at: string
           enabled: boolean | null
           id: number
           meta_transaction: boolean | null
-          name: string | null
+          name: string
           relayer: number | null
+          relayer_last_check_balance: string | null
+          relayer_native_balance: number | null
+          relayer_token_balance: number | null
           rpc: number | null
-          symbol: string | null
+          symbol: string
+          updated_at: string
         }
         Insert: {
           abi?: number | null
-          contract_address?: string | null
+          contract_address: string
+          created_at?: string
           enabled?: boolean | null
           id?: never
           meta_transaction?: boolean | null
-          name?: string | null
+          name: string
           relayer?: number | null
+          relayer_last_check_balance?: string | null
+          relayer_native_balance?: number | null
+          relayer_token_balance?: number | null
           rpc?: number | null
-          symbol?: string | null
+          symbol: string
+          updated_at?: string
         }
         Update: {
           abi?: number | null
-          contract_address?: string | null
+          contract_address?: string
+          created_at?: string
           enabled?: boolean | null
           id?: never
           meta_transaction?: boolean | null
-          name?: string | null
+          name?: string
           relayer?: number | null
+          relayer_last_check_balance?: string | null
+          relayer_native_balance?: number | null
+          relayer_token_balance?: number | null
           rpc?: number | null
-          symbol?: string | null
+          symbol?: string
+          updated_at?: string
         }
         Relationships: [
           {

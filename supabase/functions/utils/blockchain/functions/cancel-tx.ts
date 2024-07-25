@@ -3,7 +3,7 @@ import { Logger } from '../../error/logger.ts'
 import { GasStation } from './gas-station.ts'
 import { getTransactionInfo } from './get-transaction-info.ts'
 import { TransactionRecord } from '../../types/common-types.ts'
-import { initToken } from '../contracts/token.ts'
+import { initToken } from '../contracts/token-init.ts'
 
 type FeesUpParams = {
   data: TransactionRecord
@@ -46,7 +46,7 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 		nonce: transaction.nonce,
 	}
 
-	const token = await initToken(data.contract_address)
+	const token = await initToken({ address: data.contract_address, logger })
 	const cancelTx = await token.relayer.sendTransaction(cancelRequest)
 	if (!cancelTx) throw new Error(`Cancel transaction has failed.`)
 	logger.success({ cancelTx })

@@ -3,7 +3,7 @@ import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { initToken } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		let nonce: bigint | undefined | null
-		const token = await initToken(BLOCKCHAIN_CONTRACT_ADDRESS)
+		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger })
 		nonce = await token.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 		logger.debug(`Blockchain nonce: ${nonce}`)
