@@ -2,8 +2,9 @@ import { TransactionRequest } from 'npm:ethers@6.12.1'
 import { Logger } from '../../error/logger.ts'
 import { GasStation } from './gas-station.ts'
 import { getTransactionInfo } from './get-transaction-info.ts'
-import { TransactionRecord } from '../../types/common-types.ts'
+import { RpcRecord, TransactionRecord } from '../../types/common-types.ts'
 import { initToken } from '../contracts/token-init.ts'
+import { supabaseService } from '../../database/supabase-client.ts'
 
 type FeesUpParams = {
   data: TransactionRecord
@@ -11,12 +12,19 @@ type FeesUpParams = {
 }
 
 export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> => {
-	const { hash } = data
+	const { hash, chain_id } = data
 	if (!hash || hash === '') throw new Error(`'hash' is required.`)
 	let maxFeePerGas: bigint | undefined
 	let maxPriorityFeePerGas: bigint | undefined
 
-	const transaction = await getTransactionInfo(hash)
+	/** RPC */
+	let rpc: RpcRecord | null = null
+	const { data: rpcResponse } = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
+	if (rpcResponse && rpcResponse.length > 0) rpc = rpcResponse[0]
+	if (!rpc) throw new Error(`RPC not found for chain_id ${chain_id}.`)
+
+
+	const transaction = await getTransactionInfo({ txHash: hash, rpc })
 	if (!transaction) throw new Error(`Transaction ${hash} not found on blockchain.`)
 	if (transaction.blockHash) throw new Error(`Transaction ${hash} is already minted.`)
 
