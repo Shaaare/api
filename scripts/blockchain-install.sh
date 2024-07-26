@@ -15,6 +15,7 @@ if [ "$IS_ENV_FILE_EXIST" = false ]; then
   exit 1
 fi
 
+# Add Service Role Key in .env file
 echo "env file: $ENV_FILE"
 KEY="SUPABASE_SERVICE_ROLE_KEY"
 IS_ROLE_KEY_EXIST=false
@@ -29,15 +30,14 @@ if [ "$IS_ROLE_KEY_EXIST" = false ]; then
   echo "SUPABASE_SERVICE_ROLE_KEY=\"$SERVICE_ROLE\"" >> $ENV_FILE
 fi
 
-# Install Polygon RPC
-echo "Installing Polygon RPC..."
+# Install Polygon RPC and XKO Token
+echo "Install Polygon RPC..."
 ts-node $SCRIPT_DIR/blockchain/polygon-rpc-install.ts
 
-# Install XKO Token
-echo "Installing XKO Token..."
+echo "Install XKO Token..."
 ts-node $SCRIPT_DIR/blockchain/xko-token-install.ts
 
-# Remove SUPABASE_SERVICE_ROLE_KEY in .env file
+# Remove Service Role Key in .env file
 if [ "$IS_ROLE_KEY_EXIST" = false ]; then
   # Creating a temporary file without the SUPABASE_SERVICE_ROLE_KEY line
   grep -v "^$KEY=" "$ENV_FILE" > "$ENV_FILE.tmp" && mv "$ENV_FILE.tmp" "$ENV_FILE"

@@ -75,7 +75,7 @@ const main = async () => {
 	if (relayersError) throw new Error(relayersError.message)
 	if (!relayers || relayers.length === 0) throw new Error('Relayer not found.')
 	if (relayers.length > 0) {
-		console.log(`🟢 Relayer ${relayers[0].id} added with address: ${relayerAddress}`)
+		console.log(`🟢 Relayer (id: ${relayers[0].id}) added with address: ${relayerAddress}`)
 	}
 	const relayer = relayers[0]
 
@@ -101,7 +101,7 @@ const main = async () => {
 	if (tokenError) throw new Error(tokenError.message)
 	if (!token || token.length === 0) throw new Error('🔴 Insert has failed.')
 	if (token.length > 0) {
-		console.log(`🟢 Token ${token[0].id} added with address: ${BLOCKCHAIN_CONTRACT_ADDRESS}`)
+		console.log(`🟢 Token (id: ${token[0].id}) added with address: ${BLOCKCHAIN_CONTRACT_ADDRESS}`)
 	}
 }
 

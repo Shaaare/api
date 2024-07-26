@@ -277,11 +277,13 @@ export type Database = {
       rpc: {
         Row: {
           chain_id: number
+          chain_name: string | null
           created_at: string
           enabled: boolean | null
           gas_station_url: string | null
           id: number
           native_token_decimal: number
+          native_token_name: string
           native_token_symbol: string
           updated_at: string
           url: string
@@ -290,11 +292,13 @@ export type Database = {
         }
         Insert: {
           chain_id: number
+          chain_name?: string | null
           created_at?: string
           enabled?: boolean | null
           gas_station_url?: string | null
           id?: never
           native_token_decimal: number
+          native_token_name: string
           native_token_symbol: string
           updated_at?: string
           url: string
@@ -303,11 +307,13 @@ export type Database = {
         }
         Update: {
           chain_id?: number
+          chain_name?: string | null
           created_at?: string
           enabled?: boolean | null
           gas_station_url?: string | null
           id?: never
           native_token_decimal?: number
+          native_token_name?: string
           native_token_symbol?: string
           updated_at?: string
           url?: string

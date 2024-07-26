@@ -49,7 +49,7 @@ export const addAbi = async ({ abi, contractAddress, supabase }: AddAbiParams) =
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const abi of data) {
-				console.log(`🟢 ABI ${abi.id} added for contract address: ${contractAddress}`)
+				console.log(`🟢 ABI (id: ${abi.id}) added for contract address: ${contractAddress}`)
 			}
 			abiRecord = data[0]
 		}

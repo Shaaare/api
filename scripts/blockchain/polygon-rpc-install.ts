@@ -81,17 +81,38 @@ const main = async () => {
 
 	/** Add new RPC */
 	if (!isAlreadyAdded) {
+		let chain_name: string | null = null
+		switch (chainId) {
+			case 137:
+				chain_name = 'Polygon'
+				break
+			case 1101:
+				chain_name = 'Polygon zkEVM'
+				break
+			case 2442:
+				chain_name = 'Polygon zkEVM Cardona Testnet'
+				break
+			case 80001:
+				chain_name = 'Polygon Mumbai'
+				break
+			case 80002:
+				chain_name = 'Polygon Amoy'
+				break
+		}
+
 		const { data, error } = await supabaseService
 			.from('rpc')
 			.insert([
 				{
 					chain_id: chainId,
+					chain_name,
 					url: encodedProviderUri,
 					url_fallback_1: encodedProviderUriFbp1,
 					url_fallback_2: encodedProviderUriFbp2,
 					gas_station_url: encodedGasStationUrl,
 					enabled: true,
 					native_token_decimal: 18,
+					native_token_name: 'Matic',
 					native_token_symbol: 'MATIC',
 				},
 			])
@@ -101,7 +122,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 RPC ${rpc.id} added with chain id: ${chainId}`)
+				console.log(`🟢 RPC (id: ${rpc.id}) added with chain id: ${chainId}`)
 			}
 		}
 	}
@@ -123,7 +144,7 @@ const main = async () => {
 		if (!data || data.length === 0) throw new Error('🔴 No data returned.')
 		if (data.length > 0) {
 			for (const rpc of data) {
-				console.log(`🟢 RPC ${rpc.id} updated with chain id: ${chainId}`)
+				console.log(`🟢 RPC (id: ${rpc.id}) updated with chain id: ${chainId}`)
 			}
 		}
 	}

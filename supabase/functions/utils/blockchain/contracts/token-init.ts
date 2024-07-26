@@ -1,16 +1,22 @@
 import { isAddress, Wallet } from 'npm:ethers@6.12.1'
 import { Logger } from '../../error/logger.ts'
 import { supabaseService } from '../../database/supabase-client.ts'
-import { initRelayerWallet } from '../relayers/xko-relayer.ts'
+import { initRelayerWallet } from '../relayers/init-relayer-wallet.ts'
 import { ErrorCodes } from '../../error/codes.error.ts'
 import { Token } from './token.ts'
 import { formatEther } from 'npm:ethers@6.12.1'
 import { formatUnits } from 'npm:ethers@6.12.1'
 import { bigintToFloat } from '../functions/convertors.ts'
+import { sendMail } from '../../functions/send-mail.ts'
+import { BLOCKCHAIN_RELAYER_LOW_BALANCE_EMAIL_HTML } from './constant.ts'
 
-const BLOCKCHAIN_BALANCE_WARNING = 1.0
-const BLOCKCHAIN_TOKEN_BALANCE_WARNING = 10.0
-const BLOCKCHAIN_INTERVAL_CHECK_BALANCE = 60 * 60 * 1000 // 1 hour
+const BLOCKCHAIN_NATIVE_BALANCE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_NATIVE_BALANCE_WARNING') || '0.1')
+const BLOCKCHAIN_TOKEN_BALANCE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_TOKEN_BALANCE_WARNING') || '10000')
+const BLOCKCHAIN_INTERVAL_CHECK_BALANCE = parseInt(Deno.env.get('BLOCKCHAIN_INTERVAL_CHECK_BALANCE') || '3600') * 1000 // 1 hour
+const BLOCKCHAIN_RELAYER_BALANCE_EMAIL_FROM = Deno.env.get('USER_DELETION_EMAIL_FROM')
+const BLOCKCHAIN_RELAYER_BALANCE_EMAIL_SUBJECT_NATIVE_BALANCE = '[Shaaare][Warning] Relayer low balance'
+const BLOCKCHAIN_RELAYER_BALANCE_EMAIL_SUBJECT_TOKEN_BALANCE = '[Shaaare][Warning] Relayer low token balance'
+const CONTACT_TEAM_EMAIL = Deno.env.get('CONTACT_TEAM_EMAIL')
 
 const getTokenData = async (address: string) => {
 	if (!address || !isAddress(address)) throw new Error('Invalid address.')
@@ -89,16 +95,81 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 				const relayer_token_balance = bigintToFloat(tokenBalance, tokenDecimals)
 
 				/** Warning: native token (fees money) */
-				if (relayer_native_balance < BLOCKCHAIN_BALANCE_WARNING) {
-					logger.warn(
+				if (relayer_native_balance < BLOCKCHAIN_NATIVE_BALANCE_WARNING) {
+					/** Log */
+					logger.error(
 						ErrorCodes.blockchain_balance_warning,
 						`Relayer ${relayer.address} has low balance: ${formatEther(nativeBalance)} ${tokenData.rpc.native_token_symbol}`,
 					)
+					/** Email warning */
+					if (!BLOCKCHAIN_RELAYER_BALANCE_EMAIL_FROM) logger.error(ErrorCodes.internal_server_error, 'Missing env value: BLOCKCHAIN_RELAYER_EMAIL_FROM')
+					else if (!CONTACT_TEAM_EMAIL) logger.error(ErrorCodes.internal_server_error, 'Missing env value: CONTACT_TEAM_EMAIL')
+					else {
+						/** HTML Message */
+						const relayerAddress = relayer.address
+						const balance = relayer_native_balance.toLocaleString()
+						const symbol = tokenData.rpc.native_token_symbol
+						const name = tokenData.rpc.chain_name || `On chain ${tokenData.rpc.chain_id.toString()}, the native token`
+						const html = BLOCKCHAIN_RELAYER_LOW_BALANCE_EMAIL_HTML
+							.replace('${relayerAddress}', relayerAddress)
+							.replace('${tokenBalance}', balance)
+							.replace('${tokenSymbol}', symbol)
+							.replace('${tokenName}', name)
+
+						/** Send email */
+						try {
+							await sendMail({
+								from: BLOCKCHAIN_RELAYER_BALANCE_EMAIL_FROM,
+								to: CONTACT_TEAM_EMAIL,
+								subject: BLOCKCHAIN_RELAYER_BALANCE_EMAIL_SUBJECT_NATIVE_BALANCE,
+								html,
+							})
+						} catch (e) {
+							logger.error(
+								ErrorCodes.internal_server_error,
+								`Error sending email relayer balance warning (${relayer.address}): ${e.message}`,
+							)
+						}
+					}
 				}
 
 				/** Warning: Token (ERC20) */
 				if (relayer_token_balance < BLOCKCHAIN_TOKEN_BALANCE_WARNING) {
-					logger.warn(ErrorCodes.blockchain_balance_warning, `Relayer ${relayer.address} has low token balance: ${formatUnits(tokenBalance, tokenDecimals)}`)
+					/** Log */
+					logger.error(
+						ErrorCodes.blockchain_balance_warning,
+						`Relayer ${relayer.address} has low token balance: ${formatUnits(tokenBalance, tokenDecimals)}`,
+					)
+					/** Email warning */
+					if (!BLOCKCHAIN_RELAYER_BALANCE_EMAIL_FROM) logger.error(ErrorCodes.internal_server_error, 'Missing env value: BLOCKCHAIN_RELAYER_EMAIL_FROM')
+					else if (!CONTACT_TEAM_EMAIL) logger.error(ErrorCodes.internal_server_error, 'Missing env value: CONTACT_TEAM_EMAIL')
+					else {
+						/** HTML Message */
+						const relayerAddress = relayer.address
+						const balance = formatUnits(tokenBalance, tokenDecimals)
+						const symbol = tokenData.symbol
+						const name = tokenData.name
+						const html = BLOCKCHAIN_RELAYER_LOW_BALANCE_EMAIL_HTML
+							.replace('${relayerAddress}', relayerAddress)
+							.replace('${tokenBalance}', balance)
+							.replace('${tokenSymbol}', symbol)
+							.replace('${tokenName}', name)
+
+						/** Send email */
+						try {
+							await sendMail({
+								from: BLOCKCHAIN_RELAYER_BALANCE_EMAIL_FROM,
+								to: CONTACT_TEAM_EMAIL,
+								subject: BLOCKCHAIN_RELAYER_BALANCE_EMAIL_SUBJECT_TOKEN_BALANCE,
+								html,
+							})
+						} catch (e) {
+							logger.error(
+								ErrorCodes.internal_server_error,
+								`Error sending email relayer balance warning (${relayer.address}): ${e.message}`,
+							)
+						}
+					}
 				}
 
 				/** Update relayer balance in database */
