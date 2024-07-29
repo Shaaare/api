@@ -6,16 +6,23 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { encrypt } from '../utils/functions/aes-256.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { checkFallbacks } from '../utils/blockchain/functions/check-fallbacks.ts'
+import { RpcUpdate } from '../utils/types/common-types.ts'
 
 const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
 const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
 
 interface IRpcUpdateRequest {
 	chainId: number
-  urlRpc: string
-  urlRpcFallback1?: string
-  urlRpcFallback2?: string
-  enabled: boolean
+	chainName?: string
+  urlRpc?: string
+  urlRpcFallback1?: string | null
+  urlRpcFallback2?: string | null
+  enabled?: boolean
+	nativetokenDecimal?: number
+	nativetokenName?: string
+	nativetokenSymbol?: string
+	gasStationUrl?: string | null
+
 }
 
 Deno.serve(async (req) => {
@@ -26,9 +33,20 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const { chainId, urlRpc, urlRpcFallback1, urlRpcFallback2, enabled } = await req.json() as IRpcUpdateRequest
+		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, enabled, nativetokenDecimal, nativetokenName, nativetokenSymbol, gasStationUrl } = await req.json() as IRpcUpdateRequest
 		if (!chainId) return logger.fatalWarn(ErrorCodes.bad_request, `"chainId" is required!`)
 		if (!urlRpc) return logger.fatalWarn(ErrorCodes.bad_request, `"urlRpc" is required!`)
+		if (
+			chainName !== undefined &&
+			urlRpc !== undefined &&
+			urlRpcFallback1 !== undefined &&
+			urlRpcFallback2 !== undefined &&
+			enabled !== undefined &&
+			nativetokenDecimal !== undefined &&
+			nativetokenName !== undefined &&
+			nativetokenSymbol !== undefined &&
+			gasStationUrl !== undefined
+		) return logger.fatalWarn(ErrorCodes.bad_request, `At least one field is required!`)
 
 		/** Check Fallbacks RPC */
 		const provider = new JsonRpcProvider(urlRpc)
@@ -42,15 +60,22 @@ Deno.serve(async (req) => {
 		const url = encrypt({ data: urlRpc, AES_KEY, AES_AAD })
 		const url_fallback_1 = urlRpcFallback1 ? encrypt({ data: urlRpcFallback1, AES_KEY, AES_AAD }) : null
 		const url_fallback_2 = urlRpcFallback2 ? encrypt({ data: urlRpcFallback2, AES_KEY, AES_AAD }) : null
+		const gas_station_url = gasStationUrl ? encrypt({ data: gasStationUrl, AES_KEY, AES_AAD }) : null
+
+		const values: RpcUpdate = {}
+		if (chainName !== undefined) values.chain_name = chainName
+		if (urlRpc !== undefined) values.url = url
+		if (urlRpcFallback1 !== undefined) values.url_fallback_1 = url_fallback_1
+		if (urlRpcFallback2 !== undefined) values.url_fallback_2 = url_fallback_2
+		if (enabled !== undefined) values.enabled = enabled
+		if (nativetokenDecimal !== undefined) values.native_token_decimal = nativetokenDecimal
+		if (nativetokenName !== undefined) values.native_token_name = nativetokenName
+		if (nativetokenSymbol !== undefined) values.native_token_symbol = nativetokenSymbol
+		if (gasStationUrl !== undefined) values.gas_station_url = gas_station_url
 
 		const { data, error } = await supabaseService
 			.from('rpc')
-			.update({
-				url,
-				url_fallback_1,
-				url_fallback_2,
-				enabled,
-			})
+			.update(values)
 			.eq('chain_id', chainId)
 			.select()
 

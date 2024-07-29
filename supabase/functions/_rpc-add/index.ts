@@ -12,10 +12,15 @@ const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
 
 interface IRpcAddRequest {
 	chainId: number
+	chainName?: string
   urlRpc: string
   urlRpcFallback1?: string
   urlRpcFallback2?: string
   enabled: boolean
+	nativeTokenDecimal: number
+	nativeTokenName: string
+	nativeTokenSymbol: string
+	gasStationUrl?: string
 }
 
 Deno.serve(async (req) => {
@@ -26,7 +31,7 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const { chainId, urlRpc, urlRpcFallback1, urlRpcFallback2, enabled } = await req.json() as IRpcAddRequest
+		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, enabled, nativeTokenDecimal,nativeTokenName, nativeTokenSymbol, gasStationUrl } = await req.json() as IRpcAddRequest
 		if (!chainId) return logger.fatalWarn(ErrorCodes.bad_request, `"chainId" is required!`)
 		if (!urlRpc) return logger.fatalWarn(ErrorCodes.bad_request, `"urlRpc" is required!`)
 
@@ -35,7 +40,7 @@ Deno.serve(async (req) => {
 		const fallbacks: string[] = []
 		if (urlRpcFallback1) fallbacks.push(urlRpcFallback1)
 		if (urlRpcFallback2) fallbacks.push(urlRpcFallback2)
-		const isFallbacksChecked = await checkFallbacks({ provider, fallbacks })
+		const isFallbacksChecked = await checkFallbacks({ provider, fallbacks, logger })
 		if (!isFallbacksChecked) return logger.fatalError(ErrorCodes.bad_request, `Fallbacks RPC are not the same chainId. Main RPC chain id: ${chainId}`)
 
 		const url = encrypt({ data: urlRpc, AES_KEY, AES_AAD })
@@ -45,7 +50,18 @@ Deno.serve(async (req) => {
 		const { data, error } = await supabaseService
 			.from('rpc')
 			.insert([
-				{ chain_id: chainId, url, url_fallback_1, url_fallback_2, enabled },
+				{
+					chain_id: chainId,
+					chain_name: chainName,
+					url,
+					url_fallback_1,
+					url_fallback_2,
+					enabled,
+					native_token_decimal: nativeTokenDecimal,
+					native_token_name: nativeTokenName,
+					native_token_symbol: nativeTokenSymbol,
+					gas_station_url: gasStationUrl,
+				},
 			])
 			.select()
 

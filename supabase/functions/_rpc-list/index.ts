@@ -11,10 +11,15 @@ const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits
 type RpcListResponse = {
   id: number
   chain_id: number | null
+	chain_name: string | null
   url: string | null
   url_fallback_1: string | null
   url_fallback_2: string | null
   enabled: boolean | null
+	native_token_decimal: number
+	native_token_name: string
+	native_token_symbol: string
+	gas_station_url: string | null
 }
 
 Deno.serve(async (req) => {
@@ -32,14 +37,30 @@ Deno.serve(async (req) => {
 		if (!data || data.length === 0) return logger.fatalError(ErrorCodes.db_insert_failed, 'Data not found.')
 
 		/** Decryption and format response */
-		const rpcList: RpcListResponse[] = data.map((rpc) => {
+		const rpcList: RpcListResponse[] = data.map(({
+			id,
+			chain_id,
+			chain_name,
+			url, url_fallback_1,
+			url_fallback_2,
+			enabled,
+			native_token_decimal,
+			native_token_name,
+			native_token_symbol,
+			gas_station_url,
+		}) => {
 			const decryptedRpc: RpcListResponse = {
-				id: rpc.id,
-				chain_id: rpc.chain_id,
-				url: rpc.url ? decrypt({ data: rpc.url, AES_KEY, AES_AAD }) : null,
-				url_fallback_1: rpc.url_fallback_1 ? decrypt({ data: rpc.url_fallback_1, AES_KEY, AES_AAD }) : null,
-				url_fallback_2: rpc.url_fallback_2 ? decrypt({ data: rpc.url_fallback_2, AES_KEY, AES_AAD }) : null,
-				enabled: rpc.enabled,
+				id,
+				chain_id,
+				chain_name: chain_name ? chain_name : null,
+				url: url ? decrypt({ data: url, AES_KEY, AES_AAD }) : null,
+				url_fallback_1: url_fallback_1 ? decrypt({ data: url_fallback_1, AES_KEY, AES_AAD }) : null,
+				url_fallback_2: url_fallback_2 ? decrypt({ data: url_fallback_2, AES_KEY, AES_AAD }) : null,
+				enabled,
+				native_token_decimal,
+				native_token_name,
+				native_token_symbol,
+				gas_station_url: gas_station_url ? gas_station_url : null,
 			}
 			return decryptedRpc
 		})
