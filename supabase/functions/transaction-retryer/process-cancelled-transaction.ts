@@ -29,6 +29,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 
 	/** Token Transfer */
 	const token = await initToken({ address: contract_address, logger })
+	if (!token) throw new Error(`Token contract ${contract_address} not found.`)
 	const amountBigint = parseEther(amount.toString())
 	const retryTx = await token.transfer(token.relayer, to, amountBigint)
 	if (!retryTx) {

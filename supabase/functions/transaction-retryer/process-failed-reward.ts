@@ -31,6 +31,7 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 
 	/** Token Transfer */
 	const token = await initToken({ address: data.contract_address, logger })
+	if (!token) throw new Error(`Token contract ${data.contract_address} not found.`)
 	const amountBigint = parseEther(data.amount.toString())
 	const retryTx = await token.transfer(token.relayer, data.to, amountBigint)
 	if (!retryTx) {
