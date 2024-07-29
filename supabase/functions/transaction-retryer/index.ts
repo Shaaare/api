@@ -52,11 +52,9 @@ Deno.serve(async (req) => {
 
 					/** RPC */
 					if (!rpc || rpc.chain_id !== chain_id) {
-						// const { data: rpcResponse } = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
 						const rpcResponse = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
 						if (rpcResponse && rpcResponse.data) {
-							const rpcResponse: RpcRecord | undefined = response.data ? response.data : undefined
-							if (rpcResponse.data.length > 0) rpc = rpcResponse[0]
+							if (rpcResponse.data.length > 0) rpc = rpcResponse.data[0]
 						}
 					}
 					if (!rpc) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `RPC not found for chain_id ${chain_id}.`)
