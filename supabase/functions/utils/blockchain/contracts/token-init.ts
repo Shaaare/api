@@ -182,7 +182,7 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 					})
 					.eq('contract_address', address.toLowerCase())
 			}
-			logger.success(`Token ${address} initialized.`)
+			logger.info(`Token ${address} initialized.`)
 		} catch (e) {
 			logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing token ${address}: ${e.message}`)
 		}
