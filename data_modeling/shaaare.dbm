@@ -3,8 +3,8 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="19"
-	 last-position="1054,932" last-zoom="0.9" scene-rect="0,-360.5,3122.49,2388.62"
+<dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="21"
+	 last-position="0,360" last-zoom="0.45" scene-rect="0,-360.5,3122.49,2788.62"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -359,7 +359,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="780" y="940"/>
+	<position x="440" y="220"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -701,10 +701,10 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<enumeration label="published"/>
 </usertype>
 
-<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="16" z-value="0">
+<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="18" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="20" y="220"/>
+	<position x="20" y="920"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -761,6 +761,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="prompt">
+		<type name="bigint" length="0"/>
 	</column>
 	<constraint name="post_pk" type="pk-constr" table="public.post">
 		<columns names="id" ref-type="src-columns"/>
@@ -841,7 +844,7 @@ SET DATA TYPE vector (256) USING (CASE
 END);
 
 ]]> </appended-sql>
-	<position x="20" y="800"/>
+	<position x="880" y="920"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -886,7 +889,7 @@ END);
 <table name="rpc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="15" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1300" y="1260"/>
+	<position x="1300" y="1560"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -990,7 +993,7 @@ END);
 <table name="smart_contract_abi" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="6" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1300" y="1720"/>
+	<position x="1300" y="2040"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1078,6 +1081,43 @@ END);
 	</constraint>
 </table>
 
+<table name="prompt" layers="0" collapse-mode="2" max-obj-count="10" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1300" y="1220"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="reward_token">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="reward_amount_max" not-null="true">
+		<type name="int4" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="255"/>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+	</column>
+	<column name="prompt" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+	<column name="enabled">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="created_at" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="updated_at" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<constraint name="prompt_pk" type="pk-constr" table="public.prompt">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
 <constraint name="kyc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.kyc">
 	<columns names="user_id" ref-type="src-columns"/>
@@ -1126,6 +1166,12 @@ END);
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
+<constraint name="prompt_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.prompt" table="public.post">
+	<columns names="prompt" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
 <constraint name="report_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_report">
 	<columns names="user_id" ref-type="src-columns"/>
@@ -1171,6 +1217,12 @@ END);
 <constraint name="relayer_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.relayer" table="public.token">
 	<columns names="relayer" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="token_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.token" table="public.prompt">
+	<columns names="reward_token" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
@@ -1304,6 +1356,16 @@ END);
 <relationship name="rel_token_relayer" type="relfk" layers="0"
 	 src-table="public.token"
 	 dst-table="public.relayer" reference-fk="relayer_fk"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_prompt_token" type="relfk" layers="0"
+	 src-table="public.prompt"
+	 dst-table="public.token" reference-fk="token_fk"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_post_prompt" type="relfk" layers="0"
+	 src-table="public.post"
+	 dst-table="public.prompt" reference-fk="prompt_fk"
 	 src-required="false" dst-required="false"/>
 
 </dbmodel>
