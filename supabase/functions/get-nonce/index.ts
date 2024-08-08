@@ -5,7 +5,7 @@ import { createUserClient, getAuthUser } from '../utils/database/supabase-client
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
-const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || null // XKO contract address
 
 type GetNonceRequest = {
 	tokenAddress?: string
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
 
 	try {
 		/** Contract address */
-		let contractAddress: string | null = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || null // Default value XKO
+		let contractAddress: string | null = BLOCKCHAIN_CONTRACT_ADDRESS || null // Default value XKO
 		const { tokenAddress } = await req.json() as GetNonceRequest
 		if (tokenAddress) contractAddress = tokenAddress
 
@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		let nonce: bigint | undefined | null
-		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger })
-		if (!token) return logger.fatalError(ErrorCodes.internal_server_error, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
+		const token = await initToken({ address: contractAddress, logger })
+		if (!token) return logger.fatalError(ErrorCodes.internal_server_error, `Error initializing token contract ${contractAddress}.`)
 		nonce = await token.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')
 		logger.debug(`Blockchain nonce: ${nonce}`)
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
 			.select('*')
 			.eq('user_id', user.id)
 			.eq('status', 'pending')
-			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase())
+			.eq('contract_address', contractAddress.toLowerCase())
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
