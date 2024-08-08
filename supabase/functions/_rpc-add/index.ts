@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
 		const url = encrypt({ data: urlRpc, AES_KEY, AES_AAD })
 		const url_fallback_1 = urlRpcFallback1 ? encrypt({ data: urlRpcFallback1, AES_KEY, AES_AAD }) : null
 		const url_fallback_2 = urlRpcFallback2 ? encrypt({ data: urlRpcFallback2, AES_KEY, AES_AAD }) : null
+		const gas_station_url = gasStationUrl ? encrypt({ data: gasStationUrl, AES_KEY, AES_AAD }) : null
 
 		const { data, error } = await supabaseService
 			.from('rpc')
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
 					native_token_decimal: nativeTokenDecimal,
 					native_token_name: nativeTokenName,
 					native_token_symbol: nativeTokenSymbol,
-					gas_station_url: gasStationUrl,
+					gas_station_url,
 				},
 			])
 			.select()

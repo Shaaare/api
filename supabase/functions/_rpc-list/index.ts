@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
 				native_token_decimal,
 				native_token_name,
 				native_token_symbol,
-				gas_station_url: gas_station_url ? gas_station_url : null,
+				gas_station_url: gas_station_url ? decrypt({ data: gas_station_url, AES_KEY, AES_AAD }) : null,
 			}
 			return decryptedRpc
 		})
