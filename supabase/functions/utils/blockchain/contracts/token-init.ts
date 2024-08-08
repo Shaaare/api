@@ -9,10 +9,10 @@ import { formatUnits } from 'npm:ethers@6.12.1'
 import { bigintToFloat } from '../functions/convertors.ts'
 import { sendMail } from '../../functions/send-mail.ts'
 
-const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_NATIVE_BALANCE_WARNING') || '0.1')
-const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_TOKEN_BALANCE_WARNING') || '10000')
-const BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL = parseInt(Deno.env.get('BLOCKCHAIN_INTERVAL_CHECK_BALANCE') || '3600') * 1000 // 1 hour  by default
-const BLOCKCHAIN_EMAIL_FROM = Deno.env.get('USER_DELETION_EMAIL_FROM') || null
+const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_NATIVE_WARNING') || '0.1')
+const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_TOKEN_WARNING') || '10000')
+const BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL = parseInt(Deno.env.get('BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL') || '3600') * 1000 // 1 hour  by default
+const BLOCKCHAIN_EMAIL_FROM = Deno.env.get('BLOCKCHAIN_EMAIL_FROM') || null
 const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING = Deno.env.get('BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING') || null
 const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING = Deno.env.get('BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING') || null
 const BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE = Deno.env.get('BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE') || null
@@ -120,12 +120,17 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 
 						/** Send email */
 						try {
-							await sendMail({
+							const emailResponse = await sendMail({
 								from: BLOCKCHAIN_EMAIL_FROM,
 								to: CONTACT_EMAIL,
 								subject: BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING,
 								html,
 							})
+							if (emailResponse) {
+								const emailData = await emailResponse.json()
+								logger.debug({ emailData })
+								logger.success(`Email ${BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING} sent.`)
+							}
 						} catch (e) {
 							logger.error(
 								ErrorCodes.internal_server_error,
@@ -154,19 +159,24 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 						const symbol = tokenData.symbol
 						const name = tokenData.name
 						const html = BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE
-							.replace('${relayerAddress}', relayerAddress)
-							.replace('${tokenBalance}', balance)
-							.replace('${tokenSymbol}', symbol)
-							.replace('${tokenName}', name)
+							.replace('{relayerAddress}', relayerAddress)
+							.replace('{tokenBalance}', balance)
+							.replace('{tokenSymbol}', symbol)
+							.replace('{tokenName}', name)
 
 						/** Send email */
 						try {
-							await sendMail({
+							const emailResponse = await sendMail({
 								from: BLOCKCHAIN_EMAIL_FROM,
 								to: CONTACT_EMAIL,
 								subject: BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING,
 								html,
 							})
+							if (emailResponse) {
+								const emailData = await emailResponse.json()
+								logger.debug({ emailData })
+								logger.success(`Email "${BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING}" sent.`)
+							}
 						} catch (e) {
 							logger.error(
 								ErrorCodes.internal_server_error,
