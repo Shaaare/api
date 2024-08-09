@@ -12,8 +12,8 @@ import { processCancelledTransaction } from './process-cancelled-transaction.ts'
 import { RpcRecord } from '../utils/types/common-types.ts'
 
 const TX_LIMIT = 5
-const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
-const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
+const DEFAULT_SAFE_PENDING_TIME = 30 * 24 * 60 * 60
+const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || DEFAULT_SAFE_PENDING_TIME.toString())
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
