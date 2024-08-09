@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
 							} else logger.error(ErrorCodes.rpc_failed, `Transaction receipt not found on ${hash}.`)
 						}
 
-						else if (txInfo && !txInfo.blockHash) {
+						else if (txInfo && !txInfo.blockHash && isExceededTimeLimit) {
 							try {
 								await processFeeUpdate({
 									transaction: txInfo,
