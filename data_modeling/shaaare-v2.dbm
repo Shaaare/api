@@ -4,7 +4,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
 <dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="21"
-	 last-position="0,360" last-zoom="0.45" scene-rect="0,-360.5,3122.49,2788.62"
+	 last-position="0,207" last-zoom="0.55" scene-rect="0,-360.5,3122.49,2788.62"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -714,6 +714,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 		<type name="bigint" length="0"/>
 		<comment> <![CDATA[check(fk)✅]]> </comment>
 	</column>
+	<column name="prompt">
+		<type name="bigint" length="0"/>
+	</column>
 	<column name="media_url">
 		<type name="varchar" length="2048"/>
 		<comment> <![CDATA[👍]]> </comment>
@@ -761,9 +764,6 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="99"/>
 		<comment> <![CDATA[👍]]> </comment>
-	</column>
-	<column name="prompt">
-		<type name="bigint" length="0"/>
 	</column>
 	<constraint name="post_pk" type="pk-constr" table="public.post">
 		<columns names="id" ref-type="src-columns"/>
@@ -987,6 +987,9 @@ END);
 	</column>
 	<constraint name="token_pk" type="pk-constr" table="public.token">
 		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="token_address_rpc_uniq" type="uq-constr" table="public.token">
+		<columns names="contract_address,rpc" ref-type="src-columns"/>
 	</constraint>
 </table>
 
