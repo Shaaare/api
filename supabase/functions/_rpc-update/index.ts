@@ -17,7 +17,7 @@ interface IRpcUpdateRequest {
   urlRpc?: string
   urlRpcFallback1?: string | null
   urlRpcFallback2?: string | null
-  enabled?: boolean
+  isEnabled?: boolean
 	nativetokenDecimal?: number
 	nativetokenName?: string
 	nativetokenSymbol?: string
@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, enabled, nativetokenDecimal, nativetokenName, nativetokenSymbol, gasStationUrl } = await req.json() as IRpcUpdateRequest
+		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativetokenDecimal, nativetokenName, nativetokenSymbol, gasStationUrl } = await req.json() as IRpcUpdateRequest
 		if (!chainId) return logger.fatalWarn(ErrorCodes.bad_request, `"chainId" is required!`)
 		if (!urlRpc) return logger.fatalWarn(ErrorCodes.bad_request, `"urlRpc" is required!`)
 		if (
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 			urlRpc !== undefined &&
 			urlRpcFallback1 !== undefined &&
 			urlRpcFallback2 !== undefined &&
-			enabled !== undefined &&
+			isEnabled !== undefined &&
 			nativetokenDecimal !== undefined &&
 			nativetokenName !== undefined &&
 			nativetokenSymbol !== undefined &&
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
 		if (urlRpc !== undefined) values.url = url
 		if (urlRpcFallback1 !== undefined) values.url_fallback_1 = url_fallback_1
 		if (urlRpcFallback2 !== undefined) values.url_fallback_2 = url_fallback_2
-		if (enabled !== undefined) values.enabled = enabled
+		if (isEnabled !== undefined) values.is_enabled = isEnabled
 		if (nativetokenDecimal !== undefined) values.native_token_decimal = nativetokenDecimal
 		if (nativetokenName !== undefined) values.native_token_name = nativetokenName
 		if (nativetokenSymbol !== undefined) values.native_token_symbol = nativetokenSymbol

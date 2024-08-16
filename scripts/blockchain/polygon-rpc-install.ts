@@ -110,7 +110,7 @@ const main = async () => {
 					url_fallback_1: encodedProviderUriFbp1,
 					url_fallback_2: encodedProviderUriFbp2,
 					gas_station_url: encodedGasStationUrl,
-					enabled: true,
+					is_enabled: true,
 					native_token_decimal: 18,
 					native_token_name: 'Matic',
 					native_token_symbol: 'MATIC',
@@ -135,7 +135,7 @@ const main = async () => {
 				url: encodedProviderUri,
 				url_fallback_1: encodedProviderUriFbp1,
 				url_fallback_2: encodedProviderUriFbp2,
-				enabled: true,
+				is_enabled: true,
 			})
 			.eq('chain_id', chainId)
 			.select()

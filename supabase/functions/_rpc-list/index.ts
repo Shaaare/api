@@ -15,7 +15,7 @@ type RpcListResponse = {
   url: string | null
   url_fallback_1: string | null
   url_fallback_2: string | null
-  enabled: boolean | null
+  is_enabled: boolean | null
 	native_token_decimal: number
 	native_token_name: string
 	native_token_symbol: string
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 			chain_name,
 			url, url_fallback_1,
 			url_fallback_2,
-			enabled,
+			is_enabled,
 			native_token_decimal,
 			native_token_name,
 			native_token_symbol,
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
 				url: url ? decrypt({ data: url, AES_KEY, AES_AAD }) : null,
 				url_fallback_1: url_fallback_1 ? decrypt({ data: url_fallback_1, AES_KEY, AES_AAD }) : null,
 				url_fallback_2: url_fallback_2 ? decrypt({ data: url_fallback_2, AES_KEY, AES_AAD }) : null,
-				enabled,
+				is_enabled,
 				native_token_decimal,
 				native_token_name,
 				native_token_symbol,
