@@ -13,10 +13,10 @@ type RelayerParams = {
 }
 
 export const initRelayerWallet = ({ relayer, rpc }: RelayerParams) => {
-	if (!relayer || !relayer.private_key) throw new Error('Missing relayer private key.')
+	if (!relayer || !relayer.pk) throw new Error('Missing relayer private key.')
 	if (!rpc || !rpc.url) throw new Error('Missing rpc.')
 
 	const provider = initFallbackProvider({ providers: getProviders(rpc) })
-	const privateKey = decrypt({ data: relayer.private_key, AES_AAD, AES_KEY })
+	const privateKey = decrypt({ data: relayer.pk, AES_AAD, AES_KEY })
 	return new Wallet(privateKey, provider)
 }

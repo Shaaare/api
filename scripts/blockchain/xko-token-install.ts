@@ -33,14 +33,8 @@ const main = async () => {
 	if (!AES_AAD) throw new Error('AES_AAD is not defined.')
 	if (!AES_KEY) throw new Error('AES_KEY is not defined.')
 
-	/** Check if BLOCKCHAIN_CONTRACT_ADDRESS exist in token table in database and throw if already exist */
+	/** Supabase service role client */
 	const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-	const { data: tokens, error: tokensError } = await supabase
-		.from('token')
-		.select('id')
-		.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase())
-	if (tokensError) throw new Error(tokensError.message)
-	if (tokens && tokens.length > 0) throw new Error('Token already exist in database')
 
 	/** ChainId */
 	const provider = new JsonRpcProvider(BLOCKCHAIN_MATIC_PROVIDER_URI)
@@ -56,6 +50,17 @@ const main = async () => {
 	if (!rpcs || rpcs.length === 0) throw new Error(`RPC not found in database for chainId ${chainId}.`)
 	const rpc = rpcs[0]
 
+	/** Check if BLOCKCHAIN_CONTRACT_ADDRESS exist in token table in database and throw if already exist */
+	if (rpc) {
+		const { data: tokens, error: tokensError } = await supabase
+			.from('token')
+			.select('id')
+			.eq('contract_address', BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase())
+			.eq('rpc', rpc.id)
+		if (tokensError) throw new Error(tokensError.message)
+		if (tokens && tokens.length > 0) throw new Error('Token already exist in database')
+	}
+
 	/** Add abi */
 	const abi = await addAbi({ abi: JSON.stringify(XKOArtifact.abi), contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS, supabase })
 	if (!abi) throw new Error('Abi not found.')
@@ -68,7 +73,7 @@ const main = async () => {
 		.from('relayer')
 		.insert({
 			address: relayerAddress,
-			private_key: privateKeyEncrypted,
+			pk: privateKeyEncrypted,
 			name: 'XKO Relayer',
 		})
 		.select()
