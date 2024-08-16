@@ -54,7 +54,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			)
 		if (analysisError) logger.error(ErrorCodes.openai_api_analysis_error, analysisError)
 
-		/** Save analysis response to analysis_response from post in DB */
+		/** Save analysis response to analysis_response from profile_pic in DB */
 		const saveAnalysisResponse = await supabaseService
 			.from('user')
 			.update({
@@ -106,8 +106,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				logger.error(ErrorCodes.db_update_failed, updateUser.error)
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
-			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
-			logger.success(`Post ${id} profile pic score updated with ${score}.`)
+			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
+			logger.success(`User ${id} profile pic score updated with ${score}.`)
 		}
 
 		/** If invalid score */
