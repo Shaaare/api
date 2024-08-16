@@ -253,7 +253,7 @@ export type Database = {
           created_at: string
           id: number
           name: string
-          private_key: string
+          pk: string
           updated_at: string
         }
         Insert: {
@@ -261,7 +261,7 @@ export type Database = {
           created_at?: string
           id?: never
           name: string
-          private_key: string
+          pk: string
           updated_at?: string
         }
         Update: {
@@ -269,7 +269,7 @@ export type Database = {
           created_at?: string
           id?: never
           name?: string
-          private_key?: string
+          pk?: string
           updated_at?: string
         }
         Relationships: []
@@ -279,9 +279,9 @@ export type Database = {
           chain_id: number
           chain_name: string | null
           created_at: string
-          enabled: boolean | null
           gas_station_url: string | null
           id: number
+          is_enabled: boolean | null
           native_token_decimal: number
           native_token_name: string
           native_token_symbol: string
@@ -294,9 +294,9 @@ export type Database = {
           chain_id: number
           chain_name?: string | null
           created_at?: string
-          enabled?: boolean | null
           gas_station_url?: string | null
           id?: never
+          is_enabled?: boolean | null
           native_token_decimal: number
           native_token_name: string
           native_token_symbol: string
@@ -309,9 +309,9 @@ export type Database = {
           chain_id?: number
           chain_name?: string | null
           created_at?: string
-          enabled?: boolean | null
           gas_station_url?: string | null
           id?: never
+          is_enabled?: boolean | null
           native_token_decimal?: number
           native_token_name?: string
           native_token_symbol?: string
@@ -399,9 +399,9 @@ export type Database = {
           abi: number | null
           contract_address: string
           created_at: string
-          enabled: boolean | null
           id: number
-          meta_transaction: boolean | null
+          is_enabled: boolean | null
+          is_meta_transaction: boolean | null
           name: string
           relayer: number | null
           relayer_last_check_balance: string | null
@@ -415,9 +415,9 @@ export type Database = {
           abi?: number | null
           contract_address: string
           created_at?: string
-          enabled?: boolean | null
           id?: never
-          meta_transaction?: boolean | null
+          is_enabled?: boolean | null
+          is_meta_transaction?: boolean | null
           name: string
           relayer?: number | null
           relayer_last_check_balance?: string | null
@@ -431,9 +431,9 @@ export type Database = {
           abi?: number | null
           contract_address?: string
           created_at?: string
-          enabled?: boolean | null
           id?: never
-          meta_transaction?: boolean | null
+          is_enabled?: boolean | null
+          is_meta_transaction?: boolean | null
           name?: string
           relayer?: number | null
           relayer_last_check_balance?: string | null
