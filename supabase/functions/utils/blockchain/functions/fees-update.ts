@@ -19,7 +19,7 @@ export const feeUpdate = async ({ transaction, logger }: FeeUpdateParams): Promi
 	const token = await initToken({ address: tx.contract_address, logger })
 	if (!token) throw new Error(`Token ${tx.contract_address} initialize failed.`)
 
-	const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: token.gasStationUrl, provider: token.provider, logger })
+	const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: token.gasStationUrl, provider: token.fallbackProvider, logger })
 	if (!maxFeePerGas) throw new Error(`'maxFeePerGas' from gas station is undefined.`)
 	if (!maxPriorityFeePerGas) throw new Error(`'maxPriorityFeePerGas' from gas station is undefined.`)
 

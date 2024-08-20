@@ -9,14 +9,14 @@ type TxParams = {
 
 export const getTransactionInfo = async ({ rpc, txHash }: TxParams) => {
 	const providers = getProviders(rpc)
-	const provider = initFallbackProvider({ providers })
-	const tx = await provider.getTransaction(txHash)
+	const fallbackProvider = initFallbackProvider({ providers, chainId: rpc.chain_id })
+	const tx = await fallbackProvider.getTransaction(txHash)
 	return tx
 }
 
 export const getTransactionReceipt = async ({ rpc, txHash }: TxParams) => {
 	const providers = getProviders(rpc)
-	const provider = initFallbackProvider({ providers })
-	const tx = await provider.getTransactionReceipt(txHash)
+	const fallbackProvider = initFallbackProvider({ providers, chainId: rpc.chain_id })
+	const tx = await fallbackProvider.getTransactionReceipt(txHash)
 	return tx
 }

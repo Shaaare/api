@@ -17,11 +17,11 @@ type TokenParams = {
 export class Token {
 	public readonly address: string
 	public readonly gasStationUrl: string | undefined
-	public readonly provider: FallbackProvider
+	public readonly fallbackProvider: FallbackProvider
 	public readonly relayer: Wallet
 	private contract: XKOPolygon
 	private logger: Logger
-	private metaTransaction: boolean
+	private isMetaTransaction: boolean
 	static EIP712_VERSION = '1'
 
 	constructor({ token, rpc, relayer, smartContractAbi, logger }: TokenParams){
@@ -34,13 +34,13 @@ export class Token {
 		if (providers.length === 0) throw new Error('Missing provider url.')
 
 		this.address = token.contract_address
-		this.metaTransaction = token.meta_transaction ? true : false
-		this.provider = initFallbackProvider({ providers })
+		this.isMetaTransaction = token.is_meta_transaction ? true : false
+		this.fallbackProvider = initFallbackProvider({ providers, chainId: rpc.chain_id })
 		if (rpc.gas_station_url) this.gasStationUrl = getGasStationUrl(rpc)
 		this.contract = new Contract(
 			token.contract_address,
 			smartContractAbi.abi,
-			this.provider,
+			this.fallbackProvider,
 		) as unknown as XKOPolygon
 		this.relayer = relayer
 		this.logger = logger
@@ -59,7 +59,7 @@ export class Token {
 	}
 
 	chainId(): Promise<bigint> {
-		return this.provider.getNetwork().then(network => network.chainId)
+		return this.fallbackProvider.getNetwork().then(network => network.chainId)
 	}
 
 	balanceOf(address: string): Promise<bigint> {
@@ -77,7 +77,7 @@ export class Token {
 	}
 
 	getNativeBalance(address: string): Promise<bigint> {
-		return this.provider.getBalance(address)
+		return this.fallbackProvider.getBalance(address)
 	}
 
 	getTokenBalance(address: string): Promise<bigint> {
@@ -96,7 +96,7 @@ export class Token {
 		if (!amount) throw new Error('Missing amount.')
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.provider, logger: this.logger })
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.fallbackProvider, logger: this.logger })
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.transferEstimateGas(from, to, amount)
 			maxFeePerGas = estimatedGas
@@ -112,12 +112,12 @@ export class Token {
 	}
 
 	private executeMetaTransactionEstimateGas(from: Wallet, signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: bigint): Promise<bigint> {
-		if (!this.metaTransaction) throw new Error(`Meta transaction is not supported on contract: ${this.address}`)
+		if (!this.isMetaTransaction) throw new Error(`Meta transaction is not supported on contract: ${this.address}`)
 		return this.contract.connect(from).executeMetaTransaction.estimateGas(signerAddress, functionSignature, sigR, sigS, sigV)
 	}
 
 	async executeMetaTransaction(signerAddress: string, functionSignature: string, sigR: string, sigS: string, sigV: bigint): Promise<TransactionResponse> {
-		if (!this.metaTransaction) throw new Error(`Meta transaction is not supported on contract: ${this.address}`)
+		if (!this.isMetaTransaction) throw new Error(`Meta transaction is not supported on contract: ${this.address}`)
 		if (!this.relayer) throw new Error('Missing relayer.')
 		if (!isAddress(this.relayer.address)) throw new Error('Invalid relayer address.')
 		if (!signerAddress) throw new Error('Missing signer address.')
@@ -131,7 +131,7 @@ export class Token {
 		const from: Wallet = this.relayer
 
 		/** Estimate gas */
-		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.provider, logger: this.logger })
+		let { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: this.gasStationUrl, provider: this.fallbackProvider, logger: this.logger })
 		if (!maxFeePerGas || !maxPriorityFeePerGas) {
 			const estimatedGas = await this.executeMetaTransactionEstimateGas(from, signerAddress, functionSignature, sigR, sigS, sigV)
 			maxFeePerGas = estimatedGas

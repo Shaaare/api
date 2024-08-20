@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
 				if (hash) {
-					const tx = await token.provider.getTransaction(hash)
+					const tx = await token.fallbackProvider.getTransaction(hash)
 					if (tx && (!tx.blockHash || tx.blockHash === '')) {
 						nonce += BigInt(1)
 					}

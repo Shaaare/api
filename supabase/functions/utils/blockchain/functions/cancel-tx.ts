@@ -31,7 +31,7 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 	const token = await initToken({ address: data.contract_address, logger })
 	if (!token) throw new Error(`Token ${data.contract_address} initialize failed.`)
 
-	const feeData = await GasStation.estimate({ url: token.gasStationUrl, provider: token.provider, logger })
+	const feeData = await GasStation.estimate({ url: token.gasStationUrl, provider: token.fallbackProvider, logger })
 	if (!feeData.maxFeePerGas) throw new Error(`'maxFeePerGas' from gas station is undefined.`)
 	if (!feeData.maxPriorityFeePerGas) throw new Error(`'maxPriorityFeePerGas' from gas station is undefined.`)
 
