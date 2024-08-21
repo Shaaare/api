@@ -359,7 +359,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="440" y="220"/>
+	<position x="780" y="940"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -701,7 +701,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<enumeration label="published"/>
 </usertype>
 
-<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="18" z-value="0">
+<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="16" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="40" y="220"/>
@@ -713,9 +713,6 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<column name="user_id" not-null="true">
 		<type name="bigint" length="0"/>
 		<comment> <![CDATA[check(fk)✅]]> </comment>
-	</column>
-	<column name="prompt">
-		<type name="bigint" length="0"/>
 	</column>
 	<column name="media_url">
 		<type name="varchar" length="2048"/>
@@ -952,7 +949,7 @@ END);
 	</constraint>
 </table>
 
-<table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="19" z-value="0">
+<table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="16" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="1960" y="1400"/>
@@ -1001,23 +998,9 @@ END);
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="relayer_native_token_warning_limit" not-null="true">
-		<type name="float4" length="0"/>
-		<comment> <![CDATA[👍]]> </comment>
-	</column>
-	<column name="relayer_native_token_warning_limit" not-null="true">
-		<type name="float4" length="0"/>
-	</column>
 	<column name="relayer_token_balance">
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
-	</column>
-	<column name="relayer_token_warning_limit" not-null="true">
-		<type name="float4" length="0"/>
-		<comment> <![CDATA[👍]]> </comment>
-	</column>
-	<column name="relayer_token_warning_limit" not-null="true">
-		<type name="float4" length="0"/>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
@@ -1030,15 +1013,12 @@ END);
 	<constraint name="token_pk" type="pk-constr" table="public.token">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-	<constraint name="token_address_rpc_uniq" type="uq-constr" table="public.token">
-		<columns names="contract_address,rpc" ref-type="src-columns"/>
-	</constraint>
 </table>
 
 <table name="smart_contract_abi" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="6" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1300" y="1560"/>
+	<position x="1300" y="1720"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1140,43 +1120,6 @@ END);
 	</constraint>
 </table>
 
-<table name="prompt" layers="0" collapse-mode="2" max-obj-count="10" z-value="0">
-	<schema name="public"/>
-	<role name="postgres"/>
-	<position x="1300" y="1220"/>
-	<column name="id" not-null="true"
-	 identity-type="ALWAYS">
-		<type name="bigint" length="0"/>
-	</column>
-	<column name="reward_token">
-		<type name="bigint" length="0"/>
-	</column>
-	<column name="reward_amount_max" not-null="true">
-		<type name="int4" length="0"/>
-	</column>
-	<column name="name" not-null="true">
-		<type name="varchar" length="255"/>
-	</column>
-	<column name="description">
-		<type name="text" length="0"/>
-	</column>
-	<column name="prompt" not-null="true">
-		<type name="text" length="0"/>
-	</column>
-	<column name="enabled">
-		<type name="boolean" length="0"/>
-	</column>
-	<column name="created_at" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamptz" length="0"/>
-	</column>
-	<column name="updated_at" default-value="CURRENT_TIMESTAMP">
-		<type name="timestamptz" length="0"/>
-	</column>
-	<constraint name="prompt_pk" type="pk-constr" table="public.prompt">
-		<columns names="id" ref-type="src-columns"/>
-	</constraint>
-</table>
-
 <constraint name="kyc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.kyc">
 	<columns names="user_id" ref-type="src-columns"/>
@@ -1225,12 +1168,6 @@ END);
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
-<constraint name="prompt_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.prompt" table="public.post">
-	<columns names="prompt" ref-type="src-columns"/>
-	<columns names="id" ref-type="dst-columns"/>
-</constraint>
-
 <constraint name="report_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_report">
 	<columns names="user_id" ref-type="src-columns"/>
@@ -1276,12 +1213,6 @@ END);
 <constraint name="relayer_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.relayer" table="public.token">
 	<columns names="relayer" ref-type="src-columns"/>
-	<columns names="id" ref-type="dst-columns"/>
-</constraint>
-
-<constraint name="token_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.token" table="public.prompt">
-	<columns names="reward_token" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
@@ -1428,15 +1359,5 @@ END);
 		<position x="4.62402" y="-47.0049"/>
 	</label>
 </relationship>
-
-<relationship name="rel_prompt_token" type="relfk" layers="0"
-	 src-table="public.prompt"
-	 dst-table="public.token" reference-fk="token_fk"
-	 src-required="false" dst-required="false"/>
-
-<relationship name="rel_post_prompt" type="relfk" layers="0"
-	 src-table="public.post"
-	 dst-table="public.prompt" reference-fk="prompt_fk"
-	 src-required="false" dst-required="false"/>
 
 </dbmodel>
