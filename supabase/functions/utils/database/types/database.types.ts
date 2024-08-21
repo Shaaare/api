@@ -247,6 +247,105 @@ export type Database = {
           },
         ]
       }
+      relayer: {
+        Row: {
+          address: string
+          created_at: string
+          id: number
+          name: string
+          pk: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          id?: never
+          name: string
+          pk: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: never
+          name?: string
+          pk?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rpc: {
+        Row: {
+          chain_id: number
+          chain_name: string | null
+          created_at: string
+          gas_station_url: string | null
+          id: number
+          is_enabled: boolean | null
+          native_token_decimal: number
+          native_token_name: string
+          native_token_symbol: string
+          updated_at: string
+          url: string
+          url_fallback_1: string | null
+          url_fallback_2: string | null
+        }
+        Insert: {
+          chain_id: number
+          chain_name?: string | null
+          created_at?: string
+          gas_station_url?: string | null
+          id?: never
+          is_enabled?: boolean | null
+          native_token_decimal: number
+          native_token_name: string
+          native_token_symbol: string
+          updated_at?: string
+          url: string
+          url_fallback_1?: string | null
+          url_fallback_2?: string | null
+        }
+        Update: {
+          chain_id?: number
+          chain_name?: string | null
+          created_at?: string
+          gas_station_url?: string | null
+          id?: never
+          is_enabled?: boolean | null
+          native_token_decimal?: number
+          native_token_name?: string
+          native_token_symbol?: string
+          updated_at?: string
+          url?: string
+          url_fallback_1?: string | null
+          url_fallback_2?: string | null
+        }
+        Relationships: []
+      }
+      smart_contract_abi: {
+        Row: {
+          abi: string
+          created_at: string
+          fingerprint: string
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          abi: string
+          created_at?: string
+          fingerprint: string
+          id?: never
+          updated_at?: string
+        }
+        Update: {
+          abi?: string
+          created_at?: string
+          fingerprint?: string
+          id?: never
+          updated_at?: string
+        }
+        Relationships: []
+      }
       terms: {
         Row: {
           created_at: string
@@ -291,6 +390,79 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      token: {
+        Row: {
+          abi: number | null
+          contract_address: string
+          created_at: string
+          id: number
+          is_enabled: boolean | null
+          is_meta_transaction: boolean | null
+          name: string
+          relayer: number | null
+          relayer_last_check_balance: string | null
+          relayer_native_balance: number | null
+          relayer_token_balance: number | null
+          rpc: number | null
+          symbol: string
+          updated_at: string
+        }
+        Insert: {
+          abi?: number | null
+          contract_address: string
+          created_at?: string
+          id?: never
+          is_enabled?: boolean | null
+          is_meta_transaction?: boolean | null
+          name: string
+          relayer?: number | null
+          relayer_last_check_balance?: string | null
+          relayer_native_balance?: number | null
+          relayer_token_balance?: number | null
+          rpc?: number | null
+          symbol: string
+          updated_at?: string
+        }
+        Update: {
+          abi?: number | null
+          contract_address?: string
+          created_at?: string
+          id?: never
+          is_enabled?: boolean | null
+          is_meta_transaction?: boolean | null
+          name?: string
+          relayer?: number | null
+          relayer_last_check_balance?: string | null
+          relayer_native_balance?: number | null
+          relayer_token_balance?: number | null
+          rpc?: number | null
+          symbol?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abi_fk"
+            columns: ["abi"]
+            isOneToOne: false
+            referencedRelation: "smart_contract_abi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relayer_fk"
+            columns: ["relayer"]
+            isOneToOne: false
+            referencedRelation: "relayer"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rpc_fk"
+            columns: ["rpc"]
+            isOneToOne: false
+            referencedRelation: "rpc"
             referencedColumns: ["id"]
           },
         ]
@@ -723,10 +895,6 @@ export type Database = {
         }
         Returns: number
       }
-      reward_confirmation_handler: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       storage_clear_post_bucket_handler: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -747,8 +915,7 @@ export type Database = {
         | "verified"
         | "redacted"
         | "duplicate"
-        | "bad_user_input"
-      media_moderation: "approved" | "rejected" | "duplicate" | "unique"
+      media_moderation: "unique" | "duplicate" | "approved" | "rejected"
       pin_level: "app" | "transaction"
       post_status: "unpublished" | "published"
       tx_network: "polygon" | "ethereum"
@@ -764,8 +931,8 @@ export type Database = {
         | "username"
         | "dob"
         | "profile_pic"
-        | "share"
         | "kyc"
+        | "share"
         | "all_done"
       user_report_status: "open" | "in_progress" | "resolved"
     }
@@ -856,3 +1023,4 @@ export type Enums<
   : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
     ? PublicSchema["Enums"][PublicEnumNameOrOptions]
     : never
+

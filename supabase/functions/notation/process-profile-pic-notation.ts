@@ -5,7 +5,7 @@ import { UserRecord } from '../utils/types/common-types.ts'
 import { INotationRequest } from './index.ts'
 import { updateProfilePicRetries } from './utils/update-profile-pic-retries.ts'
 import { deleteImage } from '../utils/functions/delete-image.ts'
-import { IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
+import { AIRequestType, IAnalysisRequest, IScoringRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
 import { deleteProfilePictureVectors } from '../utils/functions/delete-vectors.ts'
 
 const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
@@ -37,11 +37,11 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		/** Prepare profile picture notation */
 		const { profile_pic } = NEW
 		if (!profile_pic) throw new Error(`User ${id} has no media.`)
-		logger.debug({ user: id, profile_pic })
 
 		/** Analysis */
+		logger.debug(`Analysis profile_pic of user ${id} started ...`)
 		const analysisRequest: IAnalysisRequest = {
-			type: 'analysis',
+			type: AIRequestType.analysis,
 			table,
 			user_id: id,
 			media_url: profile_pic,
@@ -54,7 +54,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 			)
 		if (analysisError) logger.error(ErrorCodes.openai_api_analysis_error, analysisError)
 
-		/** Save analysis response to analysis_response from post in DB */
+		/** Save analysis response to analysis_response from profile_pic in DB */
 		const saveAnalysisResponse = await supabaseService
 			.from('user')
 			.update({
@@ -69,7 +69,7 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 		/** Notation */
 		const scoringRequest: IScoringRequest = {
 			table,
-			type: 'scoring',
+			type: AIRequestType.scoring,
 			analysisResponse,
 		}
 		const { data: scoringResponse, error: scoringError } = await supabaseService
@@ -106,8 +106,8 @@ export const processProfilePicNotation = async ({ table, record, old_record }: I
 				logger.error(ErrorCodes.db_update_failed, updateUser.error)
 				throw new Error(`User ${id} profile pic score not updated.`)
 			}
-			if (!updateUser.data[0]) throw new Error(`Post ${id} profile pic score not updated.`)
-			logger.success(`Post ${id} profile pic score updated with ${score}.`)
+			if (!updateUser.data[0]) throw new Error(`User ${id} profile pic score not updated.`)
+			logger.success(`User ${id} profile pic score updated with ${score}.`)
 		}
 
 		/** If invalid score */

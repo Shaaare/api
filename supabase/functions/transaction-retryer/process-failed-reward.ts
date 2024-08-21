@@ -4,9 +4,8 @@ import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 type FailedRewardParams = {
   data: TransactionRecord
@@ -27,11 +26,14 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 	if (data.hash.toLowerCase() !== hash.toLowerCase()) throw new Error(`Transaction ${hash} not found in database.`)
 	if (!data.amount || data.amount <= 0) throw new Error(`Transaction ${hash} amount is invalid.`)
 	if (!data.to || !isAddress(data.to)) throw new Error(`Transaction ${hash} to address is invalid.`)
+	if (!data.contract_address || !isAddress(data.contract_address))
+		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
-	/** XKO Transfer */
-	const xko = new XKOContract(logger)
+	/** Token Transfer */
+	const token = await initToken({ address: data.contract_address, logger })
+	if (!token) throw new Error(`Token contract ${data.contract_address} not found.`)
 	const amountBigint = parseEther(data.amount.toString())
-	const retryTx = await xko.transfer(xkoRelayer, data.to, amountBigint)
+	const retryTx = await token.transfer(token.relayer, data.to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${data.type} with id: ${data.id}`)
 		throw new Error(`Resend reward has failed.`)

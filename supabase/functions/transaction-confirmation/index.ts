@@ -4,7 +4,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
 import { verifyHookWhitelisted } from '../utils/blockchain/functions/verify-hook-whitelisted.ts'
-import { TxStatus } from '../utils/types/common-types.ts'
+import { RpcRecord, TxStatus } from '../utils/types/common-types.ts'
 import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { getTransactionReceipt } from '../utils/blockchain/functions/get-transaction-info.ts'
@@ -21,13 +21,17 @@ export interface ITxConfirmationRequest {
 		appId: string;
 		network: string;
 		transaction: {
+			accessList: [];
 			blockHash: string;
 			blockNumber: bigint;
+			chainId: bigint | string;
 			from: string;
 			gas: bigint;
 			gasPrice: bigint;
 			hash: string;
 			input: string;
+			maxFeePerGas: bigint;
+			maxPriorityFeePerGas: bigint;
 			nonce: bigint;
 			to: string;
 			transactionIndex: bigint;
@@ -91,8 +95,21 @@ Deno.serve(async (req) => {
 		/** Status */
 		let status: TxStatus = 'pending'
 		if(request.event?.transaction?.hash) {
+			const { hash, chainId } = request.event.transaction
 			try {
-				const tx = await getTransactionReceipt(request.event.transaction.hash)
+				/** RPC */
+				let rpc: RpcRecord | null = null
+				const chain_id = BigInt(chainId)
+				const rpcResponse = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
+				if (rpcResponse && rpcResponse.data) {
+					if (rpcResponse.data.length > 0) rpc = rpcResponse.data[0]
+				}
+				if (!rpc) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `RPC not found for chain_id ${chain_id}.`)
+
+				const tx = await getTransactionReceipt({
+					txHash: hash,
+					rpc,
+				})
 				if (tx?.status === 1) status ='success'
 				else if (tx?.status === 0) status = 'failed'
 			} catch (e) {

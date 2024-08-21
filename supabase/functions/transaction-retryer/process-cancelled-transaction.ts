@@ -4,9 +4,8 @@ import { Logger } from '../utils/error/logger.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import { parseEther, isAddress } from 'npm:ethers@6.12.1'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
 const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
@@ -18,18 +17,21 @@ type FailedCancelledParams = {
 }
 
 const processCancelledReward = async ({ data, supabase, logger }: FailedCancelledParams) => {
-	const { id, type, to, amount } = data
+	const { id, type, to, amount, contract_address } = data
 
 	/** Check before retry */
-	const isReward = data.type.includes('reward')
-	if (!isReward) throw new Error(`Transaction ${data.id} is not a reward.`)
+	const isReward = type.includes('reward')
+	if (!isReward) throw new Error(`Transaction ${id} is not a reward.`)
 	if (!amount || amount <= 0) throw new Error(`Transaction ${id} amount is invalid.`)
 	if (!to || !isAddress(to)) throw new Error(`Transaction ${id} to address is invalid.`)
+	if (!contract_address || !isAddress(contract_address))
+		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
-	/** XKO Transfer */
-	const xko = new XKOContract(logger)
+	/** Token Transfer */
+	const token = await initToken({ address: contract_address, logger })
+	if (!token) throw new Error(`Token contract ${contract_address} not found.`)
 	const amountBigint = parseEther(amount.toString())
-	const retryTx = await xko.transfer(xkoRelayer, to, amountBigint)
+	const retryTx = await token.transfer(token.relayer, to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${type} with id: ${id}`)
 		throw new Error(`Resend reward has failed.`)

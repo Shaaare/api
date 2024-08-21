@@ -7,9 +7,12 @@
   "scripts": {
     "deploy:sql": "sh supabase/migrations/deployment-sql.sh",
     "fs:permissions": "bash -c 'find . -type d \\( -name .git -o -name node_modules \\) -prune -o -type f -exec chmod 755 {} \\;'",
+    "genAesKey": "ts-node ./supabase/functions/utils/functions/aes-key-generator.ts",
     "genTypes": "supabase gen types typescript --project-id qxozeqiruntrjjzeobcj > supabase/functions/utils/database/types/database.types.ts",
+    "genTypes:local": "supabase gen types typescript --db-url postgres://postgres:postgres@localhost:54322/postgres > supabase/functions/utils/database/types/database.types.ts",
     "getEnv": "doppler secrets download --no-file --format env > supabase/functions/.env",
     "getEnv:dev": "doppler setup -p shaaare-api -c dev && doppler configure && npm run getEnv",
+    "getEnv:prod": "doppler setup -p shaaare-api -c prod && doppler configure && npm run getEnv",
     "git:hooks:install": "bash scripts/git-hooks-install.sh",
     "lint": "eslint ./supabase --ext .ts",
     "lint:fix": "eslint ./supabase --ext .ts --fix",
@@ -25,9 +28,13 @@
   "keywords": [],
   "author": "Smartness",
   "devDependencies": {
+    "@supabase/supabase-js": "^2.44.4",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
+    "dotenv": "^16.4.5",
     "eslint": "^8.57.0",
-    "supabase": "^1.167.4"
+    "ethers": "^6.13.1",
+    "supabase": "^1.187.8",
+    "ts-node": "^10.9.2"
   }
 }

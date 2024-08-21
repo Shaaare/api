@@ -2,10 +2,10 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { ErrorResponse } from '../utils/error/error-response.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
+import { sendMail } from '../utils/functions/send-mail.ts'
 import { DeletionReason, UserRecord } from '../utils/types/common-types.ts'
 import { UpdatePayload } from '../utils/types/trigger-payload-types.ts'
 
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
 const USER_DELETION_EMAIL_FROM = Deno.env.get('USER_DELETION_EMAIL_FROM')
 const USER_DELETION_EMAIL_SUBJECT = Deno.env.get('USER_DELETION_EMAIL_SUBJECT')
 const USER_DELETION_EMAIL_HTML = Deno.env.get('USER_DELETION_EMAIL_HTML')
@@ -17,6 +17,10 @@ Deno.serve(async (req) => {
 	try {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
+
+		if (!USER_DELETION_EMAIL_FROM) return logger.fatalError(ErrorCodes.internal_server_error, 'Missing env value: USER_DELETION_EMAIL_FROM')
+		if (!USER_DELETION_EMAIL_SUBJECT) return logger.fatalError(ErrorCodes.internal_server_error, 'Missing env value: USER_DELETION_EMAIL_SUBJECT')
+		if (!USER_DELETION_EMAIL_HTML) return logger.fatalError(ErrorCodes.internal_server_error, 'Missing env value: USER_DELETION_EMAIL_HTML')
 
 		const { type, table, record, old_record, schema } = await req.json() as UpdatePayload<UserRecord>
 
@@ -52,24 +56,21 @@ Deno.serve(async (req) => {
 			return logger.fatalWarn(ErrorCodes.parameter_invalid, `Unauthorized to send email to user ${OLD_USER.id} with deletion reason: ${NEW_USER.deletion_reason}`)
 		if (!OLD_USER.email) return logger.fatalError(ErrorCodes.user_email_not_found, `Email not found from user ${OLD_USER.id}.`)
 
-
-		const res = await fetch('https://api.resend.com/emails', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-				Authorization: `Bearer ${RESEND_API_KEY}`,
-			},
-			body: JSON.stringify({
+		/** Send email */
+		try {
+			const sendMailResponse = await sendMail({
 				from: USER_DELETION_EMAIL_FROM,
 				to: OLD_USER.email,
 				subject: USER_DELETION_EMAIL_SUBJECT,
 				html: USER_DELETION_EMAIL_HTML,
-			}),
-		})
+			})
 
-		const data = await res.json()
-		logger.debug(data)
-		logger.success(`Email sent to user ${OLD_USER.id}`)
+			const data = await sendMailResponse.json()
+			logger.debug(data)
+			logger.success(`Email sent to user ${OLD_USER.id}`)
+		} catch (e) {
+			return logger.fatalError(ErrorCodes.internal_server_error, e)
+		}
 
 		return new Response(
 			JSON.stringify('ok'),

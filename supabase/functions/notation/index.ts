@@ -46,23 +46,23 @@ Deno.serve(async (req) => {
 		/** Post processing */
 		if (table === 'post') {
 			const OLD = old_record as PostRecord
-			processPostNotation({ type, table, record, old_record, schema, logger })
-				.then()
-				.catch((e) => {
-					logger.error(ErrorCodes.notation_failed, e)
-					logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} from User-${OLD.user_id}: failed.`)
-				})
+			try {
+				await processPostNotation({ type, table, record, old_record, schema, logger })
+			} catch (e) {
+				logger.error(ErrorCodes.notation_failed, e)
+				logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} from User-${OLD.user_id}: failed.`)
+			}
 		}
 
 		/** User processing */
 		if (table === 'user') {
 			const OLD = old_record as UserRecord
-			processProfilePicNotation({ type, table, record, old_record, schema }, logger)
-				.then()
-				.catch((e) => {
-					logger.error(ErrorCodes.notation_failed, e)
-					logger.error(ErrorCodes.notation_failed, `Notation of User-${OLD.id} profile picture: failed.`)
-				})
+			try {
+				await processProfilePicNotation({ type, table, record, old_record, schema }, logger)
+			} catch (e) {
+				logger.error(ErrorCodes.notation_failed, e)
+				logger.error(ErrorCodes.notation_failed, `Notation of User-${OLD.id} profile picture: failed.`)
+			}
 		}
 
 		return new Response(
