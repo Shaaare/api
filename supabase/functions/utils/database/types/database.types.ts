@@ -189,6 +189,7 @@ export type Database = {
           id: number
           media_url: string | null
           moderation: Database["public"]["Enums"]["media_moderation"] | null
+          prompt: number | null
           rekognition_response: Json | null
           score: number | null
           scoring_reason: string | null
@@ -205,6 +206,7 @@ export type Database = {
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          prompt?: number | null
           rekognition_response?: Json | null
           score?: number | null
           scoring_reason?: string | null
@@ -221,6 +223,7 @@ export type Database = {
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          prompt?: number | null
           rekognition_response?: Json | null
           score?: number | null
           scoring_reason?: string | null
@@ -243,6 +246,60 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prompt_fk"
+            columns: ["prompt"]
+            isOneToOne: false
+            referencedRelation: "prompt"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prompt: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          enabled: boolean | null
+          id: number
+          name: string
+          price: number | null
+          prompt: string
+          reward_amount_max: number
+          reward_token: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          enabled?: boolean | null
+          id?: never
+          name: string
+          price?: number | null
+          prompt: string
+          reward_amount_max: number
+          reward_token?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          enabled?: boolean | null
+          id?: never
+          name?: string
+          price?: number | null
+          prompt?: string
+          reward_amount_max?: number
+          reward_token?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "token_fk"
+            columns: ["reward_token"]
+            isOneToOne: false
+            referencedRelation: "token"
             referencedColumns: ["id"]
           },
         ]
@@ -406,7 +463,9 @@ export type Database = {
           relayer: number | null
           relayer_last_check_balance: string | null
           relayer_native_balance: number | null
+          relayer_native_balance_warning: number
           relayer_token_balance: number | null
+          relayer_token_balance_warning: number
           rpc: number | null
           symbol: string
           updated_at: string
@@ -422,7 +481,9 @@ export type Database = {
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
+          relayer_native_balance_warning: number
           relayer_token_balance?: number | null
+          relayer_token_balance_warning: number
           rpc?: number | null
           symbol: string
           updated_at?: string
@@ -438,7 +499,9 @@ export type Database = {
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
+          relayer_native_balance_warning?: number
           relayer_token_balance?: number | null
+          relayer_token_balance_warning?: number
           rpc?: number | null
           symbol?: string
           updated_at?: string

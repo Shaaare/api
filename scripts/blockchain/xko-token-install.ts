@@ -21,6 +21,8 @@ const AES_KEY = parsed.AES_KEY || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI || null
 const BLOCKCHAIN_CONTRACT_ADDRESS = parsed.BLOCKCHAIN_CONTRACT_ADDRESS || null
 const BLOCKCHAIN_RELAYER_PRIVATE_KEY = parsed.BLOCKCHAIN_RELAYER_PRIVATE_KEY || null
+const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parsed.BLOCKCHAIN_BALANCE_NATIVE_WARNING ? parseFloat(parsed.BLOCKCHAIN_BALANCE_NATIVE_WARNING) : null
+const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parsed.BLOCKCHAIN_BALANCE_TOKEN_WARNING ? parseFloat(parsed.BLOCKCHAIN_BALANCE_TOKEN_WARNING) : null
 const SUPABASE_URL = parsed.API_URL || null
 const SUPABASE_SERVICE_ROLE_KEY = parsed.SUPABASE_SERVICE_ROLE_KEY || null
 
@@ -30,6 +32,8 @@ const main = async () => {
 	if (!BLOCKCHAIN_CONTRACT_ADDRESS) throw new Error('BLOCKCHAIN_CONTRACT_ADDRESS is not defined.')
 	if (!BLOCKCHAIN_MATIC_PROVIDER_URI) throw new Error('BLOCKCHAIN_MATIC_PROVIDER_URI is not defined.')
 	if (!BLOCKCHAIN_RELAYER_PRIVATE_KEY) throw new Error('BLOCKCHAIN_RELAYER_PRIVATE_KEY is not defined.')
+	if (!BLOCKCHAIN_BALANCE_NATIVE_WARNING) throw new Error('BLOCKCHAIN_BALANCE_NATIVE_WARNING is not defined.')
+	if (!BLOCKCHAIN_BALANCE_TOKEN_WARNING) throw new Error('BLOCKCHAIN_BALANCE_TOKEN_WARNING is not defined.')
 	if (!AES_AAD) throw new Error('AES_AAD is not defined.')
 	if (!AES_KEY) throw new Error('AES_KEY is not defined.')
 
@@ -101,6 +105,8 @@ const main = async () => {
 			relayer: relayer.id,
 			rpc: rpc.id,
 			abi: abi.id,
+			relayer_native_balance_warning: BLOCKCHAIN_BALANCE_NATIVE_WARNING,
+			relayer_token_balance_warning: BLOCKCHAIN_BALANCE_TOKEN_WARNING,
 		})
 		.select()
 	if (tokenError) throw new Error(tokenError.message)
