@@ -3,11 +3,11 @@ import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { XKOContract } from '../utils/blockchain/contracts/xko-contract.ts'
 import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { xkoRelayer } from '../utils/blockchain/relayers/xko-relayer.ts'
+import { Token } from '../utils/blockchain/contracts/token.ts'
+import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
@@ -50,7 +50,7 @@ const verifySignature = ({
 
 	const domain: ethers.TypedDataDomain = {
 		name: tokenName,
-		version: XKOContract.EIP721_VERSION,
+		version: Token.EIP712_VERSION,
 		chainId,
 		verifyingContract: contractAddress,
 	}
@@ -178,12 +178,13 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		/** XKO Contract */
-		const xko = new XKOContract(logger)
-		const name = await xko.name()
-		const chainId = await xko.chainId()
+		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
+		if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
+		const name = await token.name()
+		const chainId = await token.chainId()
 
 		/** Check nonce */
-		const currentNonce = await xko.getNonce(wallet.address)
+		const currentNonce = await token.getNonce(wallet.address)
 		if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
 		logger.debug({ nonce, currentNonce })
 
@@ -217,16 +218,16 @@ Deno.serve(async (req) => {
 		logger.debug({ r, s, v })
 
 		/** Send Meta-transaction */
-		const tx = await xko.executeMetaTransaction(xkoRelayer, signerAddress, functionSignature, r, s, v)
+		const tx = await token.executeMetaTransaction(signerAddress, functionSignature, r, s, v)
 		if (!tx) {
 			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Failed to send donation from ${from} to ${to}.`)
 		}
 		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from} to ${to}.`)
 
 		/** Save transaction to database */
-		const chain_id = parseInt((await xko.chainId()).toString())
+		const chain_id = parseInt((await token.chainId()).toString())
 		const network_name = getBlockchainName(chain_id)
-		const token_symbol = await xko.symbol()
+		const token_symbol = await token.symbol()
 		const insertResponse = await supabaseService
 			.from('transaction')
 			.insert({
@@ -237,7 +238,7 @@ Deno.serve(async (req) => {
 				chain_id,
 				hash: tx.hash.toLowerCase(),
 				status: 'pending',
-				contract_address: xko.address,
+				contract_address: token.address,
 				token_symbol,
 				from,
 				to,
