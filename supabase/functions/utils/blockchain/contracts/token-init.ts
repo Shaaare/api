@@ -9,8 +9,6 @@ import { formatUnits } from 'npm:ethers@6.12.1'
 import { bigintToFloat } from '../functions/convertors.ts'
 import { sendMail } from '../../functions/send-mail.ts'
 
-const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_NATIVE_WARNING') || '0.1')
-const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_TOKEN_WARNING') || '10000')
 const BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL = parseInt(Deno.env.get('BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL') || '3600') * 1000 // 1 hour  by default
 const BLOCKCHAIN_EMAIL_FROM = Deno.env.get('BLOCKCHAIN_EMAIL_FROM') || null
 const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING = Deno.env.get('BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING') || null
@@ -95,7 +93,7 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 				const relayer_token_balance = bigintToFloat(tokenBalance, tokenDecimals)
 
 				/** Warning: native token (fees money) */
-				if (relayer_native_balance < BLOCKCHAIN_BALANCE_NATIVE_WARNING) {
+				if (relayer_native_balance < tokenData.relayer_native_balance_warning) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,
@@ -141,7 +139,7 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 				}
 
 				/** Warning: Token (ERC20) */
-				if (relayer_token_balance < BLOCKCHAIN_BALANCE_TOKEN_WARNING) {
+				if (relayer_token_balance < tokenData.relayer_token_balance_warning) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,
