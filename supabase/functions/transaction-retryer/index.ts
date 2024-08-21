@@ -9,10 +9,11 @@ import { processFailedReward } from './process-failed-reward.ts'
 import { processFailedDonate } from './process-failed-donate.ts'
 import { processFeeUpdate } from './process-fee-update.ts'
 import { processCancelledTransaction } from './process-cancelled-transaction.ts'
+import { RpcRecord } from '../utils/types/common-types.ts'
 
 const TX_LIMIT = 5
-const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
-const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
+const DEFAULT_SAFE_PENDING_TIME = 30 * 24 * 60 * 60
+const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || DEFAULT_SAFE_PENDING_TIME.toString())
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -24,6 +25,7 @@ Deno.serve(async (req) => {
 
 		let offset = 1
 		let continueUpdating = true
+		let rpc: RpcRecord | null = null
 		/** Each pending transaction in database */
 		while (continueUpdating) {
 			/** Get TX_LIMIT transactions */
@@ -45,8 +47,17 @@ Deno.serve(async (req) => {
 				/** Transactions status update */
 				const transactions = transacationsResponse.data
 				for (let i = 0; i < transactions.length; i++) {
-					const { id, hash, sent_at, type } = transactions[i]
+					const { id, hash, sent_at, type, chain_id } = transactions[i]
 					offset = id + 1
+
+					/** RPC */
+					if (!rpc || rpc.chain_id !== chain_id) {
+						const rpcResponse = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
+						if (rpcResponse && rpcResponse.data) {
+							if (rpcResponse.data.length > 0) rpc = rpcResponse.data[0]
+						}
+					}
+					if (!rpc) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `RPC not found for chain_id ${chain_id}.`)
 
 					if (hash) {
 						logger.debug(`Transaction ${hash} found.`)
@@ -57,14 +68,14 @@ Deno.serve(async (req) => {
 						logger.debug({ isExceededTimeLimit })
 
 						/** Get transaction info from blockchain */
-						const txInfo = await getTransactionInfo(hash)
+						const txInfo = await getTransactionInfo({ txHash: hash, rpc })
 						logger.debug({ txInfo })
 
 						/** Transaction is mined */
 						if (txInfo && txInfo.blockHash) {
 
 							/** Get transaction receipt info from blockchain */
-							const txReceipt = await getTransactionReceipt(hash)
+							const txReceipt = await getTransactionReceipt({ txHash: hash, rpc })
 							logger.debug({ txReceipt })
 
 							if (txReceipt) {
@@ -120,7 +131,7 @@ Deno.serve(async (req) => {
 							} else logger.error(ErrorCodes.rpc_failed, `Transaction receipt not found on ${hash}.`)
 						}
 
-						else if (txInfo && !txInfo.blockHash) {
+						else if (txInfo && !txInfo.blockHash && isExceededTimeLimit) {
 							try {
 								await processFeeUpdate({
 									transaction: txInfo,

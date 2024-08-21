@@ -3,8 +3,8 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="21"
-	 last-position="0,207" last-zoom="0.55" scene-rect="0,-360.5,3122.49,2788.62"
+<dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="19"
+	 last-position="0,-180" last-zoom="0.45" scene-rect="0,-400.5,3122.49,2428.62"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -49,7 +49,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2740" y="860"/>
+	<position x="2340" y="980"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -120,7 +120,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2240" y="-140"/>
+	<position x="2180" y="-240"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -243,7 +243,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="wallet" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="2740" y="1300"/>
+	<position x="2640" y="820"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -481,7 +481,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="43" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1380" y="-140"/>
+	<position x="1360" y="-220"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -704,7 +704,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="18" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="20" y="920"/>
+	<position x="40" y="220"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -784,7 +784,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 <table name="user_report" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="20" y="-220"/>
+	<position x="40" y="-220"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -844,7 +844,7 @@ SET DATA TYPE vector (256) USING (CASE
 END);
 
 ]]> </appended-sql>
-	<position x="880" y="920"/>
+	<position x="60" y="800"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -889,51 +889,65 @@ END);
 <table name="rpc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="15" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1300" y="1560"/>
+	<comment> <![CDATA[rpc = blockchain!]]> </comment>
+	<position x="1300" y="1260"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
 	</column>
 	<column name="chain_id" not-null="true">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="chain_name">
-		<type name="varchar" length="125"/>
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="url" not-null="true">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="url_fallback_1">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="url_fallback_2">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="gas_station_url">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="enabled">
+	<column name="is_enabled">
 		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="native_token_decimal" not-null="true">
 		<type name="int4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="native_token_name" not-null="true">
-		<type name="varchar" length="125"/>
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="native_token_symbol" not-null="true">
 		<type name="varchar" length="25"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="rpc_pk" type="pk-constr" table="public.rpc">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-	<constraint name="chain_id_unique" type="uq-constr" table="public.rpc">
+	<constraint name="chain_id_uniq" type="uq-constr" table="public.rpc">
 		<columns names="chain_id" ref-type="src-columns"/>
 	</constraint>
 </table>
@@ -945,45 +959,59 @@ END);
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
 	</column>
 	<column name="rpc">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
 	</column>
 	<column name="abi">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
 	</column>
 	<column name="relayer">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
 	</column>
 	<column name="contract_address" not-null="true">
 		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="name" not-null="true">
-		<type name="varchar" length="125"/>
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="symbol" not-null="true">
-		<type name="varchar" length="10"/>
+		<type name="varchar" length="25"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="meta_transaction">
+	<column name="is_meta_transaction">
 		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="enabled">
+	<column name="is_enabled">
 		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="relayer_last_check_balance">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="relayer_native_balance">
 		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="relayer_token_balance">
 		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="token_pk" type="pk-constr" table="public.token">
 		<columns names="id" ref-type="src-columns"/>
@@ -1000,21 +1028,29 @@ END);
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
 	</column>
 	<column name="fingerprint" not-null="true">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="abi" not-null="true">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="smart_contract_abi_pk" type="pk-constr" table="public.smart_contract_abi">
 		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="fingerprint_uniq" type="uq-constr" table="public.smart_contract_abi">
+		<columns names="fingerprint" ref-type="src-columns"/>
 	</constraint>
 </table>
 
@@ -1042,39 +1078,45 @@ END);
 		</idxelement>
 </index>
 
-<index name="chain_id_enabled_idx" table="public.rpc"
+<index name="chain_id_is_enabled_idx" table="public.rpc"
 	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
 	 index-type="btree" factor="0">
 		<idxelement use-sorting="false">
 			<column name="chain_id"/>
 		</idxelement>
 		<idxelement use-sorting="false">
-			<column name="enabled"/>
+			<column name="is_enabled"/>
 		</idxelement>
 </index>
 
-<table name="relayer" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+<table name="relayer" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="1640" y="1140"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
 	</column>
 	<column name="name" not-null="true">
-		<type name="varchar" length="125"/>
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="private_key" not-null="true">
+	<column name="pk" not-null="true">
 		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="address" not-null="true">
 		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
 	</column>
 	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
 		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
 	</column>
 	<constraint name="relayer_pk" type="pk-constr" table="public.relayer">
 		<columns names="id" ref-type="src-columns"/>
@@ -1206,13 +1248,13 @@ END);
 </constraint>
 
 <constraint name="rpc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="CASCADE" del-action="SET NULL" ref-table="public.rpc" table="public.token">
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.rpc" table="public.token">
 	<columns names="rpc" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
 
 <constraint name="abi_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
-	 upd-action="CASCADE" del-action="SET NULL" ref-table="public.smart_contract_abi" table="public.token">
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.smart_contract_abi" table="public.token">
 	<columns names="abi" ref-type="src-columns"/>
 	<columns names="id" ref-type="dst-columns"/>
 </constraint>
@@ -1234,7 +1276,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="kyc_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-13.9635" y="-77.2514"/>
+		<position x="-2.45565" y="-43.2281"/>
 	</label>
 </relationship>
 
@@ -1252,7 +1294,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="pin_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="1.58341" y="-25.7354"/>
+		<position x="-223.456" y="-173.434"/>
 	</label>
 </relationship>
 
@@ -1261,7 +1303,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="wallet_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="11.4194" y="-13.6661"/>
+		<position x="33.0443" y="7.70004"/>
 	</label>
 </relationship>
 
@@ -1279,7 +1321,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="tx_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-87.7791" y="-58.5332"/>
+		<position x="6.88692" y="-42.2197"/>
 	</label>
 </relationship>
 
@@ -1288,7 +1330,7 @@ END);
 	 dst-table="public.post" reference-fk="tx_post_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="-53.9563" y="-71.807"/>
+		<position x="-75.9382" y="-199.26"/>
 	</label>
 </relationship>
 
@@ -1306,7 +1348,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="report_fk"
 	 src-required="false" dst-required="true">
 	<label ref-type="name-label">
-		<position x="-67.7721" y="217.685"/>
+		<position x="-87.7721" y="-3.61321"/>
 	</label>
 </relationship>
 
@@ -1324,7 +1366,7 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="reported_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="54.7279" y="-271.178"/>
+		<position x="-345.272" y="5.62111"/>
 	</label>
 </relationship>
 
@@ -1342,24 +1384,36 @@ END);
 	 dst-table="public.&quot;user&quot;" reference-fk="media_vector_user_id_fk"
 	 src-required="false" dst-required="false">
 	<label ref-type="name-label">
-		<position x="-66.9539" y="144.508"/>
+		<position x="-51.2472" y="25.8915"/>
 	</label>
 </relationship>
 
 <relationship name="rel_token_rpc" type="relfk" layers="0"
 	 src-table="public.token"
 	 dst-table="public.rpc" reference-fk="rpc_fk"
-	 src-required="false" dst-required="false"/>
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-16.5002" y="-38.1747"/>
+	</label>
+</relationship>
 
 <relationship name="rel_token_smart_contract_abi" type="relfk" layers="0"
 	 src-table="public.token"
 	 dst-table="public.smart_contract_abi" reference-fk="abi_fk"
-	 src-required="false" dst-required="false"/>
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="5.82309" y="-37.5934"/>
+	</label>
+</relationship>
 
 <relationship name="rel_token_relayer" type="relfk" layers="0"
 	 src-table="public.token"
 	 dst-table="public.relayer" reference-fk="relayer_fk"
-	 src-required="false" dst-required="false"/>
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="4.62402" y="-47.0049"/>
+	</label>
+</relationship>
 
 <relationship name="rel_prompt_token" type="relfk" layers="0"
 	 src-table="public.prompt"

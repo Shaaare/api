@@ -1,10 +1,15 @@
 export enum ErrorCodes {
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	bad_request = 'bad-request', /** Api request bad */
+	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
 	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
+	blockchain_initiate_failed = 'blockchain/initiate-failed', /** Blockchain initiate failed */
+	blockchain_invalid_address = 'blockchain/invalid-address', /** Blockchain address: invalid */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
+	blockchain_invalid_rpc = 'blockchain/invalid-rpc', /** Blockchain RPC: invalid */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
+	blockchain_request_failed = 'blockchain/request-failed', /** Blockchain request failed */
 	blockchain_tx_failed = 'blockchain/transaction-failed', /** Blockchain transaction: execution as faild */
 	blockchain_wallet_not_found = 'blockchain/wallet-not-found', /** Blockchain wallet: not found */
 	db_delete_failed = 'database/delete-failed', /** Database delete: execution as faild */
@@ -70,6 +75,7 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	token_not_found = 'token/not_found', /** Token not found */
 	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */
 	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution has failed */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */
