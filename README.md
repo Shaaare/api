@@ -28,7 +28,7 @@ npm run deploy:sql # but Recommend: ./supabase/migrations/deployment-sql.sh
 ```
 
 ## AES
-It's very important to generate AES keys en set it in `.env` file. Use commande `npm run genAesKey` to generate KEY and AAD values and set it in .env with names values `AES_KEY` & `AES_AAD`.
+It's very important to generate AES keys and set it in `.env` file. Use commande `npm run genAesKey` to generate KEY and AAD values and set it in .env with names values `AES_KEY` & `AES_AAD`.
 
 ## Supabase local
 ```
