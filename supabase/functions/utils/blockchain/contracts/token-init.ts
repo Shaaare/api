@@ -16,13 +16,15 @@ const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING = Deno.env.get('BLO
 const BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE = Deno.env.get('BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE') || null
 const CONTACT_EMAIL = Deno.env.get('CONTACT_EMAIL') || null
 
-const getTokenData = async (address: string) => {
+const getTokenData = async ({ address, chainId }: { address: string, chainId: number | bigint }) => {
 	if (!address || !isAddress(address)) throw new Error('Invalid address.')
+	if (!chainId) throw new Error('Invalid chain id.')
 	try {
 		const { data: tokenData, error: tokenError } = await supabaseService
 			.from('token')
 			.select('*, rpc(*), smart_contract_abi(*), relayer(*)')
 			.eq('contract_address', address.toLowerCase())
+			.eq('rpc.chain_id', chainId)
 		if (tokenError) throw new Error(tokenError.message)
 		if (!tokenData || tokenData.length === 0) throw new Error('Token not found.')
 		return tokenData[0] || null
@@ -44,15 +46,16 @@ const isTimeLimitElapsed = (lastCheckDate: string) => {
 
 type InitTokenParams = {
 	address: string
+	chainId: number | bigint
 	logger: Logger
 }
 
-export const initToken = async ({ address, logger }: InitTokenParams) => {
+export const initToken = async ({ address, chainId, logger }: InitTokenParams) => {
 	logger.info(`Init token ${address}...`)
 	let token: Token | undefined
 	let relayer: Wallet | undefined
 
-	const tokenData = await getTokenData(address)
+	const tokenData = await getTokenData({ address, chainId })
 	logger.debug({ tokenData })
 	if (!tokenData) throw new Error(`Token ${address}: not found.`)
 	if (!tokenData.is_enabled) throw new Error(`Token ${address}: is disabled.`)

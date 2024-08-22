@@ -6,6 +6,7 @@ export enum ErrorCodes {
 	blockchain_initiate_failed = 'blockchain/initiate-failed', /** Blockchain initiate failed */
 	blockchain_invalid_address = 'blockchain/invalid-address', /** Blockchain address: invalid */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
+	blockchain_invalid_chain_id = 'blockchain/invalid-chain-id', /** Blockchain chain id: invalid */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
 	blockchain_invalid_rpc = 'blockchain/invalid-rpc', /** Blockchain RPC: invalid */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
