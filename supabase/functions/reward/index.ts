@@ -12,6 +12,7 @@ import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
+const BLOCKCHAIN_DEFAULT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_DEFAULT_CHAIN_ID') || '0')
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
@@ -53,6 +54,10 @@ Deno.serve(async (req) => {
 	logger.debug('Start `reward` EF')
 
 	try {
+		/** Requirement security check */
+		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS)) return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid contract address.')
+		if (!BLOCKCHAIN_DEFAULT_CHAIN_ID || BLOCKCHAIN_DEFAULT_CHAIN_ID === 0) return logger.fatalError(ErrorCodes.blockchain_invalid_chain_id, 'Invalid chain id.')
+
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
@@ -138,7 +143,7 @@ Deno.serve(async (req) => {
 			}
 
 			/** Token Transfert */
-			const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
+			const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, chainId: BLOCKCHAIN_DEFAULT_CHAIN_ID, logger }) // TODO: Update with SHA-954 - Dynamic prompt
 			if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 			const { relayer } = token
 			const sent_at = new Date().toISOString()

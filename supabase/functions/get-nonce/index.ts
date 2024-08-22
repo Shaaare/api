@@ -5,10 +5,12 @@ import { createUserClient, getAuthUser } from '../utils/database/supabase-client
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
+const BLOCKCHAIN_DEFAULT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_DEFAULT_CHAIN_ID') || '0')
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || null // XKO contract address
 
 type GetNonceRequest = {
 	tokenAddress?: string
+	chainId?: number
 }
 
 Deno.serve(async (req) => {
@@ -18,12 +20,16 @@ Deno.serve(async (req) => {
 	try {
 		/** Contract address */
 		let contractAddress: string | null = BLOCKCHAIN_CONTRACT_ADDRESS || null // Default value XKO
-		const { tokenAddress } = await req.json() as GetNonceRequest
+		const { tokenAddress, chainId: tokenChainId } = await req.json() as GetNonceRequest
 		if (tokenAddress) contractAddress = tokenAddress
 
+		/** Chain id */
+		let chainId = BLOCKCHAIN_DEFAULT_CHAIN_ID
+		if (tokenChainId || tokenChainId === 0) chainId = tokenChainId
+
 		/** Requirement security check */
-		if (!isAddress(contractAddress))
-			return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid smart contract address.')
+		if (!isAddress(contractAddress)) return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid smart contract address.')
+		if (!chainId || chainId === 0) return logger.fatalError(ErrorCodes.blockchain_invalid_chain_id, 'Invalid chain id.')
 
 		/** Authenticate user */
 		let authUser: User
@@ -57,7 +63,7 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		let nonce: bigint | undefined | null
-		const token = await initToken({ address: contractAddress, logger })
+		const token = await initToken({ address: contractAddress, chainId, logger })
 		if (!token) return logger.fatalError(ErrorCodes.internal_server_error, `Error initializing token contract ${contractAddress}.`)
 		nonce = await token.getNonce(wallet.address)
 		if (nonce === undefined || nonce === null) return logger.fatalError(ErrorCodes.internal_server_error, 'Cannot get nonce.')

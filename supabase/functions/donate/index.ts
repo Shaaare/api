@@ -9,6 +9,7 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Token } from '../utils/blockchain/contracts/token.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 
+const BLOCKCHAIN_DEFAULT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_DEFAULT_CHAIN_ID') || '0')
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
 const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
 
@@ -81,8 +82,8 @@ Deno.serve(async (req) => {
 
 	try {
 		/** Requirement security check */
-		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS))
-			return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
+		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS)) return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid contract address.')
+		if (!BLOCKCHAIN_DEFAULT_CHAIN_ID || BLOCKCHAIN_DEFAULT_CHAIN_ID === 0) return logger.fatalError(ErrorCodes.blockchain_invalid_chain_id, 'Invalid chain id.')
 
 		/** Request data */
 		const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
@@ -178,7 +179,7 @@ Deno.serve(async (req) => {
 		logger.debug({ signer: wallet.address })
 
 		/** XKO Contract */
-		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
+		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, chainId: BLOCKCHAIN_DEFAULT_CHAIN_ID, logger }) // TODO: Update with SHA-954 - Dynamic prompt
 		if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 		const name = await token.name()
 		const chainId = await token.chainId()

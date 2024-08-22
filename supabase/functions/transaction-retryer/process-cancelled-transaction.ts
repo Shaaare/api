@@ -17,7 +17,7 @@ type FailedCancelledParams = {
 }
 
 const processCancelledReward = async ({ data, supabase, logger }: FailedCancelledParams) => {
-	const { id, type, to, amount, contract_address } = data
+	const { id, type, to, amount, contract_address, chain_id } = data
 
 	/** Check before retry */
 	const isReward = type.includes('reward')
@@ -28,7 +28,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** Token Transfer */
-	const token = await initToken({ address: contract_address, logger })
+	const token = await initToken({ address: contract_address, chainId: chain_id, logger })
 	if (!token) throw new Error(`Token contract ${contract_address} not found.`)
 	const amountBigint = parseEther(amount.toString())
 	const retryTx = await token.transfer(token.relayer, to, amountBigint)

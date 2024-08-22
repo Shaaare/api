@@ -28,7 +28,7 @@ export const cancelTx = async ({ data, logger }: FeesUpParams): Promise<void> =>
 	if (!transaction) throw new Error(`Transaction ${hash} not found on blockchain.`)
 	if (transaction.blockHash) throw new Error(`Transaction ${hash} is already minted.`)
 
-	const token = await initToken({ address: data.contract_address, logger })
+	const token = await initToken({ address: data.contract_address, chainId: data.chain_id, logger })
 	if (!token) throw new Error(`Token ${data.contract_address} initialize failed.`)
 
 	const feeData = await GasStation.estimate({ url: token.gasStationUrl, provider: token.fallbackProvider, logger })

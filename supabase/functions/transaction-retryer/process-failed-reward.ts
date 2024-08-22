@@ -30,7 +30,7 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** Token Transfer */
-	const token = await initToken({ address: data.contract_address, logger })
+	const token = await initToken({ address: data.contract_address, chainId: data.chain_id, logger })
 	if (!token) throw new Error(`Token contract ${data.contract_address} not found.`)
 	const amountBigint = parseEther(data.amount.toString())
 	const retryTx = await token.transfer(token.relayer, data.to, amountBigint)

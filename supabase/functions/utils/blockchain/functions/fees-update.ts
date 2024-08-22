@@ -16,7 +16,7 @@ export const feeUpdate = async ({ transaction, logger }: FeeUpdateParams): Promi
 	if (!data || data.length === 0) throw new Error(`Transaction ${transaction.hash} not found in database.`)
 	const tx = data[0]
 
-	const token = await initToken({ address: tx.contract_address, logger })
+	const token = await initToken({ address: tx.contract_address, chainId: tx.chain_id, logger })
 	if (!token) throw new Error(`Token ${tx.contract_address} initialize failed.`)
 
 	const { maxFeePerGas, maxPriorityFeePerGas } = await GasStation.estimate({ url: token.gasStationUrl, provider: token.fallbackProvider, logger })
