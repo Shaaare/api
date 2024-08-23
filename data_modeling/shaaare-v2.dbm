@@ -1155,7 +1155,7 @@ END);
 	<column name="prompt" not-null="true">
 		<type name="text" length="0"/>
 	</column>
-	<column name="enabled">
+	<column name="is_enabled">
 		<type name="boolean" length="0"/>
 	</column>
 	<column name="price" default-value="0">
