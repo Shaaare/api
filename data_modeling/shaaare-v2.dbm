@@ -924,7 +924,7 @@ END);
 		<type name="boolean" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="native_token_decimal" not-null="true">
+	<column name="native_token_decimals" not-null="true">
 		<type name="int4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -977,7 +977,7 @@ END);
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="decimal" not-null="true">
+	<column name="decimals" not-null="true">
 		<type name="int4" length="0"/>
 	</column>
 	<column name="name" not-null="true">
