@@ -952,7 +952,7 @@ END);
 	</constraint>
 </table>
 
-<table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="19" z-value="0">
+<table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="20" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="1960" y="1400"/>
@@ -976,6 +976,9 @@ END);
 	<column name="contract_address" not-null="true">
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="decimal" not-null="true">
+		<type name="int4" length="0"/>
 	</column>
 	<column name="name" not-null="true">
 		<type name="varchar" length="100"/>
