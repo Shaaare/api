@@ -3,7 +3,7 @@ import { readFileSync } from 'fs'
 import { Contract, JsonRpcProvider, Wallet } from 'ethers'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '../../supabase/functions/utils/database/types/database.types'
-import { addAbi } from '../../supabase/functions/utils/blockchain/functions/add-abi'
+import { addAbi } from './add-abi'
 import { encrypt } from '../../supabase/functions/utils/functions/aes-256'
 
 /** XKOArtifact */
@@ -76,7 +76,7 @@ const main = async () => {
 	const { data: relayers, error: relayersError } = await supabase
 		.from('relayer')
 		.insert({
-			address: relayerAddress,
+			address: relayerAddress.toLowerCase(),
 			pk: privateKeyEncrypted,
 			name: 'XKO Relayer',
 		})
@@ -92,12 +92,14 @@ const main = async () => {
 	const xkoContract = new Contract(BLOCKCHAIN_CONTRACT_ADDRESS, JSON.stringify(abi.abi), provider)
 	const xkoSymbol = await xkoContract.symbol()
 	const xkoName = await xkoContract.name()
+	const xkoDecimals = await xkoContract.decimals()
 
 	/** Create token */
 	const { data: token, error: tokenError } = await supabase
 		.from('token')
 		.insert({
 			contract_address: BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase(),
+			decimals: xkoDecimals,
 			name: xkoName,
 			symbol: xkoSymbol,
 			is_enabled: true,

@@ -339,7 +339,7 @@ export type Database = {
           gas_station_url: string | null
           id: number
           is_enabled: boolean | null
-          native_token_decimal: number
+          native_token_decimals: number
           native_token_name: string
           native_token_symbol: string
           updated_at: string
@@ -354,7 +354,7 @@ export type Database = {
           gas_station_url?: string | null
           id?: never
           is_enabled?: boolean | null
-          native_token_decimal: number
+          native_token_decimals: number
           native_token_name: string
           native_token_symbol: string
           updated_at?: string
@@ -369,7 +369,7 @@ export type Database = {
           gas_station_url?: string | null
           id?: never
           is_enabled?: boolean | null
-          native_token_decimal?: number
+          native_token_decimals?: number
           native_token_name?: string
           native_token_symbol?: string
           updated_at?: string
@@ -456,7 +456,7 @@ export type Database = {
           abi: number | null
           contract_address: string
           created_at: string
-          decimal: number
+          decimals: number
           id: number
           is_enabled: boolean | null
           is_meta_transaction: boolean | null
@@ -475,7 +475,7 @@ export type Database = {
           abi?: number | null
           contract_address: string
           created_at?: string
-          decimal?: number
+          decimals?: number
           id?: never
           is_enabled?: boolean | null
           is_meta_transaction?: boolean | null
@@ -494,7 +494,7 @@ export type Database = {
           abi?: number | null
           contract_address?: string
           created_at?: string
-          decimal?: number
+          decimals?: number
           id?: never
           is_enabled?: boolean | null
           is_meta_transaction?: boolean | null

@@ -17,9 +17,11 @@ echo "Deploying new EFs..."
 npx supabase functions deploy account-deletion --project-ref $PROJECT_REF
 npx supabase functions deploy account-deletion-email --project-ref $PROJECT_REF
 npx supabase functions deploy account-reactivation --project-ref $PROJECT_REF
+npx supabase functions deploy abi-add --project-ref $PROJECT_REF
 npx supabase functions deploy clear-profile-pic-data --project-ref $PROJECT_REF
 npx supabase functions deploy create-vectors-from-signed-url --project-ref $PROJECT_REF
 npx supabase functions deploy create-vectors-from-url --project-ref $PROJECT_REF
+npx supabase functions deploy decrypt --project-ref $PROJECT_REF
 npx supabase functions deploy disposable-email-domain-updater --project-ref $PROJECT_REF
 npx supabase functions deploy disposable-email-domain-updater-batch-processing --project-ref $PROJECT_REF
 npx supabase functions deploy donate --project-ref $PROJECT_REF
@@ -35,8 +37,10 @@ npx supabase functions deploy kyc-verification-session --project-ref $PROJECT_RE
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy notation --project-ref $PROJECT_REF
 npx supabase functions deploy notation-openai-request --project-ref $PROJECT_REF
+npx supabase functions deploy relayer-add --project-ref $PROJECT_REF
 npx supabase functions deploy reward --project-ref $PROJECT_REF
 npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF
+npx supabase functions deploy rpc-add --project-ref $PROJECT_REF
 npx supabase functions deploy sms-confirmation --project-ref $PROJECT_REF
 npx supabase functions deploy sms-verification --project-ref $PROJECT_REF
 npx supabase functions deploy storage-clear-post-bucket --project-ref $PROJECT_REF
