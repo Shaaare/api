@@ -79,7 +79,10 @@ const main = async () => {
 		.select('*')
 		.eq('address', relayerAddress.toLowerCase())
 	if (relayersExistError) throw new Error(relayersExistError.message)
-	if (relayersExist && relayersExist.length > 0) relayer = relayersExist[0]
+	if (relayersExist && relayersExist.length > 0) {
+		relayer = relayersExist[0]
+		console.log(`🟢 Relayer ${relayerAddress} already exist with id: ${relayer.id}`)
+	}
 
 	/** Add relayer */
 	if (!relayer) {
