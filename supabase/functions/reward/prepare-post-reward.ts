@@ -72,6 +72,58 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
 	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
 
+	/** Check prompt and payment */
+	let isValidPrompt = true
+	let price = 0
+	let paiementValue = 0
+	if (NEW_POST.prompt) {
+		const promptResponse = await supabaseService
+			.from('prompt')
+			.select('*')
+			.eq('id', NEW_POST.prompt)
+		if (promptResponse.error) throw new Error(promptResponse.error.message)
+		if (!promptResponse.data || promptResponse.data.length === 0) throw new Error(`Prompt ${NEW_POST.prompt} not found.`)
+		const prompt = promptResponse.data[0] || null
+		const tokenId = prompt ? prompt.reward_token : null
+		price = prompt && prompt.price ? prompt.price : 0
+
+		if (price && price > 0) {
+			/** Get prompt paiment transactions */
+			const { data: txResponse, error: txError } = await supabaseService
+				.from('transaction')
+				.select('*')
+				.eq('post_id', id)
+				.eq('type', 'prompt_paiement')
+				.in('status', ['success'])
+			if (txError) throw new Error(txError.message)
+			if (!txResponse || txResponse.length === 0) isValidPrompt = false
+			else if (isValidPrompt && txResponse && txResponse.length > 0 && tokenId) {
+
+				/** Get token data */
+				const { data: tokenReponse } = await supabaseService
+					.from('token')
+					.select('*')
+					.eq('id', tokenId)
+				const token = tokenReponse ? tokenReponse[0] : null
+
+				/** Check token symbol from tx and increment paiementValue */
+				if (tokenReponse && tokenReponse.length > 0) {
+					for (const tx of txResponse) {
+						if (token && token.contract_address.toLowerCase() === tx.contract_address.toLowerCase()) {
+							paiementValue += tx.amount
+						}
+					}
+
+					/** Check paiementValue */
+					if (paiementValue < price) {
+						isValidPrompt = false
+					}
+				}
+			}
+		}
+	}
+	if (!isValidPrompt) throw new Error(`Post ${id} prompt not valid. Price: ${price} XKO, Paiement: ${paiementValue} XKO.`)
+
 	let user: UserRecord | null = null
 	const userResponse = await supabaseService
 		.from('user')
@@ -85,17 +137,17 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
 
 	/** Check IF already rewarded */
-	const transactions = await supabaseService
+	const transactionResponse = await supabaseService
 		.from('transaction')
 		.select('id, hash')
 		.eq('post_id', id)
 		.eq('type', 'reward_post')
 		.in('status', ['success', 'pending'])
-	if(transactions.data && transactions.data.length > 0) {
+	if(transactionResponse.data && transactionResponse.data.length > 0) {
 		const hashList: string[] = []
-		transactions.data.forEach(transaction => {
-			if (transaction.hash) hashList.push(transaction.hash)
-		})
+		for (const transaction of transactionResponse.data) {
+			if(transaction.hash) hashList.push(transaction.hash)
+		}
 		throw new Error(`Post ${id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
