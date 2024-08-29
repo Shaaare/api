@@ -267,6 +267,7 @@ export type Database = {
           price: number | null
           prompt: string
           reward_amount_max: number
+          reward_amount_min: number
           reward_token: number | null
           updated_at: string | null
         }
@@ -279,6 +280,7 @@ export type Database = {
           price?: number | null
           prompt: string
           reward_amount_max: number
+          reward_amount_min?: number
           reward_token?: number | null
           updated_at?: string | null
         }
@@ -291,6 +293,7 @@ export type Database = {
           price?: number | null
           prompt?: string
           reward_amount_max?: number
+          reward_amount_min?: number
           reward_token?: number | null
           updated_at?: string | null
         }

@@ -102,12 +102,13 @@ export const processPostNotationDynamicPrompt = async ({ table, record, old_reco
 			.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
 
 		/** If valid score */
-		if (score >= prompt.reward_amount_max) {
+		const { reward_amount_min, reward_amount_max } = prompt
+		if (score >= reward_amount_min) {
 			/** Save notation */
 			const updatedPost = await supabaseService
 				.from('post')
 				.update({
-					score,
+					score: (score < reward_amount_max) ? score : reward_amount_max,
 					scoring_reason: reason,
 					scoring_response: scoringResponse,
 				})
@@ -123,7 +124,7 @@ export const processPostNotationDynamicPrompt = async ({ table, record, old_reco
 
 		/** If not valid score */
 		else {
-			logger.info(`Post ${id} has score less than ${prompt.reward_amount_max}.`)
+			logger.info(`Post ${id} has score less than ${prompt.reward_amount_min}.`)
 
 			/** Delete image in storage */
 			if (media_url) {

@@ -11,13 +11,12 @@ type DeletePostVectorsParams = {
 }
 
 export const deletePostVectors = async ({ postId, path, supabase, logger }: DeletePostVectorsParams): Promise<boolean> => {
-	const { count, data, error, status, statusText } = await supabase
+	const { data, error } = await supabase
 		.from('media_vector')
 		.delete()
 		.eq('post_id', postId)
 		.eq('file_url', path)
 		.select()
-	logger.debug({ type: 'post', count, data, error, status, statusText })
 
 	if (error) {
 		const e = new Error(`Delete vectors ${path} from post ${postId} has failed.`)

@@ -28,16 +28,18 @@ export const getPostVectors = async ({ post, supabase, logger }: GetPostVectorsP
 
 export const getPostFixedVectors = async ({ post, supabase, logger }: GetPostVectorsParams): Promise<VectorRecord[]> => {
 	let result: VectorRecord[] = []
-	const response = await supabase
-		.from('media_vector')
-		.select('*')
-		.eq('post_id', post.id)
-		.eq('file_url', post.media_url)
+	if (post.media_url) {
+		const response = await supabase
+			.from('media_vector')
+			.select('*')
+			.eq('post_id', post.id)
+			.eq('file_url', post.media_url)
 
-	if (response.error) {
-		logger.error(ErrorCodes.internal_server_error, response.error)
-	} else if (response.data && response.data.length > 0) {
-		result = response.data
-	}
+		if (response.error) {
+			logger.error(ErrorCodes.internal_server_error, response.error)
+		} else if (response.data && response.data.length > 0) {
+			result = response.data
+		}
+	} else logger.error(ErrorCodes.parameter_invalid, `Post ${post.id} has no media_url.`)
 	return result
 }
