@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { Database } from '../../supabase/functions/utils/database/types/database.types'
 import { addAbi } from './add-abi'
 import { encrypt } from '../../supabase/functions/utils/functions/aes-256'
+import { RelayerRecord } from '../../supabase/functions/utils/types/common-types'
 
 /** XKOArtifact */
 const XKOArtifactUrl = 'supabase/functions/utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json'
@@ -69,30 +70,41 @@ const main = async () => {
 	const abi = await addAbi({ abi: JSON.stringify(XKOArtifact.abi), contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS, supabase })
 	if (!abi) throw new Error('Abi not found.')
 
-	/** Add relayer */
+	/** Check if relayer already exist */
 	const relayerWallet = new Wallet(BLOCKCHAIN_RELAYER_PRIVATE_KEY)
 	const relayerAddress = relayerWallet.address
-	const privateKeyEncrypted = encrypt({ data: BLOCKCHAIN_RELAYER_PRIVATE_KEY, AES_AAD, AES_KEY })
-	const { data: relayers, error: relayersError } = await supabase
+	let relayer: RelayerRecord | null = null
+	const { data: relayersExist, error: relayersExistError } = await supabase
 		.from('relayer')
-		.insert({
-			address: relayerAddress.toLowerCase(),
-			pk: privateKeyEncrypted,
-			name: 'XKO Relayer',
-		})
-		.select()
-	if (relayersError) throw new Error(relayersError.message)
-	if (!relayers || relayers.length === 0) throw new Error('Relayer not found.')
-	if (relayers.length > 0) {
-		console.log(`🟢 Relayer (id: ${relayers[0].id}) added with address: ${relayerAddress}`)
+		.select('*')
+		.eq('address', relayerAddress.toLowerCase())
+	if (relayersExistError) throw new Error(relayersExistError.message)
+	if (relayersExist && relayersExist.length > 0) relayer = relayersExist[0]
+
+	/** Add relayer */
+	if (!relayer) {
+		const privateKeyEncrypted = encrypt({ data: BLOCKCHAIN_RELAYER_PRIVATE_KEY, AES_AAD, AES_KEY })
+		const { data: relayers, error: relayersError } = await supabase
+			.from('relayer')
+			.insert({
+				address: relayerAddress.toLowerCase(),
+				pk: privateKeyEncrypted,
+				name: 'XKO Relayer',
+			})
+			.select()
+		if (relayersError) throw new Error(relayersError.message)
+		if (!relayers || relayers.length === 0) throw new Error('Relayer not found.')
+		if (relayers.length > 0) {
+			console.log(`🟢 Relayer (id: ${relayers[0].id}) added with address: ${relayerAddress}`)
+		}
+		relayer = relayers[0]
 	}
-	const relayer = relayers[0]
 
 	/** XKO smart contract info */
 	const xkoContract = new Contract(BLOCKCHAIN_CONTRACT_ADDRESS, JSON.stringify(abi.abi), provider)
 	const xkoSymbol = await xkoContract.symbol()
 	const xkoName = await xkoContract.name()
-	const xkoDecimals = await xkoContract.decimals()
+	const xkoDecimals = parseInt((await xkoContract.decimals() as bigint).toString())
 
 	/** Create token */
 	const { data: token, error: tokenError } = await supabase
