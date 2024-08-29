@@ -1,4 +1,4 @@
-import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
+import { OpenAIDetail, processOpenAIRequest } from './process-openai-request.ts'
 import { getScoringPostPrompt, getScoringUserPrompt } from '../../notation/prompts/index.ts'
 import { Logger } from '../../utils/error/logger.ts'
 import { IScoringRequest } from '../interfaces/openai-request.interface.ts'
@@ -13,7 +13,7 @@ export const openaiScoring = ({ analysisResponse, table, logger }: IScoringReque
 	else throw new Error('Prompt not found.')
 
 	logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-	return processOpenAINotation({
+	return processOpenAIRequest({
 		prompt,
 		detail: OPENAI_INPUT_IMAGE_DETAIL,
 		logger,

@@ -89,7 +89,7 @@ const formatResponse = (
 	return output
 }
 
-export const processOpenAINotation = async ({ mediaBase64, profilePicBase64, prompt, detail, logger }: IOpenAINotationRequest & { logger: Logger }): Promise<Json> => {
+export const processOpenAIRequest = async ({ mediaBase64, profilePicBase64, prompt, detail, logger }: IOpenAINotationRequest & { logger: Logger }): Promise<Json> => {
 	logger.debug({ MAX_TOKENS_RESPONSE })
 	let openaiResponse: OpenAI.Chat.Completions.ChatCompletion
 	try {

@@ -2,6 +2,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { PostRecord, UserRecord } from '../utils/types/common-types.ts'
+import { processPostNotationDynamicPrompt } from './process-post-notation-dynamic-prompt.ts'
 import { processPostNotation } from './process-post-notation.ts'
 import { processProfilePicNotation } from './process-profile-pic-notation.ts'
 
@@ -45,12 +46,27 @@ Deno.serve(async (req) => {
 
 		/** Post processing */
 		if (table === 'post') {
+			const NEW = record as PostRecord
 			const OLD = old_record as PostRecord
-			try {
-				await processPostNotation({ type, table, record, old_record, schema, logger })
-			} catch (e) {
-				logger.error(ErrorCodes.notation_failed, e)
-				logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} from User-${OLD.user_id}: failed.`)
+
+			/** Post dynamic prompt notation */
+			if (NEW.prompt) {
+				try {
+					await processPostNotationDynamicPrompt({ type, table, record, old_record, schema, logger })
+				} catch (e) {
+					logger.error(ErrorCodes.notation_failed, e)
+					logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} prompt: failed.`)
+				}
+			}
+
+			/** Post notation */
+			else {
+				try {
+					await processPostNotation({ type, table, record, old_record, schema, logger })
+				} catch (e) {
+					logger.error(ErrorCodes.notation_failed, e)
+					logger.error(ErrorCodes.notation_failed, `Notation of Post-${OLD.id} from User-${OLD.user_id}: failed.`)
+				}
 			}
 		}
 

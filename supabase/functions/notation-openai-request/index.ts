@@ -1,11 +1,13 @@
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
-import { IAnalysisRequest, IScoringRequest, AIRequestType } from './interfaces/openai-request.interface.ts';
+import { IScoringDynamicPromptRequest } from './interfaces/openai-request.interface.ts'
+import { IAnalysisRequest, IScoringRequest, AIRequestType } from './interfaces/openai-request.interface.ts'
 import { openaiAnalysis } from './utils/openai-analysis.ts'
 import { openaiScoring } from './utils/openai-scoring.ts'
+import { openaiScoringDynamicPrompt } from './utils/openai-scoring-dynamic-prompt.ts'
 
-type NotationOpenAiRequest = IAnalysisRequest | IScoringRequest
+type NotationOpenAiRequest = IAnalysisRequest | IScoringRequest | IScoringDynamicPromptRequest
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
@@ -29,6 +31,10 @@ Deno.serve(async (req) => {
 			case AIRequestType.scoring:
 				response = await openaiScoring({ ...reqData, logger })
 				logger.debug({ scoringResponse: response })
+				break
+			case AIRequestType.scoring_dynamic_prompt:
+				response = await openaiScoringDynamicPrompt({ ...reqData, logger })
+				logger.debug({ scoringDynamicPromptResponse: response })
 				break
 			default:
 				return logger.fatalError(ErrorCodes.openai_not_implemented, `Request type ${type} not implemented.`)

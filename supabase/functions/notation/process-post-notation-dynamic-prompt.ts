@@ -1,0 +1,176 @@
+import { supabaseService } from '../utils/database/supabase-client.ts'
+import { PostRecord } from '../utils/types/common-types.ts'
+import { INotationRequest } from './index.ts'
+import { Logger } from '../utils/error/logger.ts'
+import { ErrorCodes } from '../utils/error/codes.error.ts'
+import { updatePostRetries } from './utils/update-post-retries.ts'
+import { deleteImage } from '../utils/functions/delete-image.ts'
+import { AIRequestType, IScoringDynamicPromptRequest } from '../notation-openai-request/interfaces/openai-request.interface.ts'
+import { deletePostVectors } from '../utils/functions/delete-vectors.ts'
+
+const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
+
+const verifyPostCondition = (NEW: PostRecord, OLD: PostRecord, logger: Logger): boolean => {
+	let isValid = true
+
+	if (NEW.moderation !== 'approved') {
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} not approved by the moderation.`)
+		isValid = false
+	}
+
+	else if (NEW.moderation === OLD.moderation){
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} moderation status not changed.`)
+		isValid = false
+	}
+
+	else if (NEW.has_user_approval) {
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} already approved by user ${OLD.user_id}.`)
+		isValid = false
+	}
+
+	else if (OLD.status === 'published') {
+		logger.warn(ErrorCodes.parameter_invalid, `Post ${OLD.id} already published.`)
+		isValid = false
+	}
+
+	return isValid
+}
+
+export const processPostNotationDynamicPrompt = async ({ table, record, old_record, logger }: INotationRequest & { logger: Logger }) => {
+	if (table !== 'post') throw new Error('Invalid table')
+
+	const NEW = record as PostRecord
+	const OLD = old_record as PostRecord
+	const { id, user_id } = OLD
+
+	if (!NEW.prompt) throw new Error(`Post ${OLD.id} has no prompt.`)
+
+	if (verifyPostCondition(NEW, OLD, logger)) {
+		const { media_url } = NEW
+		if (!media_url) throw new Error(`Media ${NEW.media_url} from user ${user_id} not found.`)
+
+		/** User data */
+		const { data: user } = await supabaseService.from('user').select().eq('id', user_id).single()
+		if (!user) throw new Error(`User ${user_id} not found.`)
+
+		/** Prompt */
+		const { data: promptResponse, error: promptError } = await supabaseService
+			.from('prompt')
+			.select('*')
+			.eq('id', NEW.prompt)
+
+		if (promptError) logger.error(ErrorCodes.db_select_failed, promptError)
+		if (!promptResponse || promptResponse.length === 0) throw new Error(`Prompt ${NEW.prompt} not found.`)
+		const prompt = promptResponse[0]
+		logger.info(`Post notation started with prompt: ${prompt.id}`)
+
+		/** Notation */
+		const scoringRequest: IScoringDynamicPromptRequest = {
+			media_url,
+			table,
+			type: AIRequestType.scoring_dynamic_prompt,
+			post_id: id,
+			prompt_id: prompt.id,
+		}
+		const { data: scoringResponse, error: scoringError } = await supabaseService
+			.functions
+			.invoke(
+				'notation-openai-request',
+				{ body: scoringRequest },
+			)
+		logger.debug({ scoringResponse })
+		if (scoringError) logger.error(ErrorCodes.openai_api_scoring_error, scoringError)
+
+		/** Save scoring response in DB */
+		const saveScoringResponse = await supabaseService
+			.from('post')
+			.update({
+				scoring_response: scoringResponse,
+			})
+			.eq('id', id)
+			.select()
+		if (saveScoringResponse?.error) return logger.error(ErrorCodes.notation_failed, saveScoringResponse.error)
+		if (!saveScoringResponse.data || saveScoringResponse.data.length === 0) return logger.error(ErrorCodes.notation_failed, `Saving of Post-${id} scoring response has failed.`)
+
+		const { score: scoreResponse, reason } = scoringResponse as { score: number, reason: string | undefined | null }
+		const score = typeof scoreResponse === 'number' ? scoreResponse : Number(scoreResponse)
+		logger.info(`Post ${id} has ${score} points score with reason: ${reason}`)
+
+		/** Update retries values */
+		updatePostRetries({ user, supabase: supabaseService, logger })
+			.then(() => logger.info(`User ${user_id} retries updated.`))
+			.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
+
+		/** If valid score */
+		if (score >= prompt.reward_amount_max) {
+			/** Save notation */
+			const updatedPost = await supabaseService
+				.from('post')
+				.update({
+					score,
+					scoring_reason: reason,
+					scoring_response: scoringResponse,
+				})
+				.eq('id', id)
+				.select()
+			if (updatedPost.error) {
+				logger.error(ErrorCodes.db_update_failed, updatedPost.error)
+				throw new Error(`Post ${OLD.id} score not updated.`)
+			}
+			if (!updatedPost.data[0]) throw new Error(`Post ${id} score not updated.`)
+			logger.success(`Post ${OLD.id} score updated with ${score}.`)
+		}
+
+		/** If not valid score */
+		else {
+			logger.info(`Post ${id} has score less than ${prompt.reward_amount_max}.`)
+
+			/** Delete image in storage */
+			if (media_url) {
+				try {
+					/** Delete vectors */
+					const isDeleted = await deletePostVectors({
+						postId: id,
+						path: media_url,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!isDeleted) logger.warn(ErrorCodes.media_vector_not_found, `No vector of post ${id} could be deleted.`)
+
+					/** Delete file */
+					await deleteImage({
+						url: media_url,
+						type: table,
+						supabase: supabaseService,
+						logger,
+					})
+				} catch (e) {
+					logger.error(ErrorCodes.storage_error, e)
+				}
+			}
+
+			/** Update the post */
+			const updatedPost = await supabaseService
+				.from('post')
+				.update({
+					media_url: null,
+					moderation: null,
+					score,
+					scoring_reason: reason,
+					scoring_response: scoringResponse,
+					has_user_approval: false,
+					status: 'unpublished',
+				})
+				.eq('id', id)
+				.eq('media_url', media_url)
+				.select()
+			if (!updatedPost) throw new Error(`Reset media_url and score of post ${id} has failed.`)
+			if (updatedPost.error) {
+				logger.error(ErrorCodes.db_update_failed, updatedPost.error)
+				throw new Error(`Update of post ${id} has failed.`)
+			}
+			if (!updatedPost.data[0]) throw new Error(`Cannot reset 'score' and 'media_url'. Post not found with id ${id} and media ${media_url}.`)
+			logger.error(ErrorCodes.notation_score_too_low, `Score ${score} less than ${NOTATION_SCORE_MIN}. Post ${id} has been reset.`)
+		}
+	}
+}

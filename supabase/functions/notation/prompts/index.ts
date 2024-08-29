@@ -1,4 +1,5 @@
-import { Json } from '../../utils/database/types/database.types.ts'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { Database, Json } from '../../utils/database/types/database.types.ts'
 import { _analysisPostPrompt } from './_dev/analysis-post.ts'
 import { _analysisUserPrompt } from './_dev/analysis-user.ts'
 import { _scoringPostPrompt } from './_dev/scoring-post.ts'
@@ -21,6 +22,20 @@ export const getScoringPostPrompt = (analysisResponse: Json) => {
 
 	if (DOPPLER_ENVIRONMENT.toLowerCase() === 'dev') return _scoringPostPrompt.replace('$$analysisResponse$$', JSON.stringify(analysisResponse))
 	return scoringPostPrompt.replace('$$analysisResponse$$', JSON.stringify(analysisResponse))
+}
+
+/** Post scoring dynamic prompt */
+export const getScoringPostDynamicPrompt = async ({ prompt_id, supabase }: { prompt_id: number, supabase: SupabaseClient<Database> }) => {
+	if (!prompt_id) throw new Error('prompt_id is required.')
+	const { data, error } = await supabase
+		.from('prompt')
+		.select('*')
+		.eq('id', prompt_id)
+		.single()
+
+	if (error) throw new Error(error.message)
+	if (!data) throw new Error('Prompt not found.')
+	return data.prompt
 }
 
 /** User analysis */
