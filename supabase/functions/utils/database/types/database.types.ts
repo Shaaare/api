@@ -280,7 +280,7 @@ export type Database = {
           price?: number | null
           prompt: string
           reward_amount_max: number
-          reward_amount_min?: number
+          reward_amount_min: number
           reward_token?: number | null
           updated_at?: string | null
         }
@@ -478,7 +478,7 @@ export type Database = {
           abi?: number | null
           contract_address: string
           created_at?: string
-          decimals?: number
+          decimals: number
           id?: never
           is_enabled?: boolean | null
           is_meta_transaction?: boolean | null
@@ -995,6 +995,7 @@ export type Database = {
         | "reward_profile_pic"
         | "reward_post"
         | "reward_kyc"
+        | "prompt_paiement"
       user_account_status: "active" | "paused" | "deleted"
       user_ob_step:
         | "username"
