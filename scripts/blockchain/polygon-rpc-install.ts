@@ -111,7 +111,7 @@ const main = async () => {
 					url_fallback_2: encodedProviderUriFbp2,
 					gas_station_url: encodedGasStationUrl,
 					is_enabled: true,
-					native_token_decimal: 18,
+					native_token_decimals: 18,
 					native_token_name: 'Matic',
 					native_token_symbol: 'MATIC',
 				},
