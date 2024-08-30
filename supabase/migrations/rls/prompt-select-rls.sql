@@ -1,6 +1,6 @@
-DROP POLICY IF EXISTS "SELECT" ON "public"."post";
+DROP POLICY IF EXISTS "SELECT" ON "public"."prompt";
 CREATE POLICY "SELECT"
-ON "public"."post"
+ON "public"."prompt"
 AS PERMISSIVE FOR SELECT
 TO authenticated
 USING (

@@ -1,6 +1,6 @@
-DROP POLICY IF EXISTS "INSERT" ON "public"."post";
+DROP POLICY IF EXISTS "INSERT" ON "public"."prompt";
 CREATE POLICY "INSERT"
-ON "public"."post"
+ON "public"."prompt"
 AS PERMISSIVE FOR INSERT
 TO service_role
 WITH CHECK (

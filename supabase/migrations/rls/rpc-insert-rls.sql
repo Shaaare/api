@@ -1,0 +1,8 @@
+DROP POLICY IF EXISTS "INSERT" ON "public"."rpc";
+CREATE POLICY "INSERT"
+ON "public"."rpc"
+AS PERMISSIVE FOR INSERT
+TO service_role
+WITH CHECK (
+	true
+)
