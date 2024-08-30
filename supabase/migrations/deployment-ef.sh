@@ -37,6 +37,7 @@ npx supabase functions deploy kyc-verification-session --project-ref $PROJECT_RE
 npx supabase functions deploy moderation --project-ref $PROJECT_REF
 npx supabase functions deploy notation --project-ref $PROJECT_REF
 npx supabase functions deploy notation-openai-request --project-ref $PROJECT_REF
+npx supabase functions deploy payment --project-ref $PROJECT_REF
 npx supabase functions deploy relayer-add --project-ref $PROJECT_REF
 npx supabase functions deploy reward --project-ref $PROJECT_REF
 npx supabase functions deploy rollback-profile-pic --project-ref $PROJECT_REF

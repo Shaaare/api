@@ -1,13 +1,14 @@
-import { ethers, formatEther, isAddress, verifyTypedData } from 'npm:ethers@6.12.1'
+import { formatEther, isAddress } from 'npm:ethers@6.12.1'
 import { User } from 'npm:@supabase/supabase-js@2.43.1'
 import { Logger } from '../utils/error/logger.ts'
 import { createUserClient, getAuthUser } from '../utils/database/supabase-client.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import ERC20Artifact from '../utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json' with { type: 'json' }
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { Token } from '../utils/blockchain/contracts/token.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
+import { corsHeaders } from '../_shared/cors.ts'
+import { decodeFunctionSignature } from '../utils/blockchain/functions/decode-function-signature.ts'
+import { verifySignature } from '../utils/blockchain/functions/verify-signature.ts'
 
 const BLOCKCHAIN_DEFAULT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_DEFAULT_CHAIN_ID') || '0')
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
@@ -20,65 +21,12 @@ export interface IDonationRequest {
 	postId: string
 }
 
-const decodeFunctionSignature = (functionSignature: string): { to: string | undefined; amount: bigint | undefined } => {
-	let to: string | undefined
-	let amount: bigint | undefined
-
-	const abiInterface = new ethers.Interface(ERC20Artifact.abi)
-	const data = abiInterface.parseTransaction({ data: functionSignature })
-	if (!data || data.name !== 'transfer') throw new Error('Invalid function signature.')
-
-	if (data && data.args && data.args.length > 0) {
-		for (let index = 0; index < data.args.length; index++) {
-			const arg = data.args[index]
-			if (index === 0 && arg) to = arg
-			if (index === 1 && arg) amount = BigInt(arg)
-		}
-	}
-
-	return { to, amount }
-}
-
-const verifySignature = ({
-	contractAddress,
-	tokenName,
-	chainId,
-	functionSignature,
-	from,
-	nonce,
-	signature,
-}: { contractAddress: string, tokenName: string; chainId: bigint, functionSignature: string, from: string, nonce: bigint, signature: string }) => {
-
-	const domain: ethers.TypedDataDomain = {
-		name: tokenName,
-		version: Token.EIP712_VERSION,
-		chainId,
-		verifyingContract: contractAddress,
-	}
-
-	const MetaTransactionType = [
-		{ name: 'nonce', type: 'uint256' },
-		{ name: 'from', type: 'address' },
-		{ name: 'functionSignature', type: 'bytes' },
-	]
-
-	const types: Record<string, ethers.TypedDataField[]> = {
-		MetaTransaction: MetaTransactionType,
-	}
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const message: Record<string, any> = {
-		nonce: nonce.toString(),
-		from,
-		functionSignature,
-	}
-
-	return verifyTypedData(domain, types, message, signature)
-}
-
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `donate` EF')
+
+	/** This is needed to invoke function from a browser. */
+	if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
 	try {
 		/** Requirement security check */
@@ -258,7 +206,7 @@ Deno.serve(async (req) => {
 				hash: tx.hash,
 				status: 'pending',
 			}),
-			{ headers: { 'Content-Type': 'application/json' } },
+			{ headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
 		)
 	} catch (e) {
 		return logger.fatalError(ErrorCodes.internal_server_error, e)

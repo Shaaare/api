@@ -1,4 +1,5 @@
 export enum ErrorCodes {
+	abi_not_found = 'abi/not-found', /** ABI not found */
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	bad_request = 'bad-request', /** Api request bad */
 	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
@@ -57,6 +58,8 @@ export enum ErrorCodes {
 	profile_pic_original_not_found = 'profile-pic/original-not-found', /** Profile picture original not found */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
+	prompt_not_found = 'prompt/not-found', /** Prompt not found */
+	prompt_rejected = 'prompt/rejected', /** Prompt rejected */
 	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */
 	rpc_failed = 'rpc/failed', /** RPC request failed */
 	sms_failed = 'sms/failed', /** Send SMS failed */
@@ -77,6 +80,7 @@ export enum ErrorCodes {
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
 	token_not_found = 'token/not_found', /** Token not found */
+	token_rejected = 'token/rejected', /** Token rejected */
 	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */
 	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution has failed */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */

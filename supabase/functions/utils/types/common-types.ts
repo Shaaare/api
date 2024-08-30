@@ -16,6 +16,7 @@ export type UserRecord = Database['public']['Tables']['user']['Row']
 export type UserUpdate = Database['public']['Tables']['user']['Update']
 export type VectorInsert = Database['public']['Tables']['media_vector']['Insert']
 export type VectorRecord = Database['public']['Tables']['media_vector']['Row']
+export type WalletRecord = Database['public']['Tables']['wallet']['Row']
 
 /** Enums */
 export enum DeletionReason {
