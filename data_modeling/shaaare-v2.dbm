@@ -348,12 +348,14 @@ CAUTION: Do not modify this file unless you know what you are doing.
 - 'donation' = Shaaare Power on Posts or...
 - 'reward_profile_pic' = Automatic Rewarding for the Profile Picture on the Onboarding
 - 'reward_post' = Automatic Rewarding for the Post
-- 'reward_kyc' = Automatic Rewarding for the KYC]]> </comment>
+- 'reward_kyc' = Automatic Rewarding for the KYC
+- 'prompt_payment' = Payment of dynamic prompt]]> </comment>
 	<enumeration label="transfer"/>
 	<enumeration label="donation"/>
 	<enumeration label="reward_profile_pic"/>
 	<enumeration label="reward_post"/>
 	<enumeration label="reward_kyc"/>
+	<enumeration label="prompt_payment"/>
 </usertype>
 
 <table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="26" z-value="0">
@@ -890,7 +892,7 @@ END);
 	<schema name="public"/>
 	<role name="postgres"/>
 	<comment> <![CDATA[rpc = blockchain!]]> </comment>
-	<position x="1300" y="1560"/>
+	<position x="1300" y="1580"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1135,7 +1137,7 @@ END);
 	</constraint>
 </table>
 
-<table name="prompt" layers="0" collapse-mode="2" max-obj-count="12" z-value="0">
+<table name="prompt" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="13" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<position x="1300" y="1220"/>
@@ -1145,6 +1147,9 @@ END);
 	</column>
 	<column name="reward_token">
 		<type name="bigint" length="0"/>
+	</column>
+	<column name="reward_amount_min" not-null="true">
+		<type name="int4" length="0"/>
 	</column>
 	<column name="reward_amount_max" not-null="true">
 		<type name="int4" length="0"/>
