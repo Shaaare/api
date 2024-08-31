@@ -45,7 +45,10 @@ Deno.serve(async (req) => {
 		logger.debug(`User uuid: ${authUser.id}`)
 
 		/** User data */
-		const { data: userData, error: userError } = await supabaseService.from('user').select().eq('id', authUser.id)
+		const { data: userData, error: userError } = await supabaseService
+			.from('user')
+			.select('*')
+			.eq('auth_id', authUser.id)
 		if (userError) return logger.fatalError(ErrorCodes.internal_server_error, userError)
 		if (!userData || userData.length === 0) return logger.fatalError(ErrorCodes.user_not_found, 'User not found.')
 		const user = userData[0]
@@ -79,15 +82,21 @@ Deno.serve(async (req) => {
 		if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid TO: address.')
 		if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
 		if (to) {
-			/** Check if wallet from to address exist in database */
-			const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
-			if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
-			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0)
-				return logger.fatalError(ErrorCodes.unauthorized, `Recipient's wallet address ${to} not found in database.`)
+			/** Check if to address is relayer */
+			const relayerResposne = await supabaseService
+				.from('relayer')
+				.select('*')
+				.eq('address', to.toLowerCase())
+			if (relayerResposne && relayerResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, relayerResposne.error)
+			if (!relayerResposne || !relayerResposne.data || relayerResposne.data.length === 0)
+				return logger.fatalError(ErrorCodes.unauthorized, `${to} isn't relayer.`)
 		}
 
 		/** Post data */
-		const { data: postResponse, error: postError } = await supabaseService.from('post').select().eq('id', postId)
+		const { data: postResponse, error: postError } = await supabaseService
+			.from('post')
+			.select('*')
+			.eq('id', postId)
 		if (postError) return logger.fatalError(ErrorCodes.internal_server_error, postError)
 		if (!postResponse || postResponse.length === 0) return logger.fatalWarn(ErrorCodes.post_not_found, `Post ${postId} not found.`)
 		const post = postResponse[0]
@@ -116,7 +125,11 @@ Deno.serve(async (req) => {
 		const rpc = rpcResponse[0]
 
 		/** User wallet data */
-		const { data: walletResponse, error: walletError } = await supabaseService.from('wallet').select().eq('address', from)
+		const { data: walletResponse, error: walletError } = await supabaseService
+			.from('wallet')
+			.select('*')
+			.eq('address', from)
+			.eq('user_id', user.id)
 		if (walletError) return logger.fatalError(ErrorCodes.db_select_failed, walletError)
 		if (!walletResponse || walletResponse.length === 0) return logger.fatalWarn(ErrorCodes.wallet_not_found, `Wallet ${from} not found.`)
 		const wallet = walletResponse.find((w) => w.address.toLowerCase() === from.toLowerCase())
@@ -150,7 +163,7 @@ Deno.serve(async (req) => {
 		if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
 			return logger.fatalError(
 				ErrorCodes.unauthorized,
-				`This transaction is corrupted or user ${user.id} is not the owner.`,
+				`Payment transaction is corrupted or user ${user.id} is not the owner.`,
 			)
 
 		/** Decompose signature */
@@ -177,7 +190,7 @@ Deno.serve(async (req) => {
 				user_id: user.id,
 				post_id: post.id,
 				network_name,
-				type: 'donation',
+				type: 'prompt_payment',
 				chain_id,
 				hash: tx.hash.toLowerCase(),
 				status: 'pending',
@@ -194,7 +207,7 @@ Deno.serve(async (req) => {
 		if (insertResponse && insertResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, insertResponse.error)
 		if (!insertResponse || !insertResponse.data || insertResponse.data.length === 0) return logger.fatalError(ErrorCodes.internal_server_error, `Cannot insert transaction ${tx.hash.toLowerCase()}.`)
 		const transaction = insertResponse.data[0]
-		logger.success(`Donation transaction ${tx.hash.toLowerCase()} is sent.`)
+		logger.success(`Payment transaction ${tx.hash.toLowerCase()} is sent.`)
 
 		return new Response(
 			JSON.stringify(transaction),

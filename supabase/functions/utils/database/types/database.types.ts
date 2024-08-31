@@ -995,7 +995,7 @@ export type Database = {
         | "reward_profile_pic"
         | "reward_post"
         | "reward_kyc"
-        | "prompt_paiement"
+        | "prompt_payment"
       user_account_status: "active" | "paused" | "deleted"
       user_ob_step:
         | "username"
