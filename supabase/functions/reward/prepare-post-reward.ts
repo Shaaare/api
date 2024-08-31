@@ -93,7 +93,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 				.from('transaction')
 				.select('*')
 				.eq('post_id', id)
-				.eq('type', 'prompt_paiement')
+				.eq('type', 'prompt_payment')
 				.in('status', ['success'])
 			if (txError) throw new Error(txError.message)
 			if (!txResponse || txResponse.length === 0) isValidPrompt = false
