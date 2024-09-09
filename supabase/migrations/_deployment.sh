@@ -61,3 +61,6 @@ PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/func
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_first_time_profile_pic-update-policy.sql"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_posts-update-policy.sql"
 PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/functions/_retries_profile_pic-update-policy.sql"
+
+# More realtime options for dev users in dev environment
+PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$SCRIPT_DIR/realtime/_realtime.sql"

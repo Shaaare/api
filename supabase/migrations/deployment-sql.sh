@@ -92,3 +92,16 @@ do
 	echo "🔁 $BASENAME" | sed 's/-/ /g'
 	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
 done
+
+
+echo ""
+echo ""
+echo ">> Realtime options activation:"
+echo "--------------"
+find "$SCRIPT_DIR/realtime" -name '*.sql' -not -name '_*' | while read FILE
+do
+	echo ""
+	BASENAME=$(basename "$FILE" .sql)
+	echo "📡 $BASENAME" | sed 's/-/ /g'
+	PGPASSWORD=$PASSWORD psql -h $HOST -p $PORT -U $USER -d $DB -f "$FILE"
+done
