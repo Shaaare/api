@@ -90,13 +90,13 @@ const main = async () => {
 				chain_name = 'Polygon zkEVM'
 				break
 			case 2442:
-				chain_name = 'Polygon zkEVM Cardona Testnet'
+				chain_name = 'Cardona (Polygon zkEVM testnet)'
 				break
 			case 80001:
-				chain_name = 'Polygon Mumbai'
+				chain_name = 'Mumbai (Polygon testnet)'
 				break
 			case 80002:
-				chain_name = 'Polygon Amoy'
+				chain_name = 'Amoy (Polygon testnet)'
 				break
 		}
 
