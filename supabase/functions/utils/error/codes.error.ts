@@ -58,8 +58,9 @@ export enum ErrorCodes {
 	profile_pic_original_not_found = 'profile-pic/original-not-found', /** Profile picture original not found */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
-	prompt_not_found = 'prompt/not-found', /** Prompt not found */
 	prompt_not_active = 'prompt/not-active', /** Prompt not active */
+	prompt_not_found = 'prompt/not-found', /** Prompt not found */
+	prompt_not_paid = 'prompt/not-paid', /** Prompt not paid */
 	prompt_rejected = 'prompt/rejected', /** Prompt rejected */
 	relayer_not_found = 'relayer/not-found', /** Relayer not found */
 	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */

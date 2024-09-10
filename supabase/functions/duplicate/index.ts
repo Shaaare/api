@@ -45,19 +45,6 @@ Deno.serve(async (req) => {
 			if (NEW_POST.media_url === null || NEW_POST.media_url === '') return logger.fatalWarn(ErrorCodes.parameter_invalid, `No media to check for post ${NEW_POST.id}.`)
 			if (OLD_POST.media_url === NEW_POST.media_url) return logger.fatalWarn(ErrorCodes.parameter_invalid, `'media_url' has not changed for post ${NEW_POST.id}.`)
 
-			/** Check prompt */
-			if (!NEW_POST.prompt) return logger.fatalError(ErrorCodes.parameter_invalid, `No prompt to check for post ${NEW_POST.id}.`)
-			else {
-				const { data: promptData, error: promptError } = await supabaseService
-					.from('prompt')
-					.select('*')
-					.eq('id', NEW_POST.prompt)
-					.single()
-				if (promptError) return logger.fatalError(ErrorCodes.prompt_not_found, promptError)
-				if (!promptData) return logger.fatalError(ErrorCodes.prompt_not_found, `Prompt ${NEW_POST.prompt} not found.`)
-				if (promptData.is_enabled === false) return logger.fatalError(ErrorCodes.prompt_not_active, `Prompt ${NEW_POST.prompt} is not enabled.`)
-			}
-
 			/** Delete old media */
 			if (OLD_POST.media_url && OLD_POST.media_url !== '') {
 				/** Delete vectors */
@@ -84,6 +71,38 @@ Deno.serve(async (req) => {
 				} catch (e) {
 					logger.error(ErrorCodes.storage_error, e)
 				}
+			}
+
+			/** Check prompt */
+			if (!NEW_POST.prompt) return logger.fatalError(ErrorCodes.parameter_invalid, `No prompt to check for post ${NEW_POST.id}.`)
+			else {
+				const { data: promptData, error: promptError } = await supabaseService
+					.from('prompt')
+					.select('*')
+					.eq('id', NEW_POST.prompt)
+					.single()
+				if (promptError) return logger.fatalError(ErrorCodes.prompt_not_found, promptError)
+				if (!promptData) return logger.fatalError(ErrorCodes.prompt_not_found, `Prompt ${NEW_POST.prompt} not found.`)
+				if (promptData.is_enabled === false) return logger.fatalError(ErrorCodes.prompt_not_active, `Prompt ${NEW_POST.prompt} is not enabled.`)
+
+				/** Check prompt payment */
+				if (promptData && promptData.price && promptData.price > 0) {
+					let paidAmount = 0
+					const { data: txData, error: txError } = await supabaseService
+						.from('transaction')
+						.select('*')
+						.eq('post_id', NEW_POST.id)
+						.eq('type', 'prompt_payment')
+						.in('status', ['success'])
+					if (txError) logger.error(ErrorCodes.internal_server_error, txError)
+					if (txData && txData.length > 0) {
+						for(const tx of txData) {
+							paidAmount += tx.amount
+						}
+					}
+					if (paidAmount < promptData.price) return logger.fatalError(ErrorCodes.prompt_not_paid, `Post ${NEW_POST.id} with prompt ${NEW_POST.prompt} has not been paid. Paid: ${paidAmount} XKO, Price: ${promptData.price} XKO.`)
+				}
+
 			}
 
 			/** User data */
