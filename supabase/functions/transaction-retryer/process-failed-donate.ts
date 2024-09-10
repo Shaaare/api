@@ -2,7 +2,6 @@ import { TransactionReceipt } from 'npm:ethers@6.12.1'
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
 
 type FailedDonateParams = {
@@ -22,19 +21,12 @@ export const processFailedDonate = async ({ data, transaction, supabase, logger 
 	if (!data.hash) throw new Error(`Transaction ${hash} not found in database.`)
 	if (data.hash.toLowerCase() !== hash.toLowerCase()) throw new Error(`Transaction ${hash} not found in database.`)
 
-	/** Delete transaction */
-	const updateResponse = await supabase
+	/** Update transaction */
+	const { data: updateData, error: updateError } = await supabase
 		.from('transaction')
-		.delete()
+		.update({ status: 'failed' })
 		.eq('id', data.id)
 		.select()
-	if (updateResponse && updateResponse.error) logger.warn(ErrorCodes.db_delete_failed, updateResponse.error)
-	if (
-		!updateResponse ||
-    !updateResponse.data ||
-    updateResponse.data.length === 0 ||
-    updateResponse.error
-	) throw new Error(`Delete transaction ${data.id} has failed.`)
-
-	logger.success(`Transaction ${data.id} with hash ${hash} has been deleted.`)
+	if (updateError || !updateData || updateData.length === 0) throw new Error(`Update transaction ${data.id} has failed.`)
+	logger.info(`Transaction ${data.id} with hash ${hash} updated with failed status.`)
 }

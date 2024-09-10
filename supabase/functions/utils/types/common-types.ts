@@ -4,6 +4,7 @@ import { Database, Json } from '../database/types/database.types.ts'
 export type DisposableEmailDomainInsert = Database['public']['Tables']['disposable_email_domain']['Insert']
 export type KycRecord = Database['public']['Tables']['kyc']['Row']
 export type PostRecord = Database['public']['Tables']['post']['Row']
+export type PromptRecord = Database['public']['Tables']['prompt']['Row']
 export type RelayerRecord = Database['public']['Tables']['relayer']['Row']
 export type RpcRecord = Database['public']['Tables']['rpc']['Row']
 export type RpcInsert = Database['public']['Tables']['rpc']['Insert']

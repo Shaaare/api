@@ -9,9 +9,10 @@ import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 import { corsHeaders } from '../_shared/cors.ts'
 import { decodeFunctionSignature } from '../utils/blockchain/functions/decode-function-signature.ts'
 import { verifySignature } from '../utils/blockchain/functions/verify-signature.ts'
+import { getTokenDataFromAddress } from '../utils/blockchain/functions/get-token.ts'
 
-const BLOCKCHAIN_DEFAULT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_DEFAULT_CHAIN_ID') || '0')
 const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const BLOCKCHAIN_CONTRACT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_CONTRACT_CHAIN_ID') || '0')
 const DONATE_MAX_PER_DAY = parseInt(Deno.env.get('DONATE_MAX_PER_DAY') || '30')
 
 export interface IDonationRequest {
@@ -31,7 +32,7 @@ Deno.serve(async (req) => {
 	try {
 		/** Requirement security check */
 		if (!BLOCKCHAIN_CONTRACT_ADDRESS || !isAddress(BLOCKCHAIN_CONTRACT_ADDRESS)) return logger.fatalError(ErrorCodes.blockchain_invalid_address, 'Invalid contract address.')
-		if (!BLOCKCHAIN_DEFAULT_CHAIN_ID || BLOCKCHAIN_DEFAULT_CHAIN_ID === 0) return logger.fatalError(ErrorCodes.blockchain_invalid_chain_id, 'Invalid chain id.')
+		if (!BLOCKCHAIN_CONTRACT_CHAIN_ID || BLOCKCHAIN_CONTRACT_CHAIN_ID === 0) return logger.fatalError(ErrorCodes.blockchain_invalid_chain_id, 'Invalid chain id.')
 
 		/** Request data */
 		const { functionSignature, sig, nonce: nonceEntry, postId } = await req.json() as IDonationRequest
@@ -46,6 +47,7 @@ Deno.serve(async (req) => {
 		else nonce = BigInt(nonceEntry)
 
 		/** Decode function signature */
+		let from: string | undefined
 		let to: string | undefined
 		let amount: bigint | undefined
 		try {
@@ -59,8 +61,9 @@ Deno.serve(async (req) => {
 		if (!to) return logger.fatalError(ErrorCodes.bad_request, 'Missing TO: address.')
 		if (!isAddress(to)) return logger.fatalError(ErrorCodes.bad_request, 'Invalid TO: address.')
 		if (!amount) return logger.fatalError(ErrorCodes.bad_request, 'Missing amount.')
+		if (amount <= 0) return logger.fatalError(ErrorCodes.bad_request, 'Invalid amount.')
 		if (to) {
-		/** Check if wallet from to address exist in database */
+			/** Check if wallet from to address exist in database */
 			const walletResposne = await supabaseService.from('wallet').select().eq('address', to)
 			if (walletResposne && walletResposne.error) return logger.fatalError(ErrorCodes.internal_server_error, walletResposne.error)
 			if (!walletResposne || !walletResposne.data || walletResposne.data.length === 0)
@@ -121,19 +124,28 @@ Deno.serve(async (req) => {
 			.select()
 			.eq('user_id', user.id)
 		if (walletDbResponse && walletDbResponse.error) return logger.fatalError(ErrorCodes.wallet_not_found, walletDbResponse.error)
-		if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
-		const wallet = walletDbResponse.data[0]
-		if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
-		logger.debug({ signer: wallet.address })
+		else if (!walletDbResponse || !walletDbResponse.data || walletDbResponse.data.length === 0) return logger.fatalError(ErrorCodes.wallet_not_found)
+		else if (walletDbResponse.data && walletDbResponse.data.length > 0) {
+			const wallet = walletDbResponse.data[0]
+			logger.debug({ signer: wallet.address })
+			if (!isAddress(wallet.address)) return logger.fatalError(ErrorCodes.wallet_invalid)
+			else from = wallet.address
+		}
+		if (!from || !isAddress(from)) return logger.fatalError(ErrorCodes.wallet_not_found, `User ${user.id} has no wallet.`)
 
-		/** XKO Contract */
-		const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, chainId: BLOCKCHAIN_DEFAULT_CHAIN_ID, logger }) // TODO: Update with SHA-954 - Dynamic prompt
-		if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
-		const name = await token.name()
-		const chainId = await token.chainId()
+		/** Token Contract */
+		const { token, rpc, abi, relayer } = await getTokenDataFromAddress({
+			address: BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase(),
+			chainId: BLOCKCHAIN_CONTRACT_CHAIN_ID,
+			supabase: supabaseService,
+			logger })
+		const tokenContract = await initToken({ token, rpc, abi, relayer, logger })
+		if (!tokenContract) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${token?.contract_address}.`)
+		const name = await tokenContract.name()
+		const chainId = await tokenContract.chainId()
 
 		/** Check nonce */
-		const currentNonce = await token.getNonce(wallet.address)
+		const currentNonce = await tokenContract.getNonce(from)
 		if (nonce < currentNonce) return logger.fatalError(ErrorCodes.blockchain_invalid_nonce)
 		logger.debug({ nonce, currentNonce })
 
@@ -143,22 +155,20 @@ Deno.serve(async (req) => {
 			tokenName: name,
 			chainId,
 			functionSignature,
-			from: wallet.address,
+			from: from.toLowerCase(),
 			nonce,
 			signature: sig,
 		})
 		logger.debug({ signerAddress })
-		if (!signerAddress || !isAddress(signerAddress))
+		if (!signerAddress || !isAddress(signerAddress)) {
 			return logger.fatalError(ErrorCodes.blockchain_invalid_signature, `Signer address ${signerAddress} is not a valid signer address.`)
-		if (signerAddress.toLowerCase() !== wallet.address.toLowerCase())
+		}
+		else if (signerAddress.toLowerCase() !== from.toLowerCase()) {
 			return logger.fatalError(
 				ErrorCodes.unauthorized,
 				`This transaction is corrupted or user ${user.id} is not the owner.`,
 			)
-
-		/** XKO Execute Meta-transaction */
-		const sent_at = new Date().toISOString()
-		const from: string = wallet.address
+		}
 
 		/** Decompose signature */
 		const r = `${sig.substring(0, 66)}`
@@ -167,16 +177,17 @@ Deno.serve(async (req) => {
 		logger.debug({ r, s, v })
 
 		/** Send Meta-transaction */
-		const tx = await token.executeMetaTransaction(signerAddress, functionSignature, r, s, v)
+		const sent_at = new Date().toISOString()
+		const tx = await tokenContract.executeMetaTransaction(signerAddress, functionSignature, r, s, v)
 		if (!tx) {
 			return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Failed to send donation from ${from} to ${to}.`)
 		}
 		logger.info(`Transaction ${tx.hash.toLowerCase()} sent donation from ${from} to ${to}.`)
 
 		/** Save transaction to database */
-		const chain_id = parseInt((await token.chainId()).toString())
+		const chain_id = parseInt((await tokenContract.chainId()).toString())
 		const network_name = getBlockchainName(chain_id)
-		const token_symbol = await token.symbol()
+		const token_symbol = await tokenContract.symbol()
 		const insertResponse = await supabaseService
 			.from('transaction')
 			.insert({
@@ -187,7 +198,7 @@ Deno.serve(async (req) => {
 				chain_id,
 				hash: tx.hash.toLowerCase(),
 				status: 'pending',
-				contract_address: token.address,
+				contract_address: tokenContract.address,
 				token_symbol,
 				from,
 				to,

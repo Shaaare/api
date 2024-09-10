@@ -4,15 +4,17 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { TransactionRecord } from '../utils/types/common-types.ts'
 
 type FeeUpdateParams = {
+	data: TransactionRecord
   transaction: TransactionResponse
   supabase: SupabaseClient<Database>
   logger: Logger
 }
 
-export const processFeeUpdate = async ({ transaction, supabase, logger }: FeeUpdateParams): Promise<void> => {
-	const txUpdated = await feeUpdate({ transaction, logger })
+export const processFeeUpdate = async ({ data, transaction, supabase, logger }: FeeUpdateParams): Promise<void> => {
+	const txUpdated = await feeUpdate({ data, transaction, logger })
 	if (txUpdated.hash) {
 		const response = await supabase
 			.from('transaction')

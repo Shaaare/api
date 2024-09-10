@@ -59,9 +59,13 @@ export enum ErrorCodes {
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
 	prompt_not_found = 'prompt/not-found', /** Prompt not found */
+	prompt_not_active = 'prompt/not-active', /** Prompt not active */
 	prompt_rejected = 'prompt/rejected', /** Prompt rejected */
+	relayer_not_found = 'relayer/not-found', /** Relayer not found */
 	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */
 	rpc_failed = 'rpc/failed', /** RPC request failed */
+	rpc_not_active = 'rpc/not-active', /** RPC not active */
+	rpc_not_found = 'rpc/not-found', /** RPC not found */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_clear_post_folder_failed = 'storage/clear-post-folder-failed', /** Storage clear post folder failed */
@@ -79,6 +83,7 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	token_disabled = 'token/disabled', /** Token disabled */
 	token_not_found = 'token/not_found', /** Token not found */
 	token_rejected = 'token/rejected', /** Token rejected */
 	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */

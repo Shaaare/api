@@ -262,10 +262,12 @@ export type Database = {
           created_at: string | null
           description: string | null
           id: number
+          illustration: string | null
           is_enabled: boolean | null
           name: string
           price: number | null
           prompt: string
+          prompt_images: string[] | null
           reward_amount_max: number
           reward_amount_min: number
           reward_token: number | null
@@ -275,10 +277,12 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: never
+          illustration?: string | null
           is_enabled?: boolean | null
           name: string
           price?: number | null
           prompt: string
+          prompt_images?: string[] | null
           reward_amount_max: number
           reward_amount_min: number
           reward_token?: number | null
@@ -288,10 +292,12 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: never
+          illustration?: string | null
           is_enabled?: boolean | null
           name?: string
           price?: number | null
           prompt?: string
+          prompt_images?: string[] | null
           reward_amount_max?: number
           reward_amount_min?: number
           reward_token?: number | null

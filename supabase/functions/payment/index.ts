@@ -11,6 +11,10 @@ import { bigintToFloat } from '../utils/blockchain/functions/convertors.ts'
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { getTokenDataFromAddress } from '../utils/blockchain/functions/get-token.ts'
+
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const BLOCKCHAIN_CONTRACT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_CONTRACT_CHAIN_ID') || '0')
 
 export interface IPaymentRequest {
 	/** Function binary code */
@@ -109,21 +113,6 @@ Deno.serve(async (req) => {
 		const prompt = promptResponse[0]
 		if (!prompt.is_enabled) return logger.fatalWarn(ErrorCodes.prompt_rejected, `Prompt ${post.prompt} is disabled.`)
 
-		/** Token data */
-		if (!prompt.reward_token) return logger.fatalWarn(ErrorCodes.token_not_found, `Prompt ${post.prompt} has no reward token.`)
-		const { data: tokenResponse, error: tokenError } = await supabaseService.from('token').select().eq('id', prompt.reward_token)
-		if (tokenError) return logger.fatalError(ErrorCodes.db_select_failed, tokenError)
-		if (!tokenResponse || tokenResponse.length === 0) return logger.fatalWarn(ErrorCodes.token_not_found, `Token ${prompt.reward_token} not found.`)
-		const token = tokenResponse[0]
-		if (!token.is_enabled) return logger.fatalWarn(ErrorCodes.token_rejected, `Token ${prompt.reward_token} is disabled.`)
-
-		/** Rpc data */
-		if (!token.rpc) return logger.fatalWarn(ErrorCodes.rpc_failed, `Token ${prompt.reward_token} has no RPC.`)
-		const { data: rpcResponse, error: rpcError } = await supabaseService.from('rpc').select().eq('id', token.rpc)
-		if (rpcError) return logger.fatalError(ErrorCodes.db_select_failed, rpcError)
-		if (!rpcResponse || rpcResponse.length === 0) return logger.fatalWarn(ErrorCodes.rpc_failed, `Token ${prompt.reward_token} has no RPC.`)
-		const rpc = rpcResponse[0]
-
 		/** User wallet data */
 		const { data: walletResponse, error: walletError } = await supabaseService
 			.from('wallet')
@@ -136,8 +125,14 @@ Deno.serve(async (req) => {
 		if (!wallet) return logger.fatalWarn(ErrorCodes.wallet_not_found, `Wallet ${from} not found.`)
 
 		/** Token Contract */
-		const tokenContract = await initToken({ address: token.contract_address, chainId: rpc.chain_id, logger })
-		if (!tokenContract) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${token.contract_address}.`)
+		const { token, rpc, abi, relayer } = await getTokenDataFromAddress({
+			address: BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase(),
+			chainId: BLOCKCHAIN_CONTRACT_CHAIN_ID,
+			supabase: supabaseService,
+			logger,
+		})
+		const tokenContract = await initToken({ token, rpc, abi, relayer, logger })
+		if (!tokenContract) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
 		const name = await tokenContract.name()
 		const symbol = await tokenContract.symbol()
 		const chainId = await tokenContract.chainId()
@@ -149,7 +144,7 @@ Deno.serve(async (req) => {
 
 		/** Verify signature */
 		const signerAddress = verifySignature({
-			contractAddress: token.contract_address,
+			contractAddress: tokenContract.address,
 			tokenName: name,
 			chainId,
 			functionSignature,

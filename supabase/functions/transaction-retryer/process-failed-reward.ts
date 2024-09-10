@@ -2,7 +2,7 @@ import { TransactionReceipt, isAddress, parseEther } from 'npm:ethers@6.12.1'
 import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { TransactionUpdate } from '../utils/types/common-types.ts'
+import { RelayerRecord, RpcRecord, SmartContractAbiRecord, TokenRecord, TransactionUpdate } from '../utils/types/common-types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
@@ -10,11 +10,24 @@ import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 type FailedRewardParams = {
   data: TransactionRecord
   transaction: TransactionReceipt
+	token: TokenRecord
+	rpc: RpcRecord
+	abi: SmartContractAbiRecord
+	relayer: RelayerRecord
 	supabase: SupabaseClient<Database>
 	logger: Logger
 }
 
-export const processFailedReward = async ({ data, transaction, supabase, logger }: FailedRewardParams) => {
+export const processFailedReward = async ({
+	data,
+	transaction,
+	supabase,
+	token,
+	rpc,
+	abi,
+	relayer,
+	logger,
+}: FailedRewardParams) => {
 	const { hash } = transaction
 
 	/** Check before retry */
@@ -30,10 +43,10 @@ export const processFailedReward = async ({ data, transaction, supabase, logger 
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** Token Transfer */
-	const token = await initToken({ address: data.contract_address, chainId: data.chain_id, logger })
-	if (!token) throw new Error(`Token contract ${data.contract_address} not found.`)
+	const tokenContract = await initToken({ token, rpc, abi, relayer, logger })
+	if (!tokenContract) throw new Error(`Token contract ${data.contract_address} not found.`)
 	const amountBigint = parseEther(data.amount.toString())
-	const retryTx = await token.transfer(token.relayer, data.to, amountBigint)
+	const retryTx = await tokenContract.transfer(tokenContract.relayer, data.to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${data.type} with id: ${data.id}`)
 		throw new Error(`Resend reward has failed.`)

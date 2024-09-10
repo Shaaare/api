@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
 	try {
 		const isServiceRole = await verifyServiceRole(req)
-		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
+		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, 'Unauthorized')
 
 		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativeTokenDecimals,nativeTokenName, nativeTokenSymbol, gasStationUrl } = await req.json() as IRpcAddRequest
 		if (!chainId) return logger.fatalWarn(ErrorCodes.bad_request, `"chainId" is required!`)

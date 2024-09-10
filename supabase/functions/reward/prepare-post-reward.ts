@@ -1,63 +1,13 @@
 import { isAddress } from 'npm:ethers@6.12.1'
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
-import { PostRecord, TxType } from '../utils/types/common-types.ts'
-import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
+import { PostRecord, RelayerRecord, RpcRecord, SmartContractAbiRecord, TokenRecord, TxType } from '../utils/types/common-types.ts'
 import { Logger } from '../utils/error/logger.ts'
-import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { UserRecord } from '../utils/types/common-types.ts'
-
-const NOTATION_SCORE_MIN = parseInt(Deno.env.get('NOTATION_SCORE_MIN') || '0')
-const NOTATION_SCORE_MAX = parseInt(Deno.env.get('NOTATION_SCORE_MAX') || '0')
-
-const verifyPostRewardable = ({
-	id,
-	user_id,
-	media_url,
-	moderation,
-	score,
-	has_user_approval,
-}: PostRecord, logger: Logger): boolean => {
-	let isRewardable = true
-
-	/** Check user approved */
-	if (!has_user_approval) {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} not approved by user ${user_id}.`)
-		isRewardable = false
-	}
-
-	/** Check moderation */
-	if (moderation !== 'approved' ) {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} not approved by the moderation.`)
-		isRewardable = false
-	}
-
-	/** Chek media_url */
-	if(!media_url || media_url === '') {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} haven't media url.`)
-		isRewardable = false
-	}
-
-	/** Check score */
-	if (score === null || score === undefined) {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} haven't score.`)
-		isRewardable = false
-	}
-
-	/** Check score >= at NOTATION_SCORE_MIN */
-	if(score && score < NOTATION_SCORE_MIN) {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} score lower than ${NOTATION_SCORE_MIN}.`)
-		isRewardable = false
-	}
-
-	/** Check score <= at NOTATION_SCORE_MAX */
-	if(score && score > NOTATION_SCORE_MAX) {
-		logger.warn(ErrorCodes.parameter_invalid, `Post ${id} score higher than ${NOTATION_SCORE_MAX}.`)
-		isRewardable = false
-	}
-
-	return isRewardable
-}
+import { IRewardRequest } from './interfaces/reward-request.inteface.ts'
+import { IPrepareRewardResponse } from './interfaces/prepare-reward-response.interface.ts'
+import { getTokenData } from '../utils/blockchain/functions/get-token.ts'
+import { verifyPostRewardable } from './utils/verify-post-rewardable.ts'
 
 export async function preparePostReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
 	const rewardType: TxType = 'reward_post'
@@ -65,65 +15,22 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	const NEW_POST = record as PostRecord
 	const OLD_POST = old_record as PostRecord
 
+	if (!NEW_POST) throw new Error(`Post record not found.`)
+	if (!OLD_POST) throw new Error(`Old post record not found.`)
+	if (!NEW_POST.prompt) throw new Error(`Post ${NEW_POST.id} haven't prompt.`)
+
 	const { id, user_id, score } = NEW_POST
+	let token: TokenRecord | null = null
+	let rpc: RpcRecord | null = null
+	let abi: SmartContractAbiRecord | null = null
+	let relayer: RelayerRecord | null = null
 
 	if (table !== 'post') throw new Error(`Post reward: ${table} is not a valid table.`)
 	if (type !== 'UPDATE') throw new Error(`Post ${id} reward only on row update.`)
 	if (OLD_POST.has_user_approval === NEW_POST.has_user_approval) throw new Error(`Post ${id} approval status not changed.`)
 	if (!verifyPostRewardable(NEW_POST, logger)) throw new Error(`Post ${id} not rewardable.`)
 
-	/** Check prompt and payment */
-	let isValidPrompt = true
-	let price = 0
-	let paiementValue = 0
-	if (NEW_POST.prompt) {
-		const promptResponse = await supabaseService
-			.from('prompt')
-			.select('*')
-			.eq('id', NEW_POST.prompt)
-		if (promptResponse.error) throw new Error(promptResponse.error.message)
-		if (!promptResponse.data || promptResponse.data.length === 0) throw new Error(`Prompt ${NEW_POST.prompt} not found.`)
-		const prompt = promptResponse.data[0] || null
-		const tokenId = prompt ? prompt.reward_token : null
-		price = prompt && prompt.price ? prompt.price : 0
-
-		if (price && price > 0) {
-			/** Get prompt paiment transactions */
-			const { data: txResponse, error: txError } = await supabaseService
-				.from('transaction')
-				.select('*')
-				.eq('post_id', id)
-				.eq('type', 'prompt_payment')
-				.in('status', ['success'])
-			if (txError) throw new Error(txError.message)
-			if (!txResponse || txResponse.length === 0) isValidPrompt = false
-			else if (isValidPrompt && txResponse && txResponse.length > 0 && tokenId) {
-
-				/** Get token data */
-				const { data: tokenReponse } = await supabaseService
-					.from('token')
-					.select('*')
-					.eq('id', tokenId)
-				const token = tokenReponse ? tokenReponse[0] : null
-
-				/** Check token symbol from tx and increment paiementValue */
-				if (tokenReponse && tokenReponse.length > 0) {
-					for (const tx of txResponse) {
-						if (token && token.contract_address.toLowerCase() === tx.contract_address.toLowerCase()) {
-							paiementValue += tx.amount
-						}
-					}
-
-					/** Check paiementValue */
-					if (paiementValue < price) {
-						isValidPrompt = false
-					}
-				}
-			}
-		}
-	}
-	if (!isValidPrompt) throw new Error(`Post ${id} prompt not valid. Price: ${price} XKO, Paiement: ${paiementValue} XKO.`)
-
+	/** Get user wallet */
 	let user: UserRecord | null = null
 	const userResponse = await supabaseService
 		.from('user')
@@ -135,6 +42,73 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	const userWallet = await getUserWallet(user_id, supabaseService, logger)
 	if (!userWallet || !userWallet.address) throw new Error(`User ${id} wallet not found.`)
 	if (!isAddress(userWallet.address)) throw new Error(`User ${id} wallet address not valid.`)
+
+	/** Check prompt and payment */
+	let isValidPrompt = true
+	let price = 0
+	let paiementValue = 0
+
+	const promptResponse = await supabaseService
+		.from('prompt')
+		.select('*')
+		.eq('id', NEW_POST.prompt)
+		.single()
+	if (promptResponse.error) throw new Error(promptResponse.error.message)
+	if (!promptResponse.data) throw new Error(`Prompt ${NEW_POST.prompt} not found.`)
+	const prompt = promptResponse.data || null
+	const tokenId = prompt ? prompt.reward_token : null
+	price = prompt && prompt.price ? prompt.price : 0
+
+	/** Get token data */
+	if (!tokenId) throw new Error(`Prompt ${prompt.id} haven't token.`)
+	try {
+		const tokenData = await getTokenData({ id: tokenId, supabase: supabaseService, logger })
+		if (tokenData){
+			if (tokenData.token) token = tokenData.token
+			if (tokenData.rpc) rpc = tokenData.rpc
+			if (tokenData.abi) abi = tokenData.abi
+			if (tokenData.relayer) relayer = tokenData.relayer
+		}
+	} catch (e) {
+		throw new Error(`Error getting token data: ${e.message}`)
+	}
+
+	if (!token) throw new Error(`Token ${tokenId} not found.`)
+	if (!rpc) throw new Error(`RPC from token ${tokenId} not found.`)
+	if (!abi) throw new Error(`ABI from token ${tokenId} not found.`)
+	if (!relayer) throw new Error(`Relayer from token ${tokenId} not found.`)
+
+	if (price && price > 0) {
+		/** Get prompt paiment transactions */
+		const { data: txResponse, error: txError } = await supabaseService
+			.from('transaction')
+			.select('*')
+			.eq('post_id', id)
+			.eq('type', 'prompt_payment')
+			.in('status', ['success'])
+		if (txError) throw new Error(txError.message)
+		else if (!txResponse || txResponse.length === 0) isValidPrompt = false
+		else if (isValidPrompt && txResponse && txResponse.length > 0) {
+			/** Increment paiementValue if check token from tx */
+			if (token && rpc) {
+				for (const tx of txResponse) {
+					if (
+						tx.contract_address.toLowerCase() === token.contract_address.toLowerCase()  &&
+						tx.chain_id === rpc.chain_id
+					) {
+						paiementValue += tx.amount
+					}
+				}
+
+				/** Check paiementValue */
+				if (price > 0 && paiementValue < price) {
+					isValidPrompt = false
+				}
+			}
+
+		}
+	}
+	if (!isValidPrompt) throw new Error(`Post ${id} prompt not valid. Price: ${price} XKO, Paiement: ${paiementValue} XKO.`)
 
 	/** Check IF already rewarded */
 	const transactionResponse = await supabaseService
@@ -169,6 +143,11 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		rewardType,
 		post_id: id,
 		user_id,
+		prompt,
+		token,
+		rpc,
+		abi,
+		relayer,
 		amount: score,
 		to: userWallet?.address,
 	}
