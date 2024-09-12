@@ -9,12 +9,17 @@ import { IPrepareRewardResponse } from './interfaces/prepare-reward-response.int
 import { getTokenData } from '../utils/blockchain/functions/get-token.ts'
 import { verifyPostRewardable } from './utils/verify-post-rewardable.ts'
 
+const PAYMENT_TOKEN_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const PAYMENT_TOKEN_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_CONTRACT_CHAIN_ID') || '0')
+
 export async function preparePostReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
 	const rewardType: TxType = 'reward_post'
 
 	const NEW_POST = record as PostRecord
 	const OLD_POST = old_record as PostRecord
 
+	if (!PAYMENT_TOKEN_ADDRESS) throw new Error(`Payment token address not found.`)
+	if (!PAYMENT_TOKEN_CHAIN_ID) throw new Error(`Payment token chain id not found.`)
 	if (!NEW_POST) throw new Error(`Post record not found.`)
 	if (!OLD_POST) throw new Error(`Old post record not found.`)
 	if (!NEW_POST.prompt) throw new Error(`Post ${NEW_POST.id} haven't prompt.`)
@@ -93,8 +98,8 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 			if (token && rpc) {
 				for (const tx of txResponse) {
 					if (
-						tx.contract_address.toLowerCase() === token.contract_address.toLowerCase()  &&
-						tx.chain_id === rpc.chain_id
+						tx.contract_address.toLowerCase() === PAYMENT_TOKEN_ADDRESS.toLowerCase()  &&
+						tx.chain_id === PAYMENT_TOKEN_CHAIN_ID
 					) {
 						paiementValue += tx.amount
 					}

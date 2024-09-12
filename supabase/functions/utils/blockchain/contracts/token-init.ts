@@ -26,7 +26,7 @@ type InitTokenParams = {
 }
 
 export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenParams): Promise<Token | undefined> => {
-	logger.info(`Init token ${token?.contract_address}...`)
+	logger.debug(`Start init token ${token?.contract_address}...`)
 
 	if (!token) throw new Error(`Token is not provided.`)
 	if (!token.is_enabled) throw new Error(`Token ${token.contract_address}: is disabled.`)
@@ -42,7 +42,6 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 	try {
 		relayerWallet = initRelayerWallet({ relayer, rpc })
 	} catch (e) {
-		console.error(e)
 		logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing relayer for token ${relayer.address}: ${e.message}`)
 	}
 	if (!relayerWallet) throw new Error(`Error initializing relayer for token ${relayer.address}.`)
@@ -171,7 +170,7 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 					})
 					.eq('id', token.id)
 			}
-			logger.info(`Token ${token.contract_address} initialized.`)
+			logger.debug(`Token ${token.contract_address} initialized.`)
 		} catch (e) {
 			logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing token ${token.contract_address}: ${e.message}`)
 		}
