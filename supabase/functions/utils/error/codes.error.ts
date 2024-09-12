@@ -3,6 +3,7 @@ export enum ErrorCodes {
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
 	bad_request = 'bad-request', /** Api request bad */
 	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
+	blockchain_failed = 'blockchain/failed', /** Blockchain request failed */
 	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
 	blockchain_initiate_failed = 'blockchain/initiate-failed', /** Blockchain initiate failed */
 	blockchain_invalid_address = 'blockchain/invalid-address', /** Blockchain address: invalid */

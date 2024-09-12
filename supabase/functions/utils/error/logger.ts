@@ -119,7 +119,7 @@ export class Logger {
 		)
 	}
 
-	public error(code: ErrorCodes, error: string | Error | PostgrestError) {
+	public error(code: ErrorCodes, error?: string | Error | PostgrestError) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.error) {
 
