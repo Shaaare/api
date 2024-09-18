@@ -4,7 +4,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
 <dbmodel pgmodeler-ver="1.1.3" use-changelog="false" max-obj-count="21"
-	 last-position="683,696" last-zoom="0.7" scene-rect="0,-400.5,3122.49,2728.62"
+	 last-position="179,379" last-zoom="0.55" scene-rect="0,-400.5,3122.49,2728.62"
 	 default-schema="public" default-owner="postgres"
 	 layers="default_layer"
 	 active-layers="0"
@@ -957,7 +957,7 @@ END);
 <table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="20" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1960" y="1400"/>
+	<position x="1960" y="1420"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1073,11 +1073,14 @@ END);
 		</idxelement>
 </index>
 
-<index name="contract_address_idx" table="public.token"
+<index name="id_is_enabled_idx" table="public.token"
 	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
 	 index-type="btree" factor="0">
 		<idxelement use-sorting="false">
-			<column name="contract_address"/>
+			<column name="id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="is_enabled"/>
 		</idxelement>
 </index>
 
@@ -1137,10 +1140,10 @@ END);
 	</constraint>
 </table>
 
-<table name="prompt" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="13" z-value="0">
+<table name="prompt" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="15" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
-	<position x="1300" y="1220"/>
+	<position x="1300" y="1160"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="bigint" length="0"/>
@@ -1160,8 +1163,14 @@ END);
 	<column name="description">
 		<type name="text" length="0"/>
 	</column>
+	<column name="illustration">
+		<type name="varchar" length="2048"/>
+	</column>
 	<column name="prompt" not-null="true">
 		<type name="text" length="0"/>
+	</column>
+	<column name="prompt_images">
+		<type name="varchar" length="2048" dimension="1"/>
 	</column>
 	<column name="is_enabled">
 		<type name="boolean" length="0"/>
@@ -1179,6 +1188,25 @@ END);
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
 </table>
+
+<index name="contract_address_idx" table="public.token"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="contract_address"/>
+		</idxelement>
+</index>
+
+<index name="contract_address_rpc_idx" table="public.token"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="contract_address"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="rpc"/>
+		</idxelement>
+</index>
 
 <constraint name="kyc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
 	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.kyc">
