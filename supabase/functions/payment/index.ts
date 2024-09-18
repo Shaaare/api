@@ -43,7 +43,7 @@ Deno.serve(async (req): Promise<Response> => {
 		if (!userData || userData.length === 0) return logger.fatalError(ErrorCodes.user_not_found, 'User not found.')
 		const user = userData[0]
 
-		/** Return meta-transaction data for user sign it */
+		/** Prepare and return meta-transaction data for user sign it */
 		if(postId && !from && !functionSignature && !nonce && !sig) {
 			logger.debug('Prepare meta-transaction...')
 
