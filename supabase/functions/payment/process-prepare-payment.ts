@@ -13,35 +13,33 @@ const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') 
 const BLOCKCHAIN_CONTRACT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_CONTRACT_CHAIN_ID') || '0')
 
 type ProcessPreparePaymentParams = {
-  postId: number;
+  promptId: number;
 	user: UserRecord
 	logger: Logger;
 }
 
-export const processPreparePayment = async ({ postId, user, logger }: ProcessPreparePaymentParams): Promise<IPreparePaymentResponse | null> => {
+export const processPreparePayment = async ({ promptId, user, logger }: ProcessPreparePaymentParams): Promise<IPreparePaymentResponse | null> => {
 	let  responseData: IPreparePaymentResponse | null = null
 
 	/** Params check */
-	if (!postId) logger.fatalWarn(ErrorCodes.bad_request, 'postId is required.')
+	if (!promptId) logger.fatalWarn(ErrorCodes.bad_request, 'postId is required.')
 	else if (!user) logger.fatalWarn(ErrorCodes.bad_request, 'User is required.')
 	else {
 
-		/** Post with prompt */
-		const { data: post, error: postError } = await supabaseService
-			.from('post')
-			.select('*, prompt(*)')
-			.eq('id', postId)
+		/** Prompt */
+		const { data: prompt, error: postError } = await supabaseService
+			.from('prompt')
+			.select('*')
+			.eq('id', promptId)
 			.single()
 		if (postError) logger.fatalError(ErrorCodes.post_not_found, postError)
-		else if (!post) logger.fatalWarn(ErrorCodes.post_not_found, `Post ${postId} not found.`)
+		else if (!prompt) logger.fatalWarn(ErrorCodes.prompt_not_found, `Prompt not found.`)
 		else {
 
 			/** Check Prompt */
-			const { prompt } = post
-			if (!prompt) logger.fatalWarn(ErrorCodes.prompt_not_found, `Prompt not found for post ${postId}.`)
-			else if (!prompt.reward_token) logger.fatalWarn(ErrorCodes.token_not_found, `Token not found for prompt ${prompt.id}.`)
-			else if (!prompt.is_enabled) logger.fatalWarn(ErrorCodes.prompt_rejected, `Prompt ${post.prompt} is disabled.`)
-			else if (!prompt.price) logger.fatalWarn(ErrorCodes.prompt_rejected, `Prompt ${post.prompt} price is not set.`)
+			if (!prompt.reward_token) logger.fatalWarn(ErrorCodes.token_not_found, `Token not found for prompt ${prompt.id}.`)
+			else if (!prompt.is_enabled) logger.fatalWarn(ErrorCodes.prompt_rejected, `Prompt ${prompt.id} is disabled.`)
+			else if (!prompt.price) logger.fatalWarn(ErrorCodes.prompt_rejected, `Prompt ${prompt.id} price isn't set.`)
 			else {
 
 				/** Token data */

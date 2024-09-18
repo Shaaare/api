@@ -19,8 +19,8 @@ Deno.serve(async (req): Promise<Response> => {
 	if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
 
 	try {
-		const { postId, from, functionSignature, nonce, sig } = await req.json() as IPaymentRequest
-		if (!postId) return logger.fatalWarn(ErrorCodes.bad_request, 'postId is required.')
+		const { promptId, from, functionSignature, nonce, sig } = await req.json() as IPaymentRequest
+		if (!promptId) return logger.fatalWarn(ErrorCodes.bad_request, 'promptId is required.')
 
 		/** Authenticate user */
 		let authUser: User | undefined
@@ -44,10 +44,10 @@ Deno.serve(async (req): Promise<Response> => {
 		const user = userData[0]
 
 		/** Prepare and return meta-transaction data for user sign it */
-		if(postId && !from && !functionSignature && !nonce && !sig) {
+		if(promptId && !from && !functionSignature && !nonce && !sig) {
 			logger.debug('Prepare meta-transaction...')
 
-			const data = await processPreparePayment({ postId, user, logger })
+			const data = await processPreparePayment({ promptId, user, logger })
 			if (!data) return logger.fatalError(ErrorCodes.blockchain_failed, 'Cannot prepare payment.')
 
 			return new Response(
@@ -65,7 +65,7 @@ Deno.serve(async (req): Promise<Response> => {
 			if (!nonce) return logger.fatalWarn(ErrorCodes.bad_request, 'nonce is required.')
 			if (!sig) return logger.fatalWarn(ErrorCodes.bad_request, 'sig is required.')
 
-			const tx = await processPayment({ postId, from, functionSignature, nonce, sig, user, logger })
+			const tx = await processPayment({ promptId, from, functionSignature, nonce, sig, user, logger })
 			if (!tx) return logger.fatalError(ErrorCodes.blockchain_failed, 'Cannot process payment.')
 			logger.success(`Payment transaction ${tx.hash?.toLowerCase()} is sent.`)
 
