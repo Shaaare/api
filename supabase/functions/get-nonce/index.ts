@@ -7,7 +7,7 @@ import { initToken } from '../utils/blockchain/contracts/token-init.ts'
 import { getTokenData } from '../utils/blockchain/functions/get-token.ts'
 
 type GetNonceRequest = {
-	tokenId?: number
+	tokenId: number
 }
 
 Deno.serve(async (req) => {
