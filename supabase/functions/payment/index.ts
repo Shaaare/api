@@ -34,7 +34,7 @@ Deno.serve(async (req): Promise<Response> => {
 		if (!authUser) return logger.fatalError(ErrorCodes.unauthorized, 'User not found.')
 		logger.debug(`User uuid: ${authUser.id}`)
 
-		/** User data */4
+		/** User data */
 		const { data: userData, error: userError } = await supabaseService
 			.from('user')
 			.select('*')
