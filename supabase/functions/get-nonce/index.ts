@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
 			.eq('user_id', user.id)
 			.eq('status', 'pending')
 			.eq('contract_address', contractAddress.toLowerCase())
+			.eq('chain_id', chainId)
 		if (pendingTxDbResponse && pendingTxDbResponse.data && pendingTxDbResponse.data.length > 0) {
 			for (const tx of pendingTxDbResponse.data) {
 				const { hash } = tx
