@@ -32,10 +32,10 @@ fi
 
 # Install Polygon RPC and XKO Token
 echo "Install Polygon RPC..."
-ts-node $SCRIPT_DIR/blockchain/polygon-rpc-install.ts
+npx ts-node $SCRIPT_DIR/blockchain/polygon-rpc-install.ts
 
 echo "Install XKO Token..."
-ts-node $SCRIPT_DIR/blockchain/xko-token-install.ts
+npx ts-node $SCRIPT_DIR/blockchain/xko-token-install.ts
 
 # Remove Service Role Key in .env file
 if [ "$IS_ROLE_KEY_EXIST" = false ]; then
