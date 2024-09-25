@@ -88,7 +88,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		const { data: txResponse, error: txError } = await supabaseService
 			.from('transaction')
 			.select('*')
-			.eq('post_id', id)
+			.eq('prompt_id', NEW_POST.prompt)
 			.eq('type', 'prompt_payment')
 			.in('status', ['success'])
 		if (txError) throw new Error(txError.message)
