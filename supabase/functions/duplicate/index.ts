@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
 					const { data: txData, error: txError } = await supabaseService
 						.from('transaction')
 						.select('*')
-						.eq('post_id', NEW_POST.id)
+						.eq('prompt_id', NEW_POST.prompt)
 						.eq('type', 'prompt_payment')
 						.in('status', ['success'])
 					if (txError) logger.error(ErrorCodes.internal_server_error, txError)
