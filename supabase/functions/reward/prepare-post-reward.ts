@@ -22,7 +22,7 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	if (!PAYMENT_TOKEN_CHAIN_ID) throw new Error(`Payment token chain id not found.`)
 	if (!NEW_POST) throw new Error(`Post record not found.`)
 	if (!OLD_POST) throw new Error(`Old post record not found.`)
-	if (!NEW_POST.prompt) throw new Error(`Post ${NEW_POST.id} haven't prompt.`)
+	if (!NEW_POST.prompt_id) throw new Error(`Post ${NEW_POST.id} haven't prompt.`)
 
 	const { id, user_id, score } = NEW_POST
 	let token: TokenRecord | null = null
@@ -56,12 +56,12 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 	const promptResponse = await supabaseService
 		.from('prompt')
 		.select('*')
-		.eq('id', NEW_POST.prompt)
+		.eq('id', NEW_POST.prompt_id)
 		.single()
 	if (promptResponse.error) throw new Error(promptResponse.error.message)
-	if (!promptResponse.data) throw new Error(`Prompt ${NEW_POST.prompt} not found.`)
+	if (!promptResponse.data) throw new Error(`Prompt ${NEW_POST.prompt_id} not found.`)
 	const prompt = promptResponse.data || null
-	const tokenId = prompt ? prompt.reward_token : null
+	const tokenId = prompt ? prompt.reward_token_id : null
 	price = prompt && prompt.price ? prompt.price : 0
 
 	/** Get token data */
@@ -88,8 +88,8 @@ export async function preparePostReward({ type, table, record, old_record }: IRe
 		const { data: txResponse, error: txError } = await supabaseService
 			.from('transaction')
 			.select('*')
-			.eq('prompt_id', NEW_POST.prompt)
-			.eq('type', 'prompt_payment')
+			.eq('prompt_id', NEW_POST.prompt_id)
+			.eq('type', 'payment_prompt')
 			.in('status', ['success'])
 		if (txError) throw new Error(txError.message)
 		else if (!txResponse || txResponse.length === 0) isValidPrompt = false

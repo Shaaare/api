@@ -43,7 +43,7 @@ export const processPostNotationDynamicPrompt = async ({ table, record, old_reco
 	const OLD = old_record as PostRecord
 	const { id, user_id } = OLD
 
-	if (!NEW.prompt) throw new Error(`Post ${OLD.id} has no prompt.`)
+	if (!NEW.prompt_id) throw new Error(`Post ${OLD.id} has no prompt.`)
 
 	if (verifyPostCondition(NEW, OLD, logger)) {
 		const { media_url } = NEW
@@ -57,10 +57,10 @@ export const processPostNotationDynamicPrompt = async ({ table, record, old_reco
 		const { data: promptResponse, error: promptError } = await supabaseService
 			.from('prompt')
 			.select('*')
-			.eq('id', NEW.prompt)
+			.eq('id', NEW.prompt_id)
 
 		if (promptError) logger.error(ErrorCodes.db_select_failed, promptError)
-		if (!promptResponse || promptResponse.length === 0) throw new Error(`Prompt ${NEW.prompt} not found.`)
+		if (!promptResponse || promptResponse.length === 0) throw new Error(`Prompt ${NEW.prompt_id} not found.`)
 		const prompt = promptResponse[0]
 		logger.info(`Post notation started with prompt: ${prompt.id}`)
 

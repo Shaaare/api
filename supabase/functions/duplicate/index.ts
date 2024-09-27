@@ -74,16 +74,16 @@ Deno.serve(async (req) => {
 			}
 
 			/** Check prompt */
-			if (!NEW_POST.prompt) return logger.fatalError(ErrorCodes.parameter_invalid, `No prompt to check for post ${NEW_POST.id}.`)
+			if (!NEW_POST.prompt_id) return logger.fatalError(ErrorCodes.parameter_invalid, `No prompt to check for post ${NEW_POST.id}.`)
 			else {
 				const { data: promptData, error: promptError } = await supabaseService
 					.from('prompt')
 					.select('*')
-					.eq('id', NEW_POST.prompt)
+					.eq('id', NEW_POST.prompt_id)
 					.single()
 				if (promptError) return logger.fatalError(ErrorCodes.prompt_not_found, promptError)
-				if (!promptData) return logger.fatalError(ErrorCodes.prompt_not_found, `Prompt ${NEW_POST.prompt} not found.`)
-				if (promptData.is_enabled === false) return logger.fatalError(ErrorCodes.prompt_not_active, `Prompt ${NEW_POST.prompt} is not enabled.`)
+				if (!promptData) return logger.fatalError(ErrorCodes.prompt_not_found, `Prompt ${NEW_POST.prompt_id} not found.`)
+				if (promptData.is_enabled === false) return logger.fatalError(ErrorCodes.prompt_not_active, `Prompt ${NEW_POST.prompt_id} is not enabled.`)
 
 				/** Check prompt payment */
 				if (promptData && promptData.price && promptData.price > 0) {
@@ -91,8 +91,8 @@ Deno.serve(async (req) => {
 					const { data: txData, error: txError } = await supabaseService
 						.from('transaction')
 						.select('*')
-						.eq('prompt_id', NEW_POST.prompt)
-						.eq('type', 'prompt_payment')
+						.eq('prompt_id', NEW_POST.prompt_id)
+						.eq('type', 'payment_prompt')
 						.in('status', ['success'])
 					if (txError) logger.error(ErrorCodes.internal_server_error, txError)
 					if (txData && txData.length > 0) {
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
 							paidAmount += tx.amount
 						}
 					}
-					if (paidAmount < promptData.price) return logger.fatalError(ErrorCodes.prompt_not_paid, `Post ${NEW_POST.id} with prompt ${NEW_POST.prompt} has not been paid. Paid: ${paidAmount} XKO, Price: ${promptData.price} XKO.`)
+					if (paidAmount < promptData.price) return logger.fatalError(ErrorCodes.prompt_not_paid, `Post ${NEW_POST.id} with prompt ${NEW_POST.prompt_id} has not been paid. Paid: ${paidAmount} XKO, Price: ${promptData.price} XKO.`)
 				}
 
 			}

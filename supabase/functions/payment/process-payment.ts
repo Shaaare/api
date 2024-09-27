@@ -142,7 +142,7 @@ export const processPayment = async ({ promptId, from, functionSignature, nonce:
 														user_id: user.id,
 														prompt_id: promptId,
 														network_name,
-														type: 'prompt_payment',
+														type: 'payment_prompt',
 														chain_id,
 														hash: tx.hash.toLowerCase(),
 														status: 'pending',

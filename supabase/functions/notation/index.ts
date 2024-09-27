@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 			const OLD = old_record as PostRecord
 
 			/** Post dynamic prompt notation */
-			if (NEW.prompt) {
+			if (NEW.prompt_id) {
 				try {
 					await processPostNotationDynamicPrompt({ type, table, record, old_record, schema, logger })
 				} catch (e) {
