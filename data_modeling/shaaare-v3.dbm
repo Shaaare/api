@@ -1,0 +1,1519 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.1.4" use-changelog="false" max-obj-count="22"
+	 last-position="0,-169" last-zoom="0.65" scene-rect="0,-260,3144.66,2242.92"
+	 default-schema="public" default-owner="postgres"
+	 layers="default_layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="postgres" is-template="false" allow-conns="true">
+</database>
+
+<schema name="public" layers="0" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<usertype name="user_ob_step" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="username"/>
+	<enumeration label="dob"/>
+	<enumeration label="profile_pic"/>
+	<enumeration label="kyc"/>
+	<enumeration label="share"/>
+	<enumeration label="all_done"/>
+</usertype>
+
+<usertype name="user_account_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="active"/>
+	<enumeration label="paused"/>
+	<enumeration label="deleted"/>
+</usertype>
+
+<usertype name="kyc_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="requires_input"/>
+	<enumeration label="processing"/>
+	<enumeration label="verified"/>
+	<enumeration label="redacted"/>
+	<enumeration label="duplicate"/>
+</usertype>
+
+<table name="kyc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="12" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2340" y="980"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
+	</column>
+	<column name="session_id" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="status" not-null="true">
+		<type name="public.kyc_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="retries" not-null="true">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="fingerprint">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅ | hash: fullname + date of birth (from stripe) | input string: tomyspagnoletti01012000]]> </comment>
+	</column>
+	<column name="last_error">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="stripe_response">
+		<type name="jsonb" length="0" dimension="1"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="kyc_pk" type="pk-constr" table="public.kyc">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="kyc_user_id_uniq" type="uq-constr" table="public.kyc">
+		<columns names="user_id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="retries_check" type="ck-constr" table="public.kyc">
+			<expression> <![CDATA[retries >= 0 AND retries <= 3]]> </expression>
+	</constraint>
+	<constraint name="session_id_uniq" type="uq-constr" table="public.kyc">
+		<columns names="session_id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="fingerprint_uniq" type="uq-constr" table="public.kyc">
+		<columns names="fingerprint" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<usertype name="media_moderation" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="unique"/>
+	<enumeration label="duplicate"/>
+	<enumeration label="approved"/>
+	<enumeration label="rejected"/>
+</usertype>
+
+<table name="terms" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2180" y="-240"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="doc" not-null="true">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[👍 | document name.]]> </comment>
+	</column>
+	<column name="version" not-null="true">
+		<type name="varchar" length="10"/>
+		<comment> <![CDATA[👍 | document version.]]> </comment>
+	</column>
+	<column name="is_accepted" not-null="true">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="timestamp" not-null="true">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="terms_pk" type="pk-constr" table="public.terms">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<usertype name="pin_level" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="app"/>
+	<enumeration label="transaction"/>
+</usertype>
+
+<table name="pin" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2740" y="580"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
+	</column>
+	<column name="ask_level" not-null="true">
+		<type name="public.pin_level" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="code" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="pin_pk" type="pk-constr" table="public.pin">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="pin_user_id_uniq" type="uq-constr" table="public.pin">
+		<columns names="user_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="disposable_email_domain" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2740" y="340"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="domain" not-null="true">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="ded_pk" type="pk-constr" table="public.disposable_email_domain">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="domain_uniq" type="uq-constr" table="public.disposable_email_domain">
+		<columns names="domain" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="domain_idx" table="public.disposable_email_domain"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="domain"/>
+		</idxelement>
+</index>
+
+<table name="wallet" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2640" y="820"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="address" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="is_backuped_seed" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="is_backuped_seed_time">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="wallet_pk" type="pk-constr" table="public.wallet">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="address_uniq" type="uq-constr" table="public.wallet">
+		<columns names="address" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="address_idx" table="public.wallet"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="address"/>
+		</idxelement>
+</index>
+
+<table name="user_push_token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="2740" y="20"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk,uniq)✅]]> </comment>
+	</column>
+	<column name="push_token" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="logged_in" not-null="true">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[check(idx)✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="upt_pk" type="pk-constr" table="public.user_push_token">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="user_id_push_token_uniq" type="uq-constr" table="public.user_push_token">
+		<columns names="user_id,push_token" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<usertype name="tx_network" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="polygon"/>
+	<enumeration label="ethereum"/>
+</usertype>
+
+<usertype name="tx_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="pending"/>
+	<enumeration label="success"/>
+	<enumeration label="failed"/>
+</usertype>
+
+<usertype name="tx_type" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[- 'transfer' = between 2 people
+- 'donation' = Shaaare Power on Posts or...
+- 'reward_profile_pic' = Automatic Rewarding for the Profile Picture on the Onboarding
+- 'reward_post' = Automatic Rewarding for the Post
+- 'reward_kyc' = Automatic Rewarding for the KYC
+- 'payment_prompt' = Payment of dynamic prompt]]> </comment>
+	<enumeration label="transfer"/>
+	<enumeration label="donation"/>
+	<enumeration label="reward_profile_pic"/>
+	<enumeration label="reward_post"/>
+	<enumeration label="reward_kyc"/>
+	<enumeration label="payment_prompt"/>
+</usertype>
+
+<table name="transaction" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="27" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="700" y="940"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="post_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="prompt_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="reaction_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[later(fk)]]> </comment>
+	</column>
+	<column name="type" not-null="true">
+		<type name="public.tx_type" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="hash">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="contract_address" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="network_name" not-null="true">
+		<type name="public.tx_network" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="chain_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="to" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="from" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="amount" not-null="true">
+		<type name="numeric" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="token_symbol" not-null="true">
+		<type name="varchar" length="10"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="status" not-null="true">
+		<type name="public.tx_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="sent_at" not-null="true">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="completed_at">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="fees">
+		<type name="numeric" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="transfer_message">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="private_note_sender">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="private_note_receiver">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="tx_pk" type="pk-constr" table="public.transaction">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="from_idx" table="public.transaction"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="from"/>
+		</idxelement>
+</index>
+
+<index name="to_idx" table="public.transaction"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="to"/>
+		</idxelement>
+</index>
+
+<index name="hash_idx" table="public.transaction"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="hash"/>
+		</idxelement>
+</index>
+
+<table name="user" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="43" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1360" y="-220"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="auth_id" not-null="true">
+		<type name="uuid" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="locale">
+		<type name="varchar" length="5"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="ob_step" not-null="true" default-value="'username'">
+		<type name="public.user_ob_step" length="0"/>
+		<comment> <![CDATA[check(enum)✅ | onboarding progression.]]> </comment>
+	</column>
+	<column name="username" not-null="true" default-value="LEFT(REPLACE(uuid_generate_v4()::text, '-', '_'), 30)">
+		<type name="varchar" length="30"/>
+		<comment> <![CDATA[check(uniq,format)✅]]> </comment>
+	</column>
+	<column name="full_name">
+		<type name="varchar" length="77"/>
+		<comment> <![CDATA[👍 | 3 x 25 char. + 2 spaces]]> </comment>
+	</column>
+	<column name="display_name">
+		<type name="varchar" length="77"/>
+		<comment> <![CDATA[👍 | max length of full_name.]]> </comment>
+	</column>
+	<column name="birthdate">
+		<type name="date" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="profile_pic">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="profile_pic_original">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="profile_pic_score">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="profile_pic_score_original">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="profile_pic_moderation">
+		<type name="public.media_moderation" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="profile_pic_updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="analysis_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="scoring_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="scoring_reason">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="has_user_approval" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="presentation">
+		<type name="varchar" length="500"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="mobile_phone" not-null="true">
+		<type name="varchar" length="35"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="sms_verification">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="email">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="is_email_verified">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="settings" not-null="true" default-value="'{&quot;isFollowConfirmationRequired&quot;: false}'">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍 | json object, described here:
+{
+    "isFollowConfirmationRequired": false
+}]]> </comment>
+	</column>
+	<column name="retries_first_time_profile_pic">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="retries_first_time_post">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="retries_profile_pic" not-null="true" default-value="0">
+		<type name="smallint" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="retries_posts" not-null="true" default-value="0">
+		<type name="smallint" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="max_posts_per_day" not-null="true" default-value="3">
+		<type name="smallint" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="max_profile_pic_per_day" not-null="true" default-value="2">
+		<type name="smallint" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="last_profile_pic_data">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="account_status" not-null="true" default-value="'active'">
+		<type name="public.user_account_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="deletion_time">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="deletion_reason">
+		<type name="varchar" length="250" dimension="1"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="user_pk" type="pk-constr" table="public.&quot;user&quot;">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="username_uniq" type="uq-constr" table="public.&quot;user&quot;">
+		<columns names="username" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="username_format" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[username ~ '^[a-z0-9_]+$']]> </expression>
+	</constraint>
+	<constraint name="mobile_phone_uniq" type="uq-constr" table="public.&quot;user&quot;">
+		<columns names="mobile_phone" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="email_uniq" type="uq-constr" table="public.&quot;user&quot;">
+		<columns names="email" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="profile_pic_score_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[profile_pic_score >= 0 AND profile_pic_score <= 100]]> </expression>
+	</constraint>
+	<constraint name="profile_pic_score_original_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[profile_pic_score_original >= 0 AND profile_pic_score_original <= 100]]> </expression>
+	</constraint>
+	<constraint name="auth_id_uniq" type="uq-constr" table="public.&quot;user&quot;">
+		<columns names="auth_id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="max_posts_per_day_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[max_posts_per_day >= 0 AND max_posts_per_day <= 5]]> </expression>
+	</constraint>
+	<constraint name="max_profile_pic_per_day_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[max_profile_pic_per_day >= 0 AND max_profile_pic_per_day <= 2]]> </expression>
+	</constraint>
+	<constraint name="retries_profile_pic_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[retries_profile_pic >= 0 AND retries_profile_pic <= 2]]> </expression>
+		<comment> <![CDATA[2 retries]]> </comment>
+	</constraint>
+	<constraint name="retries_posts_check" type="ck-constr" table="public.&quot;user&quot;">
+			<expression> <![CDATA[retries_posts >= 0 AND retries_posts <= max_posts_per_day]]> </expression>
+		<comment> <![CDATA[max_posts_per_day]]> </comment>
+	</constraint>
+</table>
+
+<index name="full_name_idx" table="public.&quot;user&quot;"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="full_name"/>
+		</idxelement>
+</index>
+
+<index name="display_name_idx" table="public.&quot;user&quot;"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="display_name"/>
+		</idxelement>
+</index>
+
+<index name="username_idx" table="public.&quot;user&quot;"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="username"/>
+		</idxelement>
+</index>
+
+<usertype name="post_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="unpublished"/>
+	<enumeration label="published"/>
+</usertype>
+
+<table name="post" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="18" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="40" y="220"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="prompt_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="media_url">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="video_poster_url">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="has_user_approval" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="moderation">
+		<type name="public.media_moderation" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="status" not-null="true" default-value="'unpublished'">
+		<type name="public.post_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="rekognition_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="analysis_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="scoring_response">
+		<type name="jsonb" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="scoring_reason">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="score">
+		<type name="integer" length="0"/>
+		<comment> <![CDATA[check✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="post_pk" type="pk-constr" table="public.post">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="score_check" type="ck-constr" table="public.post">
+			<expression> <![CDATA[score >= 0 AND score <= 100]]> </expression>
+	</constraint>
+</table>
+
+<usertype name="user_report_status" configuration="enumeration">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<enumeration label="open"/>
+	<enumeration label="in_progress"/>
+	<enumeration label="resolved"/>
+</usertype>
+
+<table name="user_report" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="40" y="-220"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="reported_post_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="reported_user_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="reason" not-null="true">
+		<type name="varchar" length="250"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="status" not-null="true" default-value="'open'">
+		<type name="public.user_report_status" length="0"/>
+		<comment> <![CDATA[check(enum)✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="report_pk" type="pk-constr" table="public.user_report">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="push_token_logged_in_uniq_idx" table="public.user_push_token"
+	 concurrent="false" unique="true" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="push_token"/>
+		</idxelement>
+	<predicate> <![CDATA[logged_in = true]]> </predicate>
+</index>
+
+<table name="media_vector" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[⚠️ Custom SQL code injected 👍]]> </comment>
+	<appended-sql> <![CDATA[ALTER TABLE public.media_vector
+ALTER COLUMN vector
+SET DATA TYPE vector (256) USING (CASE
+    WHEN vector = '' THEN '[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector(256)
+    ELSE vector::vector(256)
+END);
+
+]]> </appended-sql>
+	<position x="60" y="800"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="post_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="user_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="vector" not-null="true">
+		<type name="varchar" length="256"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="file_url">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="notes">
+		<type name="varchar" length="256"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="99"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="media_vector_pk" type="pk-constr" table="public.media_vector">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="media_vector_vector_uniq" type="uq-constr" table="public.media_vector">
+		<columns names="vector" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="rpc" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="15" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<comment> <![CDATA[rpc = blockchain!]]> </comment>
+	<position x="1260" y="1300"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="chain_id" not-null="true">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="chain_name">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="url" not-null="true">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="url_fallback_1">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="url_fallback_2">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="gas_station_url">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="is_enabled" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="native_token_decimals" not-null="true">
+		<type name="int4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="native_token_name" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="native_token_symbol" not-null="true">
+		<type name="varchar" length="25"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="rpc_pk" type="pk-constr" table="public.rpc">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="chain_id_uniq" type="uq-constr" table="public.rpc">
+		<columns names="chain_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="token" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="20" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1960" y="1400"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="rpc">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="abi">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="relayer">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="contract_address" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="decimals" not-null="true">
+		<type name="int4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="symbol" not-null="true">
+		<type name="varchar" length="25"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="is_meta_transaction">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="is_enabled" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="relayer_last_check_balance">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="relayer_native_balance">
+		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="relayer_native_balance_warning">
+		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="relayer_token_balance">
+		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="relayer_token_balance_warning">
+		<type name="float4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="token_pk" type="pk-constr" table="public.token">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="token_address_rpc_uniq" type="uq-constr" table="public.token">
+		<columns names="contract_address,rpc" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="smart_contract_abi" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1260" y="1720"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="fingerprint" not-null="true">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="abi" not-null="true">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="smart_contract_abi_pk" type="pk-constr" table="public.smart_contract_abi">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="abi_fingerprint_uniq" type="uq-constr" table="public.smart_contract_abi">
+		<columns names="fingerprint" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="fingerprint_idx" table="public.smart_contract_abi"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="fingerprint"/>
+		</idxelement>
+</index>
+
+<index name="id_is_enabled_idx" table="public.token"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="is_enabled"/>
+		</idxelement>
+</index>
+
+<index name="chain_id_idx" table="public.rpc"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="chain_id"/>
+		</idxelement>
+</index>
+
+<index name="chain_id_is_enabled_idx" table="public.rpc"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="chain_id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="is_enabled"/>
+		</idxelement>
+</index>
+
+<table name="relayer" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1640" y="920"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="pk" not-null="true">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="address" not-null="true">
+		<type name="varchar" length="100"/>
+		<comment> <![CDATA[check(uniq)✅]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="relayer_pk" type="pk-constr" table="public.relayer">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="relayer_address_uniq" type="uq-constr" table="public.relayer">
+		<columns names="address" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="prompt" layers="0" collapse-mode="2" rls-enabled="true" max-obj-count="15" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1260" y="920"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(pk)✅]]> </comment>
+	</column>
+	<column name="reward_token_id">
+		<type name="bigint" length="0"/>
+		<comment> <![CDATA[check(fk)✅]]> </comment>
+	</column>
+	<column name="reward_amount_min" not-null="true">
+		<type name="int4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="reward_amount_max" not-null="true">
+		<type name="int4" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="128"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="illustration">
+		<type name="varchar" length="2048"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="prompt" not-null="true">
+		<type name="text" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="prompt_images">
+		<type name="varchar" length="2048" dimension="1"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="is_enabled" not-null="true" default-value="false">
+		<type name="boolean" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="price" not-null="true" default-value="0">
+		<type name="numeric" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="created_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<column name="updated_at" not-null="true" default-value="CURRENT_TIMESTAMP">
+		<type name="timestamptz" length="0"/>
+		<comment> <![CDATA[👍]]> </comment>
+	</column>
+	<constraint name="prompt_pk" type="pk-constr" table="public.prompt">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="contract_address_idx" table="public.token"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="contract_address"/>
+		</idxelement>
+</index>
+
+<index name="contract_address_rpc_idx" table="public.token"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="contract_address"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="rpc"/>
+		</idxelement>
+</index>
+
+<index name="prompt_id_type_status_idx" table="public.transaction"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="0">
+		<idxelement use-sorting="false">
+			<column name="prompt_id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="type"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="status"/>
+		</idxelement>
+</index>
+
+<constraint name="kyc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.kyc">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="terms_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.terms">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="pin_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.pin">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="wallet_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.wallet">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="upt_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_push_token">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="tx_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.transaction">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="tx_post_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.post" table="public.transaction">
+	<columns names="post_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="tx_prompt_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.prompt" table="public.transaction">
+	<columns names="prompt_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="post_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.post">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="prompt_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.prompt" table="public.post">
+	<columns names="prompt_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="report_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_report">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="reported_post_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.post" table="public.user_report">
+	<columns names="reported_post_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="reported_user_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.&quot;user&quot;" table="public.user_report">
+	<columns names="reported_user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="media_vector_post_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.post" table="public.media_vector">
+	<columns names="post_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="media_vector_user_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.&quot;user&quot;" table="public.media_vector">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="rpc_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.rpc" table="public.token">
+	<columns names="rpc" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="abi_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.smart_contract_abi" table="public.token">
+	<columns names="abi" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="relayer_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.relayer" table="public.token">
+	<columns names="relayer" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="reward_token_id_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.token" table="public.prompt">
+	<columns names="reward_token_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_kyc_user" type="relfk" layers="0"
+	 src-table="public.kyc"
+	 dst-table="public.&quot;user&quot;" reference-fk="kyc_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="-2.45565" y="-43.2281"/>
+	</label>
+</relationship>
+
+<relationship name="rel_terms_user" type="relfk" layers="0"
+	 src-table="public.terms"
+	 dst-table="public.&quot;user&quot;" reference-fk="terms_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="1.53654" y="-23.5024"/>
+	</label>
+</relationship>
+
+<relationship name="rel_pin_user" type="relfk" layers="0"
+	 src-table="public.pin"
+	 dst-table="public.&quot;user&quot;" reference-fk="pin_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="-223.456" y="-173.434"/>
+	</label>
+</relationship>
+
+<relationship name="rel_wallet_user" type="relfk" layers="0"
+	 src-table="public.wallet"
+	 dst-table="public.&quot;user&quot;" reference-fk="wallet_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="33.0443" y="7.70004"/>
+	</label>
+</relationship>
+
+<relationship name="rel_user_push_token_user" type="relfk" layers="0"
+	 src-table="public.user_push_token"
+	 dst-table="public.&quot;user&quot;" reference-fk="upt_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="5.08341" y="-23.2352"/>
+	</label>
+</relationship>
+
+<relationship name="rel_transaction_user" type="relfk" layers="0"
+	 src-table="public.transaction"
+	 dst-table="public.&quot;user&quot;" reference-fk="tx_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="6.88692" y="-42.2197"/>
+	</label>
+</relationship>
+
+<relationship name="rel_transaction_post" type="relfk" layers="0"
+	 src-table="public.transaction"
+	 dst-table="public.post" reference-fk="tx_post_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-75.9382" y="-199.26"/>
+	</label>
+</relationship>
+
+<relationship name="rel_transaction_prompt" type="relfk" layers="0"
+	 src-table="public.transaction"
+	 dst-table="public.prompt" reference-fk="tx_prompt_fk"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_post_user" type="relfk" layers="0"
+	 src-table="public.post"
+	 dst-table="public.&quot;user&quot;" reference-fk="post_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="7.87973" y="-34.553"/>
+	</label>
+</relationship>
+
+<relationship name="rel_post_prompt" type="relfk" layers="0"
+	 src-table="public.post"
+	 dst-table="public.prompt" reference-fk="prompt_fk"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_user_report_user" type="relfk" layers="0"
+	 src-table="public.user_report"
+	 dst-table="public.&quot;user&quot;" reference-fk="report_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="-87.7721" y="-3.61321"/>
+	</label>
+</relationship>
+
+<relationship name="rel_user_report_post" type="relfk" layers="0"
+	 src-table="public.user_report"
+	 dst-table="public.post" reference-fk="reported_post_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-7.27206" y="-55.9463"/>
+	</label>
+</relationship>
+
+<relationship name="rel_user_report_user1" type="relfk" layers="0"
+	 src-table="public.user_report"
+	 dst-table="public.&quot;user&quot;" reference-fk="reported_user_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-345.272" y="5.62111"/>
+	</label>
+</relationship>
+
+<relationship name="rel_media_vector_post" type="relfk" layers="0"
+	 src-table="public.media_vector"
+	 dst-table="public.post" reference-fk="media_vector_post_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-3.20415" y="-24.5938"/>
+	</label>
+</relationship>
+
+<relationship name="rel_media_vector_user" type="relfk" layers="0"
+	 src-table="public.media_vector"
+	 dst-table="public.&quot;user&quot;" reference-fk="media_vector_user_id_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-51.2472" y="25.8915"/>
+	</label>
+</relationship>
+
+<relationship name="rel_token_rpc" type="relfk" layers="0"
+	 src-table="public.token"
+	 dst-table="public.rpc" reference-fk="rpc_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="-16.5002" y="-38.1747"/>
+	</label>
+</relationship>
+
+<relationship name="rel_token_smart_contract_abi" type="relfk" layers="0"
+	 src-table="public.token"
+	 dst-table="public.smart_contract_abi" reference-fk="abi_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="5.82309" y="-37.5934"/>
+	</label>
+</relationship>
+
+<relationship name="rel_token_relayer" type="relfk" layers="0"
+	 src-table="public.token"
+	 dst-table="public.relayer" reference-fk="relayer_fk"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="4.62402" y="-47.0049"/>
+	</label>
+</relationship>
+
+<relationship name="rel_prompt_token" type="relfk" layers="0"
+	 src-table="public.prompt"
+	 dst-table="public.token" reference-fk="reward_token_id_fk"
+	 src-required="false" dst-required="false"/>
+
+</dbmodel>
