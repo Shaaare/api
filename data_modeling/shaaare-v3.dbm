@@ -931,7 +931,7 @@ END);
 		<type name="boolean" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="native_token_decimals" not-null="true">
+	<column name="native_token_decimal_places" not-null="true">
 		<type name="int4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -984,7 +984,7 @@ END);
 		<type name="varchar" length="100"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="decimals" not-null="true">
+	<column name="decimal_places" not-null="true">
 		<type name="int4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -1012,7 +1012,7 @@ END);
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="relayer_native_balance_warning">
+	<column name="relayer_native_balance_alert">
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
@@ -1020,7 +1020,7 @@ END);
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
-	<column name="relayer_token_balance_warning">
+	<column name="relayer_token_balance_alert">
 		<type name="float4" length="0"/>
 		<comment> <![CDATA[👍]]> </comment>
 	</column>
