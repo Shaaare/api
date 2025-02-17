@@ -69,7 +69,7 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 				const relayer_token_balance = bigintToFloat(tokenBalance, tokenDecimals)
 
 				/** Warning: native token (fees money) */
-				if (relayer_native_balance < token.relayer_native_balance_warning) {
+				if (token.relayer_native_balance_alert !== null && relayer_native_balance < token.relayer_native_balance_alert) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,
@@ -115,7 +115,7 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 				}
 
 				/** Warning: Token (ERC20) */
-				if (relayer_token_balance < token.relayer_token_balance_warning) {
+				if (token.relayer_token_balance_alert !== null && relayer_token_balance < token.relayer_token_balance_alert) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,

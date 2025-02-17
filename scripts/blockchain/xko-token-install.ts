@@ -114,7 +114,7 @@ const main = async () => {
 		.from('token')
 		.insert({
 			contract_address: BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase(),
-			decimals: xkoDecimals,
+			decimal_places: xkoDecimals,
 			name: xkoName,
 			symbol: xkoSymbol,
 			is_enabled: true,
@@ -122,8 +122,8 @@ const main = async () => {
 			relayer: relayer.id,
 			rpc: rpc.id,
 			abi: abi.id,
-			relayer_native_balance_warning: BLOCKCHAIN_BALANCE_NATIVE_WARNING,
-			relayer_token_balance_warning: BLOCKCHAIN_BALANCE_TOKEN_WARNING,
+			relayer_native_balance_alert: BLOCKCHAIN_BALANCE_NATIVE_WARNING,
+			relayer_token_balance_alert: BLOCKCHAIN_BALANCE_TOKEN_WARNING,
 		})
 		.select()
 	if (tokenError) throw new Error(tokenError.message)

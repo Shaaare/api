@@ -348,7 +348,7 @@ export type Database = {
           gas_station_url: string | null
           id: number
           is_enabled: boolean
-          native_token_decimals: number
+          native_token_decimal_places: number
           native_token_name: string
           native_token_symbol: string
           updated_at: string
@@ -363,7 +363,7 @@ export type Database = {
           gas_station_url?: string | null
           id?: never
           is_enabled?: boolean
-          native_token_decimals: number
+          native_token_decimal_places: number
           native_token_name: string
           native_token_symbol: string
           updated_at?: string
@@ -378,7 +378,7 @@ export type Database = {
           gas_station_url?: string | null
           id?: never
           is_enabled?: boolean
-          native_token_decimals?: number
+          native_token_decimal_places?: number
           native_token_name?: string
           native_token_symbol?: string
           updated_at?: string
@@ -465,7 +465,7 @@ export type Database = {
           abi: number | null
           contract_address: string
           created_at: string
-          decimals: number
+          decimal_places: number
           id: number
           is_enabled: boolean
           is_meta_transaction: boolean | null
@@ -473,9 +473,9 @@ export type Database = {
           relayer: number | null
           relayer_last_check_balance: string | null
           relayer_native_balance: number | null
-          relayer_native_balance_warning: number | null
+          relayer_native_balance_alert: number | null
           relayer_token_balance: number | null
-          relayer_token_balance_warning: number | null
+          relayer_token_balance_alert: number | null
           rpc: number | null
           symbol: string
           updated_at: string
@@ -484,7 +484,7 @@ export type Database = {
           abi?: number | null
           contract_address: string
           created_at?: string
-          decimals: number
+          decimal_places: number
           id?: never
           is_enabled?: boolean
           is_meta_transaction?: boolean | null
@@ -492,9 +492,9 @@ export type Database = {
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
-          relayer_native_balance_warning?: number | null
+          relayer_native_balance_alert?: number | null
           relayer_token_balance?: number | null
-          relayer_token_balance_warning?: number | null
+          relayer_token_balance_alert?: number | null
           rpc?: number | null
           symbol: string
           updated_at?: string
@@ -503,7 +503,7 @@ export type Database = {
           abi?: number | null
           contract_address?: string
           created_at?: string
-          decimals?: number
+          decimal_places?: number
           id?: never
           is_enabled?: boolean
           is_meta_transaction?: boolean | null
@@ -511,9 +511,9 @@ export type Database = {
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
-          relayer_native_balance_warning?: number | null
+          relayer_native_balance_alert?: number | null
           relayer_token_balance?: number | null
-          relayer_token_balance_warning?: number | null
+          relayer_token_balance_alert?: number | null
           rpc?: number | null
           symbol?: string
           updated_at?: string
