@@ -32,7 +32,7 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 	if (!token.is_enabled) throw new Error(`Token ${token.contract_address}: is disabled.`)
 	if (!rpc) throw new Error(`Token ${token.contract_address}: missing RPC.`)
 	if (!rpc.is_enabled) throw new Error(`Token ${token.contract_address}: RPC with chain id ${rpc.chain_id} is disabled.`)
-	if (!rpc.native_token_decimals) throw new Error(`Token ${token.contract_address}: missing RPC native token decimal.`)
+	if (!rpc.native_token_decimal_places) throw new Error(`Token ${token.contract_address}: missing RPC native token decimal places.`)
 	if (!rpc.native_token_symbol) throw new Error(`Token ${token.contract_address}: missing RPC native token symbol.`)
 	if (!abi) throw new Error(`Token ${token.contract_address}: missing ABI.`)
 	if (!relayer) throw new Error(`Token ${token.contract_address}: missing relayer.`)
@@ -65,7 +65,7 @@ export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenP
 				const tokenDecimals: bigint = await tokenContract.decimals()
 
 				/** Convert bigint to float */
-				const relayer_native_balance = bigintToFloat(nativeBalance, BigInt(rpc.native_token_decimals))
+				const relayer_native_balance = bigintToFloat(nativeBalance, BigInt(rpc.native_token_decimal_places))
 				const relayer_token_balance = bigintToFloat(tokenBalance, tokenDecimals)
 
 				/** Warning: native token (fees money) */

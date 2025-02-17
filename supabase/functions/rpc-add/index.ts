@@ -22,7 +22,7 @@ interface IRpcAddRequest {
   urlRpcFallback1?: string
   urlRpcFallback2?: string
   isEnabled: boolean
-	nativeTokenDecimals: number
+	nativeTokenDecimalPlaces: number
 	nativeTokenName: string
 	nativeTokenSymbol: string
 	gasStationUrl?: string
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativeTokenDecimals,nativeTokenName, nativeTokenSymbol, gasStationUrl } = await req.json() as IRpcAddRequest
+		const { chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativeTokenDecimalPlaces, nativeTokenName, nativeTokenSymbol, gasStationUrl } = await req.json() as IRpcAddRequest
 		if (!chainId) return logger.fatalWarn(ErrorCodes.bad_request, `"chainId" is required!`)
 		if (!urlRpc) return logger.fatalWarn(ErrorCodes.bad_request, `"urlRpc" is required!`)
 
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
 			url_fallback_1,
 			url_fallback_2,
 			is_enabled: isEnabled,
-			native_token_decimals: nativeTokenDecimals,
+			native_token_decimal_places: nativeTokenDecimalPlaces,
 			native_token_name: nativeTokenName,
 			native_token_symbol: nativeTokenSymbol,
 			gas_station_url,

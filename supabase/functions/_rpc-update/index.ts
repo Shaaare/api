@@ -20,7 +20,7 @@ interface IRpcUpdateRequest {
   urlRpcFallback1?: string | null
   urlRpcFallback2?: string | null
   isEnabled?: boolean
-	nativetokenDecimals?: number
+	nativeTokenDecimalPlaces?: number
 	nativetokenName?: string
 	nativetokenSymbol?: string
 	gasStationUrl?: string | null
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalWarn(ErrorCodes.unauthorized, 'Unauthorized')
 
-		const { id, chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativetokenDecimals, nativetokenName, nativetokenSymbol, gasStationUrl } = await req.json() as IRpcUpdateRequest
+		const { id, chainId, chainName, urlRpc, urlRpcFallback1, urlRpcFallback2, isEnabled, nativeTokenDecimalPlaces, nativetokenName, nativetokenSymbol, gasStationUrl } = await req.json() as IRpcUpdateRequest
 		if (!id) return logger.fatalWarn(ErrorCodes.bad_request, `"id" is required!`)
 		if (
 			chainName !== undefined &&
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 			urlRpcFallback1 !== undefined &&
 			urlRpcFallback2 !== undefined &&
 			isEnabled !== undefined &&
-			nativetokenDecimals !== undefined &&
+			nativeTokenDecimalPlaces !== undefined &&
 			nativetokenName !== undefined &&
 			nativetokenSymbol !== undefined &&
 			gasStationUrl !== undefined
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
 		if (urlRpcFallback1 !== undefined) values.url_fallback_1 = url_fallback_1
 		if (urlRpcFallback2 !== undefined) values.url_fallback_2 = url_fallback_2
 		if (isEnabled !== undefined) values.is_enabled = isEnabled
-		if (nativetokenDecimals !== undefined) values.native_token_decimals = nativetokenDecimals
+		if (nativeTokenDecimalPlaces !== undefined) values.native_token_decimal_places = nativeTokenDecimalPlaces
 		if (nativetokenName !== undefined) values.native_token_name = nativetokenName
 		if (nativetokenSymbol !== undefined) values.native_token_symbol = nativetokenSymbol
 		if (gasStationUrl !== undefined) values.gas_station_url = gas_station_url
