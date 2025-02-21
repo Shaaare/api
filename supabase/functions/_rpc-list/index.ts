@@ -1,4 +1,4 @@
-import 'https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -16,7 +16,7 @@ type RpcListResponse = {
   url_fallback_1: string | null
   url_fallback_2: string | null
   is_enabled: boolean | null
-	native_token_decimal: number
+	native_token_decimal_places: number
 	native_token_name: string
 	native_token_symbol: string
 	gas_station_url: string | null
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
 			url, url_fallback_1,
 			url_fallback_2,
 			is_enabled,
-			native_token_decimal,
+			native_token_decimal_places,
 			native_token_name,
 			native_token_symbol,
 			gas_station_url,
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
 				url_fallback_1: url_fallback_1 ? decrypt({ data: url_fallback_1, AES_KEY, AES_AAD }) : null,
 				url_fallback_2: url_fallback_2 ? decrypt({ data: url_fallback_2, AES_KEY, AES_AAD }) : null,
 				is_enabled,
-				native_token_decimal,
+				native_token_decimal_places,
 				native_token_name,
 				native_token_symbol,
 				gas_station_url: gas_station_url ? decrypt({ data: gas_station_url, AES_KEY, AES_AAD }) : null,
