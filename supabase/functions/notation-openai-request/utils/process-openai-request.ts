@@ -1,4 +1,4 @@
-import OpenAI from 'npm:openai@4.42.0'
+import OpenAI from 'npm:openai@4.85.3'
 import { ErrorCodes } from '../../utils/error/codes.error.ts'
 import { Logger } from '../../utils/error/logger.ts'
 import { Json } from '../../utils/database/types/database.types.ts'
@@ -6,6 +6,7 @@ import { jsonSafeParse } from '../../utils/functions/json-safe-parse.ts'
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') || ''
 const OPENAI_API_MAX_TOKENS_RESPONSE = Deno.env.get('OPENAI_API_MAX_TOKENS_RESPONSE')
+const OPENAI_MODEL = Deno.env.get('OPENAI_MODEL') || null
 const MAX_TOKENS_RESPONSE = OPENAI_API_MAX_TOKENS_RESPONSE && OPENAI_API_MAX_TOKENS_RESPONSE !== '' ? parseInt(OPENAI_API_MAX_TOKENS_RESPONSE) : undefined
 
 export type OpenAIDetail = 'low' | 'high' | 'auto'
@@ -90,6 +91,7 @@ const formatResponse = (
 }
 
 export const processOpenAIRequest = async ({ mediaBase64, profilePicBase64, prompt, detail, logger }: IOpenAINotationRequest & { logger: Logger }): Promise<Json> => {
+	if (!OPENAI_MODEL) throw new Error('OPENAI_MODEL has not been declared.')
 	logger.debug({ MAX_TOKENS_RESPONSE })
 	let openaiResponse: OpenAI.Chat.Completions.ChatCompletion
 	try {
@@ -113,7 +115,7 @@ export const processOpenAIRequest = async ({ mediaBase64, profilePicBase64, prom
 		const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
 		try {
 			openaiResponse = await openai.chat.completions.create({
-				model: 'gpt-4-vision-preview',
+				model: OPENAI_MODEL,
 				messages: [
 					{
 						role: 'system',
