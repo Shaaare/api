@@ -1,6 +1,7 @@
 export enum ErrorCodes {
 	abi_not_found = 'abi/not-found', /** ABI not found */
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
+	aws_lambda_error = 'aws/lambda-error',
 	bad_request = 'bad-request', /** Api request bad */
 	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
 	blockchain_failed = 'blockchain/failed', /** Blockchain request failed */
