@@ -1,3 +1,4 @@
+#!/bin/bash
 SCRIPT_DIR=$(dirname "$0")
 
 # Check .env file
