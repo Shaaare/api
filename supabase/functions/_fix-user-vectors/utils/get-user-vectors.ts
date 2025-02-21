@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { ErrorCodes } from '../../utils/error/codes.error.ts'
 import { Logger } from '../../utils/error/logger.ts'
 import { UserRecord, VectorRecord } from '../../utils/types/common-types.ts'
@@ -28,32 +28,36 @@ export const getUserVectors = async ({ user, supabase, logger }: GetUserVectorsP
 
 export const getUserProfilePicFixedVectors = async ({ user, supabase, logger }: GetUserVectorsParams): Promise<VectorRecord[]> => {
 	let result: VectorRecord[] = []
-	const response = await supabase
-		.from('media_vector')
-		.select('*')
-		.eq('user_id', user.id)
-		.eq('file_url', user.profile_pic)
+	if (user.profile_pic) {
+		const response = await supabase
+			.from('media_vector')
+			.select('*')
+			.eq('user_id', user.id)
+			.eq('file_url', user.profile_pic)
 
-	if (response.error) {
-		logger.error(ErrorCodes.internal_server_error, response.error)
-	} else if (response.data && response.data.length > 0) {
-		result = response.data
+		if (response.error) {
+			logger.error(ErrorCodes.internal_server_error, response.error)
+		} else if (response.data && response.data.length > 0) {
+			result = response.data
+		}
 	}
 	return result
 }
 
 export const getUserProfilePicOriginalFixedVectors = async ({ user, supabase, logger }: GetUserVectorsParams): Promise<VectorRecord[]> => {
 	let result: VectorRecord[] = []
-	const response = await supabase
-		.from('media_vector')
-		.select('*')
-		.eq('user_id', user.id)
-		.eq('file_url', user.profile_pic_original)
+	if (user.profile_pic_original) {
+		const response = await supabase
+			.from('media_vector')
+			.select('*')
+			.eq('user_id', user.id)
+			.eq('file_url', user.profile_pic_original)
 
-	if (response.error) {
-		logger.error(ErrorCodes.internal_server_error, response.error)
-	} else if (response.data && response.data.length > 0) {
-		result = response.data
+		if (response.error) {
+			logger.error(ErrorCodes.internal_server_error, response.error)
+		} else if (response.data && response.data.length > 0) {
+			result = response.data
+		}
 	}
 	return result
 }
