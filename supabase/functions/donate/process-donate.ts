@@ -1,5 +1,5 @@
 import { isAddress } from 'npm:ethers@6.12.1'
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { IDonateRequest } from './interfaces/donate-request.interface.ts'

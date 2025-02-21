@@ -1,4 +1,4 @@
-import { StorageApiError } from 'npm:@supabase/storage-js@2.5.5'
+import { StorageApiError } from 'npm:@supabase/storage-js@2.7.1'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'

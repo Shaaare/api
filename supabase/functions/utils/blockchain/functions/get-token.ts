@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Database } from '../../database/types/database.types.ts'
 import { RelayerRecord, RpcRecord, SmartContractAbiRecord, TokenRecord } from '../../types/common-types.ts'
 import { Logger } from '../../error/logger.ts'

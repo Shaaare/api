@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Database, Json } from '../../utils/database/types/database.types.ts'
 import { _analysisPostPrompt } from './_dev/analysis-post.ts'
 import { _analysisUserPrompt } from './_dev/analysis-user.ts'

@@ -1,4 +1,4 @@
-import 'https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { Wallet } from 'npm:ethers@6.12.1'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'

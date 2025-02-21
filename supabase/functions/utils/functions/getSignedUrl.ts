@@ -1,5 +1,5 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
-import { TransformOptions } from 'npm:@supabase/storage-js@2.5.5'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
+import { TransformOptions } from 'npm:@supabase/storage-js@2.7.1'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 

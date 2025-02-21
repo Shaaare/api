@@ -1,4 +1,4 @@
-import 'https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { JsonRpcProvider } from 'npm:ethers@6.12.1'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
@@ -8,9 +8,6 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { checkFallbacks } from '../utils/blockchain/functions/check-fallbacks.ts'
 import { corsHeaders } from '../_shared/cors.ts'
 import { RpcInsert, RpcRecord } from '../utils/types/common-types.ts'
-
-// Setup type definitions for built-in Supabase Runtime APIs
-import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 
 const AES_KEY = Deno.env.get('AES_KEY') || null // 256 bits
 const AES_AAD = Deno.env.get('AES_AAD') || null // 128 bits

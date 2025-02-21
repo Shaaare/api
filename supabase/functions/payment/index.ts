@@ -1,4 +1,5 @@
-import { User } from 'npm:@supabase/supabase-js@2.43.1'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { User } from 'npm:@supabase/supabase-js@2.48.1'
 import { corsHeaders } from '../_shared/cors.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
@@ -6,9 +7,6 @@ import { createUserClient, getAuthUser, supabaseService } from '../utils/databas
 import { IPaymentRequest } from './interfaces/payment-request.interface.ts'
 import { processPreparePayment } from './process-prepare-payment.ts'
 import { processPayment } from './process-payment.ts'
-
-// Setup type definitions for built-in Supabase Runtime APIs
-import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 
 /** @dev This EF return an object with type 'IPreparePaymentResponse' or 'TransactionRecord' */
 Deno.serve(async (req): Promise<Response> => {

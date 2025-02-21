@@ -1,7 +1,7 @@
 import { TransactionResponse } from 'npm:ethers@6.12.1'
 import { feeUpdate } from '../utils/blockchain/functions/fees-update.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'

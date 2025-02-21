@@ -1,4 +1,4 @@
-import { PostgrestError } from 'npm:@supabase/supabase-js@2.43.1'
+import { PostgrestError } from 'npm:@supabase/supabase-js@2.48.1'
 import { customAlphabet } from 'npm:nanoid@5.0.7'
 import { ErrorCodes, HttpErrorCodes } from './codes.error.ts'
 import { corsHeaders } from '../../_shared/cors.ts'

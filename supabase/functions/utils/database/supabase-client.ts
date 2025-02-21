@@ -1,4 +1,4 @@
-import { SupabaseClient, User, createClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient, User, createClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Database } from './types/database.types.ts'
 import { i18n } from 'npm:i18next@23.11.3'
 
