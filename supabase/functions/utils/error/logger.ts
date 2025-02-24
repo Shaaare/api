@@ -1,6 +1,7 @@
-import { PostgrestError } from 'npm:@supabase/supabase-js@2.43.1'
+import { PostgrestError } from 'npm:@supabase/supabase-js@2.48.1'
 import { customAlphabet } from 'npm:nanoid@5.0.7'
 import { ErrorCodes, HttpErrorCodes } from './codes.error.ts'
+import { corsHeaders } from '../../_shared/cors.ts'
 
 const LOG_LEVEL = Deno.env.get('DEBUG') || 'debug'
 
@@ -114,11 +115,11 @@ export class Logger {
 
 		return new Response(
 			JSON.stringify(''),
-			{ headers: { 'Content-Type': 'application/json' }, status: HttpErrorCodes[code] || 500 },
+			{ headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: HttpErrorCodes[code] || 500 },
 		)
 	}
 
-	public error(code: ErrorCodes, error: string | Error | PostgrestError) {
+	public error(code: ErrorCodes, error?: string | Error | PostgrestError) {
 		const logLevel = this.getLogLevel(LOG_LEVEL)
 		if (logLevel <= LogLevel.error) {
 
@@ -149,10 +150,10 @@ export class Logger {
 
 		const data: { code: ErrorCodes, message?: string } = { code }
 		// if (typeof error === 'string') data.message = error
-		// else if (error instanceof Error) data.message = error.message
+		// else if (error?.message && typeof error.message === 'string') data.message = error.message
 		return new Response(
 			JSON.stringify({ error: data }),
-			{ headers: { 'Content-Type': 'application/json' } },
+			{ headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
 		)
 	}
 }

@@ -8,98 +8,72 @@ import { formatEther } from 'npm:ethers@6.12.1'
 import { formatUnits } from 'npm:ethers@6.12.1'
 import { bigintToFloat } from '../functions/convertors.ts'
 import { sendMail } from '../../functions/send-mail.ts'
+import { RelayerRecord, RpcRecord, SmartContractAbiRecord, TokenRecord } from '../../types/common-types.ts'
+import { isTimeLimitElapsed } from './utils/is-time-limit-elapsed.ts'
 
-const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_NATIVE_WARNING') || '0.1')
-const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parseFloat(Deno.env.get('BLOCKCHAIN_BALANCE_TOKEN_WARNING') || '10000')
-const BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL = parseInt(Deno.env.get('BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL') || '3600') * 1000 // 1 hour  by default
 const BLOCKCHAIN_EMAIL_FROM = Deno.env.get('BLOCKCHAIN_EMAIL_FROM') || null
 const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING = Deno.env.get('BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_NATIVE_WARNING') || null
 const BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING = Deno.env.get('BLOCKCHAIN_EMAIL_SUBJECT_RELAYER_BALANCE_TOKEN_WARNING') || null
 const BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE = Deno.env.get('BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE') || null
 const CONTACT_EMAIL = Deno.env.get('CONTACT_EMAIL') || null
 
-const getTokenData = async (address: string) => {
-	if (!address || !isAddress(address)) throw new Error('Invalid address.')
-	try {
-		const { data: tokenData, error: tokenError } = await supabaseService
-			.from('token')
-			.select('*, rpc(*), smart_contract_abi(*), relayer(*)')
-			.eq('contract_address', address.toLowerCase())
-		if (tokenError) throw new Error(tokenError.message)
-		if (!tokenData || tokenData.length === 0) throw new Error('Token not found.')
-		return tokenData[0] || null
-	} catch (e) {
-		throw new Error(`Error getting token data: ${e.message}`)
-	}
-}
-
-const isTimeLimitElapsed = (lastCheckDate: string) => {
-	let isTrue = false
-	if (!lastCheckDate) isTrue = true
-	else {
-		const lastCheck = new Date(lastCheckDate).getTime()
-		const limit = Date.now() - BLOCKCHAIN_BALANCE_CHECK_TIME_INTERVAL
-		isTrue = lastCheck < limit
-	}
-	return isTrue
-}
-
 type InitTokenParams = {
-	address: string
+	token: TokenRecord | null
+	rpc: RpcRecord | null
+	abi: SmartContractAbiRecord | null
+	relayer: RelayerRecord | null
 	logger: Logger
 }
 
-export const initToken = async ({ address, logger }: InitTokenParams) => {
-	logger.info(`Init token ${address}...`)
-	let token: Token | undefined
-	let relayer: Wallet | undefined
+export const initToken = async ({ token, rpc, abi, relayer, logger }: InitTokenParams): Promise<Token | undefined> => {
+	logger.debug(`Start init token ${token?.contract_address}...`)
 
-	const tokenData = await getTokenData(address)
-	logger.debug({ tokenData })
-	if (!tokenData) throw new Error(`Token ${address}: not found.`)
-	if (!tokenData.is_enabled) throw new Error(`Token ${address}: is disabled.`)
-	if (!tokenData.rpc) throw new Error(`Token ${address}: missing RPC.`)
-	if (!tokenData.rpc.is_enabled) throw new Error(`Token ${address}: RPC with chain id ${tokenData.rpc.chain_id} is disabled.`)
-	if (!tokenData.rpc.native_token_decimal) throw new Error(`Token ${address}: missing RPC native token decimal.`)
-	if (!tokenData.rpc.native_token_symbol) throw new Error(`Token ${address}: missing RPC native token symbol.`)
-	if (!tokenData.smart_contract_abi) throw new Error(`Token ${address}: missing ABI.`)
-	if (!tokenData.relayer) throw new Error(`Token ${address}: missing relayer.`)
-	if (!isAddress(tokenData.relayer.address)) throw new Error(`Token ${address}: Relayer address is invalid.`)
+	if (!token) throw new Error(`Token is not provided.`)
+	if (!token.is_enabled) throw new Error(`Token ${token.contract_address}: is disabled.`)
+	if (!rpc) throw new Error(`Token ${token.contract_address}: missing RPC.`)
+	if (!rpc.is_enabled) throw new Error(`Token ${token.contract_address}: RPC with chain id ${rpc.chain_id} is disabled.`)
+	if (!rpc.native_token_decimal_places) throw new Error(`Token ${token.contract_address}: missing RPC native token decimal places.`)
+	if (!rpc.native_token_symbol) throw new Error(`Token ${token.contract_address}: missing RPC native token symbol.`)
+	if (!abi) throw new Error(`Token ${token.contract_address}: missing ABI.`)
+	if (!relayer) throw new Error(`Token ${token.contract_address}: missing relayer.`)
+	if (!isAddress(relayer.address)) throw new Error(`Token ${token.contract_address}: Relayer address is invalid.`)
 
+	let relayerWallet: Wallet | undefined
 	try {
-		relayer = initRelayerWallet({ relayer: tokenData.relayer, rpc: tokenData.rpc })
+		relayerWallet = initRelayerWallet({ relayer, rpc })
 	} catch (e) {
-		logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing relayer for token ${address}: ${e.message}`)
+		logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing relayer for token ${relayer.address}: ${e.message}`)
 	}
+	if (!relayerWallet) throw new Error(`Error initializing relayer for token ${relayer.address}.`)
 
-	if (relayer) {
+	let tokenContract: Token | undefined
+	if (relayerWallet) {
 		try {
-			token = new Token({
-				token: tokenData,
-				rpc: tokenData.rpc,
-				smartContractAbi: tokenData.smart_contract_abi,
-				relayer,
+			tokenContract = new Token({
+				token,
+				rpc,
+				smartContractAbi: abi,
+				relayer: relayerWallet,
 				logger,
 			})
-			if (!token) throw new Error(`Error initializing token contract ${tokenData.contract_address}.`)
+			if (!tokenContract) throw new Error(`Error initializing token contract ${token.contract_address}.`)
 
 			/** Check relayer balances */
-			const { relayer_last_check_balance } = tokenData
-			if (!relayer_last_check_balance || isTimeLimitElapsed(relayer_last_check_balance)) {
-				const nativeBalance = await token.getNativeBalance(relayer.address)
-				const tokenBalance: bigint = await token.getTokenBalance(relayer.address)
-				const tokenDecimals: bigint = await token.decimals()
+			if (!token.relayer_last_check_balance || isTimeLimitElapsed(token.relayer_last_check_balance)) {
+				const nativeBalance = await tokenContract.getNativeBalance(relayerWallet.address)
+				const tokenBalance: bigint = await tokenContract.getTokenBalance(relayerWallet.address)
+				const tokenDecimals: bigint = await tokenContract.decimals()
 
 				/** Convert bigint to float */
-				const relayer_native_balance = bigintToFloat(nativeBalance, BigInt(tokenData.rpc.native_token_decimal))
+				const relayer_native_balance = bigintToFloat(nativeBalance, BigInt(rpc.native_token_decimal_places))
 				const relayer_token_balance = bigintToFloat(tokenBalance, tokenDecimals)
 
 				/** Warning: native token (fees money) */
-				if (relayer_native_balance < BLOCKCHAIN_BALANCE_NATIVE_WARNING) {
+				if (token.relayer_native_balance_alert !== null && relayer_native_balance < token.relayer_native_balance_alert) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,
-						`Relayer ${relayer.address} has low balance: ${formatEther(nativeBalance)} ${tokenData.rpc.native_token_symbol}`,
+						`Relayer ${relayer.address} has low balance: ${formatEther(nativeBalance)} ${rpc.native_token_symbol}`,
 					)
 					/** Email warning */
 					if (!BLOCKCHAIN_EMAIL_FROM) logger.error(ErrorCodes.internal_server_error, 'Missing env value: BLOCKCHAIN_RELAYER_EMAIL_FROM')
@@ -110,8 +84,8 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 						/** HTML Message */
 						const relayerAddress = relayer.address
 						const balance = relayer_native_balance.toLocaleString()
-						const symbol = tokenData.rpc.native_token_symbol
-						const name = tokenData.rpc.chain_name || `On chain ${tokenData.rpc.chain_id.toString()}, the native token`
+						const symbol = rpc.native_token_symbol
+						const name = rpc.chain_name || `On chain ${rpc.chain_id.toString()}, the native token`
 						const html = BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE
 							.replace('{relayerAddress}', relayerAddress)
 							.replace('{tokenBalance}', balance)
@@ -141,7 +115,7 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 				}
 
 				/** Warning: Token (ERC20) */
-				if (relayer_token_balance < BLOCKCHAIN_BALANCE_TOKEN_WARNING) {
+				if (token.relayer_token_balance_alert !== null && relayer_token_balance < token.relayer_token_balance_alert) {
 					/** Log */
 					logger.error(
 						ErrorCodes.blockchain_balance_warning,
@@ -156,8 +130,8 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 						/** HTML Message */
 						const relayerAddress = relayer.address
 						const balance = formatUnits(tokenBalance, tokenDecimals)
-						const symbol = tokenData.symbol
-						const name = tokenData.name
+						const symbol = token.symbol
+						const name = token.name
 						const html = BLOCKCHAIN_EMAIL_HTML_LOW_RELAYER_BALANCE
 							.replace('{relayerAddress}', relayerAddress)
 							.replace('{tokenBalance}', balance)
@@ -194,12 +168,12 @@ export const initToken = async ({ address, logger }: InitTokenParams) => {
 						relayer_native_balance,
 						relayer_token_balance,
 					})
-					.eq('contract_address', address.toLowerCase())
+					.eq('id', token.id)
 			}
-			logger.info(`Token ${address} initialized.`)
+			logger.debug(`Token ${token.contract_address} initialized.`)
 		} catch (e) {
-			logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing token ${address}: ${e.message}`)
+			logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing token ${token.contract_address}: ${e.message}`)
 		}
-	}
-	return token
+	} else logger.error(ErrorCodes.blockchain_initiate_failed, `Error initializing relayer wallet ${relayer.address}.`)
+	return tokenContract
 }

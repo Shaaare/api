@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Database } from '../utils/database/types/database.types.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { TransactionRecord } from '../utils/types/common-types.ts'
@@ -6,6 +6,7 @@ import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { TransactionUpdate } from '../utils/types/common-types.ts'
 import { parseEther, isAddress } from 'npm:ethers@6.12.1'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
+import { getTokenDataFromAddress } from '../utils/blockchain/functions/get-token.ts'
 
 const RESCUE_PENDING_TIME = 30 * 24 * 60 * 60
 const BLOCKCHAIN_SAFE_PENDING_TIME = parseInt(Deno.env.get('BLOCKCHAIN_SAFE_PENDING_TIME') || RESCUE_PENDING_TIME.toString())
@@ -17,7 +18,7 @@ type FailedCancelledParams = {
 }
 
 const processCancelledReward = async ({ data, supabase, logger }: FailedCancelledParams) => {
-	const { id, type, to, amount, contract_address } = data
+	const { id, type, to, amount, contract_address, chain_id } = data
 
 	/** Check before retry */
 	const isReward = type.includes('reward')
@@ -28,10 +29,11 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 		return logger.fatalError(ErrorCodes.internal_server_error, 'Invalid contract address.')
 
 	/** Token Transfer */
-	const token = await initToken({ address: contract_address, logger })
-	if (!token) throw new Error(`Token contract ${contract_address} not found.`)
+	const { token, rpc, abi, relayer } = await getTokenDataFromAddress({ address: contract_address, chainId: chain_id, supabase, logger })
+	const tokenContract = await initToken({ token, rpc, abi, relayer, logger })
+	if (!tokenContract) throw new Error(`Token contract ${contract_address} not found.`)
 	const amountBigint = parseEther(amount.toString())
-	const retryTx = await token.transfer(token.relayer, to, amountBigint)
+	const retryTx = await tokenContract.transfer(tokenContract.relayer, to, amountBigint)
 	if (!retryTx) {
 		logger.warn(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${type} with id: ${id}`)
 		throw new Error(`Resend reward has failed.`)
@@ -40,6 +42,7 @@ const processCancelledReward = async ({ data, supabase, logger }: FailedCancelle
 	/** Data to be updated */
 	const newValues: TransactionUpdate = {
 		hash: retryTx.hash.toLowerCase(),
+		status: 'pending',
 	}
 
 	/** Update */

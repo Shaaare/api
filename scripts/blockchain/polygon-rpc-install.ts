@@ -90,13 +90,13 @@ const main = async () => {
 				chain_name = 'Polygon zkEVM'
 				break
 			case 2442:
-				chain_name = 'Polygon zkEVM Cardona Testnet'
+				chain_name = 'Cardona (Polygon zkEVM testnet)'
 				break
 			case 80001:
-				chain_name = 'Polygon Mumbai'
+				chain_name = 'Mumbai (Polygon testnet)'
 				break
 			case 80002:
-				chain_name = 'Polygon Amoy'
+				chain_name = 'Amoy (Polygon testnet)'
 				break
 		}
 
@@ -111,7 +111,7 @@ const main = async () => {
 					url_fallback_2: encodedProviderUriFbp2,
 					gas_station_url: encodedGasStationUrl,
 					is_enabled: true,
-					native_token_decimal: 18,
+					native_token_decimal_places: 18,
 					native_token_name: 'Matic',
 					native_token_symbol: 'MATIC',
 				},

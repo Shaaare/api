@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 
 export const retrieveMediaPath = (url: string, table: string): string => {
 	if(table === 'post') return new URL(url).pathname.replace(/.*?(?=post)/, '')

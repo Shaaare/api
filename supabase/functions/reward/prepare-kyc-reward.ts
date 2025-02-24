@@ -2,9 +2,13 @@ import { isAddress } from 'npm:ethers@6.12.1'
 import { getUserWallet } from '../utils/blockchain/functions/get-user-wallet.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 import { KycRecord, TxType } from '../utils/types/common-types.ts'
-import { IPrepareRewardResponse, IRewardRequest } from './index.ts'
 import { Logger } from '../utils/error/logger.ts'
+import { IRewardRequest } from './interfaces/reward-request.inteface.ts'
+import { IPrepareRewardResponse } from './interfaces/prepare-reward-response.interface.ts'
+import { getTokenDataFromAddress } from '../utils/blockchain/functions/get-token.ts'
 
+const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
+const BLOCKCHAIN_CONTRACT_CHAIN_ID = parseInt(Deno.env.get('BLOCKCHAIN_CONTRACT_CHAIN_ID') || '0')
 const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
 
 export async function prepareKycReward({ type, table, record, old_record }: IRewardRequest, logger: Logger): Promise<IPrepareRewardResponse> {
@@ -42,9 +46,21 @@ export async function prepareKycReward({ type, table, record, old_record }: IRew
 		throw new Error(`KYC from user ${user_id} is already rewarded with transaction(s): ${hashList.toString()}`)
 	}
 
+	const { token, rpc, abi, relayer } = await getTokenDataFromAddress({
+		address: BLOCKCHAIN_CONTRACT_ADDRESS,
+		chainId: BLOCKCHAIN_CONTRACT_CHAIN_ID,
+		supabase: supabaseService,
+		logger,
+	})
+
 	return {
 		rewardType,
 		user_id,
+		prompt: null,
+		token,
+		rpc,
+		abi,
+		relayer,
 		amount,
 		to: userWallet?.address,
 	}

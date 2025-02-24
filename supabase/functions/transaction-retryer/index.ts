@@ -9,7 +9,7 @@ import { processFailedReward } from './process-failed-reward.ts'
 import { processFailedDonate } from './process-failed-donate.ts'
 import { processFeeUpdate } from './process-fee-update.ts'
 import { processCancelledTransaction } from './process-cancelled-transaction.ts'
-import { RpcRecord } from '../utils/types/common-types.ts'
+import { getTokenDataFromAddress } from '../utils/blockchain/functions/get-token.ts'
 
 const TX_LIMIT = 5
 const DEFAULT_SAFE_PENDING_TIME = 30 * 24 * 60 * 60
@@ -25,39 +25,39 @@ Deno.serve(async (req) => {
 
 		let offset = 1
 		let continueUpdating = true
-		let rpc: RpcRecord | null = null
 		/** Each pending transaction in database */
 		while (continueUpdating) {
 			/** Get TX_LIMIT transactions */
-			const transacationsResponse = await supabaseService
+			const { data: transactions, error: txError } = await supabaseService
 				.from('transaction')
 				.select('*')
 				.eq('status', 'pending')
 				.limit(TX_LIMIT)
 				.gte('id', offset)
 				.order('id', { ascending: true })
-			if (transacationsResponse.error) return logger.fatalError(ErrorCodes.internal_server_error, transacationsResponse.error)
+			if (txError) return logger.fatalError(ErrorCodes.internal_server_error, txError)
 
-			if (transacationsResponse && transacationsResponse.data && transacationsResponse.data.length > 0) {
-				logger.debug(`${transacationsResponse.data.length} in pending transactions found.`)
+			if (transactions && transactions.length > 0) {
+				logger.debug(`${transactions.length} in pending transactions found.`)
 
 				/** Stop while */
-				if (transacationsResponse.data.length < TX_LIMIT) continueUpdating = false
+				if (transactions.length < TX_LIMIT) continueUpdating = false
 
 				/** Transactions status update */
-				const transactions = transacationsResponse.data
 				for (let i = 0; i < transactions.length; i++) {
-					const { id, hash, sent_at, type, chain_id } = transactions[i]
+					const { id, hash, sent_at, type, chain_id, contract_address } = transactions[i]
 					offset = id + 1
 
-					/** RPC */
-					if (!rpc || rpc.chain_id !== chain_id) {
-						const rpcResponse = await supabaseService.from('rpc').select('*').eq('chain_id', chain_id)
-						if (rpcResponse && rpcResponse.data) {
-							if (rpcResponse.data.length > 0) rpc = rpcResponse.data[0]
-						}
-					}
-					if (!rpc) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `RPC not found for chain_id ${chain_id}.`)
+					const { token, rpc, abi, relayer } = await getTokenDataFromAddress({
+						address: contract_address,
+						chainId: chain_id,
+						supabase: supabaseService,
+						logger,
+					})
+					if (!token) return logger.fatalError(ErrorCodes.token_not_found, `Token not found for contract_address ${contract_address}.`)
+					if (!rpc) return logger.fatalError(ErrorCodes.rpc_not_found, `RPC not found for chain_id ${chain_id}.`)
+					if (!abi) return logger.fatalError(ErrorCodes.abi_not_found, `ABI not found for token ${token}.`)
+					if (!relayer) return logger.fatalError(ErrorCodes.relayer_not_found, `Relayer not found for token ${token}.`)
 
 					if (hash) {
 						logger.debug(`Transaction ${hash} found.`)
@@ -83,6 +83,7 @@ Deno.serve(async (req) => {
 								if (txReceipt.status === 1) {
 									try {
 										await processSuccessTransaction({
+											data: transactions[i],
 											transaction: txReceipt,
 											supabase: supabaseService,
 											logger,
@@ -103,6 +104,10 @@ Deno.serve(async (req) => {
 											await processFailedReward({
 												data: transactions[i],
 												transaction: txReceipt,
+												token,
+												rpc,
+												abi,
+												relayer,
 												supabase: supabaseService,
 												logger,
 											})
@@ -134,6 +139,7 @@ Deno.serve(async (req) => {
 						else if (txInfo && !txInfo.blockHash && isExceededTimeLimit) {
 							try {
 								await processFeeUpdate({
+									data: transactions[i],
 									transaction: txInfo,
 									supabase: supabaseService,
 									logger,

@@ -189,6 +189,7 @@ export type Database = {
           id: number
           media_url: string | null
           moderation: Database["public"]["Enums"]["media_moderation"] | null
+          prompt_id: number | null
           rekognition_response: Json | null
           score: number | null
           scoring_reason: string | null
@@ -205,6 +206,7 @@ export type Database = {
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          prompt_id?: number | null
           rekognition_response?: Json | null
           score?: number | null
           scoring_reason?: string | null
@@ -221,6 +223,7 @@ export type Database = {
           id?: never
           media_url?: string | null
           moderation?: Database["public"]["Enums"]["media_moderation"] | null
+          prompt_id?: number | null
           rekognition_response?: Json | null
           score?: number | null
           scoring_reason?: string | null
@@ -243,6 +246,69 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prompt_fk"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "prompt"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prompt: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: number
+          illustration: string | null
+          is_enabled: boolean
+          name: string
+          price: number
+          prompt: string
+          prompt_images: string[] | null
+          reward_amount_max: number
+          reward_amount_min: number
+          reward_token_id: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: never
+          illustration?: string | null
+          is_enabled?: boolean
+          name: string
+          price?: number
+          prompt: string
+          prompt_images?: string[] | null
+          reward_amount_max: number
+          reward_amount_min: number
+          reward_token_id?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: never
+          illustration?: string | null
+          is_enabled?: boolean
+          name?: string
+          price?: number
+          prompt?: string
+          prompt_images?: string[] | null
+          reward_amount_max?: number
+          reward_amount_min?: number
+          reward_token_id?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_token_id_fk"
+            columns: ["reward_token_id"]
+            isOneToOne: false
+            referencedRelation: "token"
             referencedColumns: ["id"]
           },
         ]
@@ -281,8 +347,8 @@ export type Database = {
           created_at: string
           gas_station_url: string | null
           id: number
-          is_enabled: boolean | null
-          native_token_decimal: number
+          is_enabled: boolean
+          native_token_decimal_places: number
           native_token_name: string
           native_token_symbol: string
           updated_at: string
@@ -296,8 +362,8 @@ export type Database = {
           created_at?: string
           gas_station_url?: string | null
           id?: never
-          is_enabled?: boolean | null
-          native_token_decimal: number
+          is_enabled?: boolean
+          native_token_decimal_places: number
           native_token_name: string
           native_token_symbol: string
           updated_at?: string
@@ -311,8 +377,8 @@ export type Database = {
           created_at?: string
           gas_station_url?: string | null
           id?: never
-          is_enabled?: boolean | null
-          native_token_decimal?: number
+          is_enabled?: boolean
+          native_token_decimal_places?: number
           native_token_name?: string
           native_token_symbol?: string
           updated_at?: string
@@ -399,14 +465,17 @@ export type Database = {
           abi: number | null
           contract_address: string
           created_at: string
+          decimal_places: number
           id: number
-          is_enabled: boolean | null
+          is_enabled: boolean
           is_meta_transaction: boolean | null
           name: string
           relayer: number | null
           relayer_last_check_balance: string | null
           relayer_native_balance: number | null
+          relayer_native_balance_alert: number | null
           relayer_token_balance: number | null
+          relayer_token_balance_alert: number | null
           rpc: number | null
           symbol: string
           updated_at: string
@@ -415,14 +484,17 @@ export type Database = {
           abi?: number | null
           contract_address: string
           created_at?: string
+          decimal_places: number
           id?: never
-          is_enabled?: boolean | null
+          is_enabled?: boolean
           is_meta_transaction?: boolean | null
           name: string
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
+          relayer_native_balance_alert?: number | null
           relayer_token_balance?: number | null
+          relayer_token_balance_alert?: number | null
           rpc?: number | null
           symbol: string
           updated_at?: string
@@ -431,14 +503,17 @@ export type Database = {
           abi?: number | null
           contract_address?: string
           created_at?: string
+          decimal_places?: number
           id?: never
-          is_enabled?: boolean | null
+          is_enabled?: boolean
           is_meta_transaction?: boolean | null
           name?: string
           relayer?: number | null
           relayer_last_check_balance?: string | null
           relayer_native_balance?: number | null
+          relayer_native_balance_alert?: number | null
           relayer_token_balance?: number | null
+          relayer_token_balance_alert?: number | null
           rpc?: number | null
           symbol?: string
           updated_at?: string
@@ -482,6 +557,7 @@ export type Database = {
           post_id: number | null
           private_note_receiver: string | null
           private_note_sender: string | null
+          prompt_id: number | null
           reaction_id: number | null
           sent_at: string
           status: Database["public"]["Enums"]["tx_status"]
@@ -506,6 +582,7 @@ export type Database = {
           post_id?: number | null
           private_note_receiver?: string | null
           private_note_sender?: string | null
+          prompt_id?: number | null
           reaction_id?: number | null
           sent_at: string
           status: Database["public"]["Enums"]["tx_status"]
@@ -530,6 +607,7 @@ export type Database = {
           post_id?: number | null
           private_note_receiver?: string | null
           private_note_sender?: string | null
+          prompt_id?: number | null
           reaction_id?: number | null
           sent_at?: string
           status?: Database["public"]["Enums"]["tx_status"]
@@ -560,6 +638,13 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "post"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tx_prompt_fk"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "prompt"
             referencedColumns: ["id"]
           },
         ]
@@ -926,6 +1011,7 @@ export type Database = {
         | "reward_profile_pic"
         | "reward_post"
         | "reward_kyc"
+        | "payment_prompt"
       user_account_status: "active" | "paused" | "deleted"
       user_ob_step:
         | "username"

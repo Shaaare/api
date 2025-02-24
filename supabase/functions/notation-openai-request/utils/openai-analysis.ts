@@ -1,4 +1,4 @@
-import { OpenAIDetail, processOpenAINotation } from './process-openai-notation.ts'
+import { OpenAIDetail, processOpenAIRequest } from './process-openai-request.ts'
 import { getAnalysisPostPrompt, getAnalysisUserPrompt } from '../../notation/prompts/index.ts'
 import { supabaseService } from '../../utils/database/supabase-client.ts'
 import { Logger } from '../../utils/error/logger.ts'
@@ -29,7 +29,7 @@ export const openaiAnalysis = async ({ media_url, table, user_id, logger }: IAna
 
 	/** Sent request */
 	logger.debug({ detail: OPENAI_INPUT_IMAGE_DETAIL })
-	return processOpenAINotation({
+	return processOpenAIRequest({
 		mediaBase64,
 		prompt,
 		detail: OPENAI_INPUT_IMAGE_DETAIL,

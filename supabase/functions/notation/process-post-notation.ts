@@ -138,11 +138,6 @@ export const processPostNotation = async ({ table, record, old_record, logger }:
 		else {
 			logger.info(`Post ${id} has score less than ${NOTATION_SCORE_MIN}.`)
 
-			/** Update retries values */
-			updatePostRetries({ user, supabase: supabaseService, logger })
-				.then(() => logger.info(`User ${user_id} retries updated.`))
-				.catch((err) => logger.error(ErrorCodes.user_update_failed, err))
-
 			/** Delete image in storage */
 			if (media_url) {
 				try {

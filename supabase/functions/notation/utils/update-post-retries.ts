@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Logger } from '../../utils/error/logger.ts'
 import { UserRecord, UserUpdate } from '../../utils/types/common-types.ts'
 import { ErrorCodes } from '../../utils/error/codes.error.ts'

@@ -1,5 +1,5 @@
 import Stripe from 'npm:stripe@15.5.0'
-import { InvokeCommand, LambdaClient } from 'https://esm.sh/@aws-sdk/client-lambda@3.569.0'
+import { InvokeCommand, LambdaClient, InvokeCommandOutput } from 'npm:@aws-sdk/client-lambda@3.750.0'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 
@@ -17,20 +17,34 @@ interface LambdaResponse {
 }
 
 export const retrieveDob = async (sessionId: string, logger: Logger): Promise<Stripe.Identity.VerificationSession.VerifiedOutputs.Dob> => {
-	const lambdaClient = new LambdaClient({
-		region: AWS_REGION,
-		credentials: {
-			accessKeyId: AWS_ACCESS_KEY_ID,
-			secretAccessKey: AWS_SECRET_ACCESS_KEY,
-		},
-	})
+	let lambdaClient: LambdaClient | null = null
+	try {
+		lambdaClient = new LambdaClient({
+			region: AWS_REGION,
+			credentials: {
+				accessKeyId: AWS_ACCESS_KEY_ID,
+				secretAccessKey: AWS_SECRET_ACCESS_KEY,
+			},
+		})
+	} catch (e) {
+		logger.error(ErrorCodes.aws_lambda_error, e as Error)
+		throw new Error('LambdaClient instanciation has failed.')
+	}
+	if (!lambdaClient) throw new Error('LambdaClient not instenciate.')
 
 	const invokeCommand = new InvokeCommand({
 		FunctionName: AWS_LAMBDA_FUNCTION_NAME,
 		Payload: JSON.stringify({ sessionId }),
 	})
 
-	const lambdaResponseClient = await lambdaClient.send(invokeCommand)
+	let lambdaResponseClient: InvokeCommandOutput | null = null
+	try {
+		lambdaResponseClient = await lambdaClient.send(invokeCommand)
+	} catch (e) {
+		logger.error(ErrorCodes.aws_lambda_error, e as Error)
+		throw new Error('LambdaClient instanciation has failed.')
+	}
+	if (!lambdaResponseClient) throw new Error('AWS Lambda response is null.')
 
 	if (lambdaResponseClient.Payload != undefined) {
 		/** Parse lambda response */

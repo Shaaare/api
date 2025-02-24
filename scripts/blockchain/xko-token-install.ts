@@ -3,8 +3,9 @@ import { readFileSync } from 'fs'
 import { Contract, JsonRpcProvider, Wallet } from 'ethers'
 import { createClient } from '@supabase/supabase-js'
 import { Database } from '../../supabase/functions/utils/database/types/database.types'
-import { addAbi } from '../../supabase/functions/utils/blockchain/functions/add-abi'
+import { addAbi } from './add-abi'
 import { encrypt } from '../../supabase/functions/utils/functions/aes-256'
+import { RelayerRecord } from '../../supabase/functions/utils/types/common-types'
 
 /** XKOArtifact */
 const XKOArtifactUrl = 'supabase/functions/utils/blockchain/artifacts/XKOPolygon.sol/XKOPolygon.json'
@@ -21,6 +22,8 @@ const AES_KEY = parsed.AES_KEY || null
 const BLOCKCHAIN_MATIC_PROVIDER_URI = parsed.BLOCKCHAIN_MATIC_PROVIDER_URI || null
 const BLOCKCHAIN_CONTRACT_ADDRESS = parsed.BLOCKCHAIN_CONTRACT_ADDRESS || null
 const BLOCKCHAIN_RELAYER_PRIVATE_KEY = parsed.BLOCKCHAIN_RELAYER_PRIVATE_KEY || null
+const BLOCKCHAIN_BALANCE_NATIVE_WARNING = parsed.BLOCKCHAIN_BALANCE_NATIVE_WARNING ? parseFloat(parsed.BLOCKCHAIN_BALANCE_NATIVE_WARNING) : null
+const BLOCKCHAIN_BALANCE_TOKEN_WARNING = parsed.BLOCKCHAIN_BALANCE_TOKEN_WARNING ? parseFloat(parsed.BLOCKCHAIN_BALANCE_TOKEN_WARNING) : null
 const SUPABASE_URL = parsed.API_URL || null
 const SUPABASE_SERVICE_ROLE_KEY = parsed.SUPABASE_SERVICE_ROLE_KEY || null
 
@@ -30,6 +33,8 @@ const main = async () => {
 	if (!BLOCKCHAIN_CONTRACT_ADDRESS) throw new Error('BLOCKCHAIN_CONTRACT_ADDRESS is not defined.')
 	if (!BLOCKCHAIN_MATIC_PROVIDER_URI) throw new Error('BLOCKCHAIN_MATIC_PROVIDER_URI is not defined.')
 	if (!BLOCKCHAIN_RELAYER_PRIVATE_KEY) throw new Error('BLOCKCHAIN_RELAYER_PRIVATE_KEY is not defined.')
+	if (!BLOCKCHAIN_BALANCE_NATIVE_WARNING) throw new Error('BLOCKCHAIN_BALANCE_NATIVE_WARNING is not defined.')
+	if (!BLOCKCHAIN_BALANCE_TOKEN_WARNING) throw new Error('BLOCKCHAIN_BALANCE_TOKEN_WARNING is not defined.')
 	if (!AES_AAD) throw new Error('AES_AAD is not defined.')
 	if (!AES_KEY) throw new Error('AES_KEY is not defined.')
 
@@ -65,35 +70,51 @@ const main = async () => {
 	const abi = await addAbi({ abi: JSON.stringify(XKOArtifact.abi), contractAddress: BLOCKCHAIN_CONTRACT_ADDRESS, supabase })
 	if (!abi) throw new Error('Abi not found.')
 
-	/** Add relayer */
+	/** Check if relayer already exist */
 	const relayerWallet = new Wallet(BLOCKCHAIN_RELAYER_PRIVATE_KEY)
 	const relayerAddress = relayerWallet.address
-	const privateKeyEncrypted = encrypt({ data: BLOCKCHAIN_RELAYER_PRIVATE_KEY, AES_AAD, AES_KEY })
-	const { data: relayers, error: relayersError } = await supabase
+	let relayer: RelayerRecord | null = null
+	const { data: relayersExist, error: relayersExistError } = await supabase
 		.from('relayer')
-		.insert({
-			address: relayerAddress,
-			pk: privateKeyEncrypted,
-			name: 'XKO Relayer',
-		})
-		.select()
-	if (relayersError) throw new Error(relayersError.message)
-	if (!relayers || relayers.length === 0) throw new Error('Relayer not found.')
-	if (relayers.length > 0) {
-		console.log(`🟢 Relayer (id: ${relayers[0].id}) added with address: ${relayerAddress}`)
+		.select('*')
+		.eq('address', relayerAddress.toLowerCase())
+	if (relayersExistError) throw new Error(relayersExistError.message)
+	if (relayersExist && relayersExist.length > 0) {
+		relayer = relayersExist[0]
+		console.log(`🟢 Relayer ${relayerAddress} already exist with id: ${relayer.id}`)
 	}
-	const relayer = relayers[0]
+
+	/** Add relayer */
+	if (!relayer) {
+		const privateKeyEncrypted = encrypt({ data: BLOCKCHAIN_RELAYER_PRIVATE_KEY, AES_AAD, AES_KEY })
+		const { data: relayers, error: relayersError } = await supabase
+			.from('relayer')
+			.insert({
+				address: relayerAddress.toLowerCase(),
+				pk: privateKeyEncrypted,
+				name: 'XKO Relayer',
+			})
+			.select()
+		if (relayersError) throw new Error(relayersError.message)
+		if (!relayers || relayers.length === 0) throw new Error('Relayer not found.')
+		if (relayers.length > 0) {
+			console.log(`🟢 Relayer (id: ${relayers[0].id}) added with address: ${relayerAddress}`)
+		}
+		relayer = relayers[0]
+	}
 
 	/** XKO smart contract info */
 	const xkoContract = new Contract(BLOCKCHAIN_CONTRACT_ADDRESS, JSON.stringify(abi.abi), provider)
 	const xkoSymbol = await xkoContract.symbol()
 	const xkoName = await xkoContract.name()
+	const xkoDecimals = parseInt((await xkoContract.decimals() as bigint).toString())
 
 	/** Create token */
 	const { data: token, error: tokenError } = await supabase
 		.from('token')
 		.insert({
 			contract_address: BLOCKCHAIN_CONTRACT_ADDRESS.toLowerCase(),
+			decimal_places: xkoDecimals,
 			name: xkoName,
 			symbol: xkoSymbol,
 			is_enabled: true,
@@ -101,6 +122,8 @@ const main = async () => {
 			relayer: relayer.id,
 			rpc: rpc.id,
 			abi: abi.id,
+			relayer_native_balance_alert: BLOCKCHAIN_BALANCE_NATIVE_WARNING,
+			relayer_token_balance_alert: BLOCKCHAIN_BALANCE_TOKEN_WARNING,
 		})
 		.select()
 	if (tokenError) throw new Error(tokenError.message)

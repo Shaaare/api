@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { Logger } from '../error/logger.ts'
 import { ErrorCodes } from '../error/codes.error.ts'
 import { Database } from '../database/types/database.types.ts'
@@ -11,13 +11,12 @@ type DeletePostVectorsParams = {
 }
 
 export const deletePostVectors = async ({ postId, path, supabase, logger }: DeletePostVectorsParams): Promise<boolean> => {
-	const { count, data, error, status, statusText } = await supabase
+	const { data, error } = await supabase
 		.from('media_vector')
 		.delete()
 		.eq('post_id', postId)
 		.eq('file_url', path)
 		.select()
-	logger.debug({ type: 'post', count, data, error, status, statusText })
 
 	if (error) {
 		const e = new Error(`Delete vectors ${path} from post ${postId} has failed.`)

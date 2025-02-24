@@ -2,7 +2,7 @@ import {
 	DetectModerationLabelsCommand,
 	ModerationLabel,
 	RekognitionClient,
-} from 'https://esm.sh/@aws-sdk/client-rekognition@3.569.0'
+} from 'npm:@aws-sdk/client-rekognition@3.750.0'
 import { Logger } from '../utils/error/logger.ts'
 import { thirdLevelValidation } from './moderation-types.ts'
 import { secondLevelValidation } from './moderation-types.ts'

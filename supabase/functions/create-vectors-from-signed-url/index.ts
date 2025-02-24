@@ -1,5 +1,5 @@
 import * as base64 from 'https://deno.land/std@0.223.0/encoding/base64.ts'
-import { TransformOptions } from 'npm:@supabase/storage-js@2.5.5'
+import { TransformOptions } from 'npm:@supabase/storage-js@2.7.1'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'

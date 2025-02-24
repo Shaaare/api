@@ -1,11 +1,15 @@
 export enum ErrorCodes {
+	abi_not_found = 'abi/not-found', /** ABI not found */
 	auth_not_authenticated = 'auth/not-authenticated', /** Api request not authenticated */
+	aws_lambda_error = 'aws/lambda-error',
 	bad_request = 'bad-request', /** Api request bad */
 	blockchain_balance_warning = 'blockchain/balance-warning', /** Blockchain balance: low */
+	blockchain_failed = 'blockchain/failed', /** Blockchain request failed */
 	blockchain_gas_station_failed = 'blockchain/gas-station-failed', /** Blockchain gas station failed */
 	blockchain_initiate_failed = 'blockchain/initiate-failed', /** Blockchain initiate failed */
 	blockchain_invalid_address = 'blockchain/invalid-address', /** Blockchain address: invalid */
 	blockchain_invalid_amount = 'blockchain/invalid-amount', /** Blockchain transaction: invalid amount */
+	blockchain_invalid_chain_id = 'blockchain/invalid-chain-id', /** Blockchain chain id: invalid */
 	blockchain_invalid_nonce = 'blockchain/invalid-nonce', /** Blockchain transaction: invalid nonce */
 	blockchain_invalid_rpc = 'blockchain/invalid-rpc', /** Blockchain RPC: invalid */
 	blockchain_invalid_signature = 'blockchain/invalid-signature', /** Blockchain transaction: invalid signature */
@@ -56,8 +60,15 @@ export enum ErrorCodes {
 	profile_pic_original_not_found = 'profile-pic/original-not-found', /** Profile picture original not found */
 	profile_pic_rejected = 'profile-pic/rejected', /** Profile picture rejected */
 	profile_pic_retries_exceeded = 'profile-pic/retries-exceeded', /** Profile picture retries limit exceeded */
+	prompt_not_active = 'prompt/not-active', /** Prompt not active */
+	prompt_not_found = 'prompt/not-found', /** Prompt not found */
+	prompt_not_paid = 'prompt/not-paid', /** Prompt not paid */
+	prompt_rejected = 'prompt/rejected', /** Prompt rejected */
+	relayer_not_found = 'relayer/not-found', /** Relayer not found */
 	reward_retry_failed = 'reward/retry-failed', /** Reward retry failed */
 	rpc_failed = 'rpc/failed', /** RPC request failed */
+	rpc_not_active = 'rpc/not-active', /** RPC not active */
+	rpc_not_found = 'rpc/not-found', /** RPC not found */
 	sms_failed = 'sms/failed', /** Send SMS failed */
 	sms_limit_exceeded = 'sms/limit-exceeded', /** Send SMS failed: limit exceeded */
 	storage_clear_post_folder_failed = 'storage/clear-post-folder-failed', /** Storage clear post folder failed */
@@ -75,7 +86,9 @@ export enum ErrorCodes {
 	stripe_session_failed = 'stripe/session-failed', /** Stripe session failed */
 	stripe_verify_document_failed = 'stripe/verify-document-failed', /** Stripe verify document failed */
 	stripe_verify_fingerprint_failed = 'stripe/verify-fingerprint-failed', /** Stripe verify fingerprint failed */
+	token_disabled = 'token/disabled', /** Token disabled */
 	token_not_found = 'token/not_found', /** Token not found */
+	token_rejected = 'token/rejected', /** Token rejected */
 	transaction_already_processed = 'transaction/already-processed', /** Transaction already processed */
 	transaction_fee_update_failed = 'transaction/fee-update-failed', /** Transaction fee update: execution has failed */
 	transaction_not_found = 'transaction/not-found', /** Transaction not found */

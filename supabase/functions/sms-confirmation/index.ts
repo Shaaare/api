@@ -1,4 +1,5 @@
-import { User } from 'npm:@supabase/supabase-js@2.43.1'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { User } from 'npm:@supabase/supabase-js@2.48.1'
 import axios from 'npm:axios@1.6.8'
 import { createUserClient, getAuthUser, supabaseService } from '../utils/database/supabase-client.ts'
 import { Logger } from '../utils/error/logger.ts'

@@ -1,7 +1,7 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2.43.1'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.48.1'
 import { TransactionReceipt, formatEther } from 'npm:ethers@6.12.1'
 import { Logger } from '../utils/error/logger.ts'
-import { TransactionUpdate } from '../utils/types/common-types.ts'
+import { TransactionRecord, TransactionUpdate } from '../utils/types/common-types.ts'
 import { Database } from '../utils/database/types/database.types.ts'
 import { ErrorCodes } from '../utils/error/codes.error.ts'
 import { sendNotification } from '../utils/functions/send-notification.ts'
@@ -9,12 +9,13 @@ import { i18nInitializer } from '../utils/i18n/i18n.ts'
 import { supabaseService } from '../utils/database/supabase-client.ts'
 
 type SuccessTransactionParams = {
+	data: TransactionRecord
 	transaction: TransactionReceipt
 	supabase: SupabaseClient<Database>
 	logger: Logger
 }
 
-export const processSuccessTransaction = async ({ transaction, supabase, logger }: SuccessTransactionParams) => {
+export const processSuccessTransaction = async ({ data, transaction, supabase, logger }: SuccessTransactionParams) => {
 	const { hash } = transaction
 
 	/** Check Status */
@@ -44,6 +45,7 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 		.from('transaction')
 		.update(newValues)
 		.eq('hash', hash)
+		.eq('chain_id', data.chain_id)
 		.select()
 	if (updateResponse && updateResponse.error) {
 		logger.warn(ErrorCodes.db_update_failed, updateResponse.error)
@@ -55,14 +57,17 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 	logger.success(`Transaction ${hash} has succeeded.`)
 
 	/** Notify user */
-	const { data } = updateResponse
-	if (data && data.length > 0) {
+	const txData = updateResponse.data
+	if (txData && txData.length > 0) {
 		let receiver_id: number | undefined
-		const { amount, token_symbol, to, type } = data[0]
+		const { amount, token_symbol, to, type } = txData[0]
 
-		/** Donation receiver */
+		/** Default receiver */
+		receiver_id = txData[0].user_id
+
+		/** Receiver from donation */
 		if (type === 'donation') {
-			logger.debug(`User ${data[0].user_id} has donated ${amount} ${token_symbol} to ${to}.`)
+			logger.debug(`User ${txData[0].user_id} has donated ${amount} ${token_symbol} to ${to}.`)
 			if (to) {
 				const walletData = await supabaseService
 					.from('wallet')
@@ -75,11 +80,6 @@ export const processSuccessTransaction = async ({ transaction, supabase, logger 
 					logger.warn(ErrorCodes.wallet_not_found, `Wallet not found for address: ${to}`)
 				}
 			}
-		}
-
-		/** Default receiver */
-		else {
-			receiver_id = data[0].user_id
 		}
 
 		/** Send notification */

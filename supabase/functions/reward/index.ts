@@ -5,57 +5,26 @@ import { supabaseService } from '../utils/database/supabase-client.ts'
 import { getBlockchainName } from '../utils/blockchain/functions/get-blockchain-name.ts'
 import { verifyServiceRole } from '../utils/functions/is-service-role.ts'
 import { verifyRewardType } from '../utils/blockchain/functions/verify-reward-type.ts'
-import { KycRecord, PostRecord, TxType, UserRecord } from '../utils/types/common-types.ts'
 import { preparePostReward } from './prepare-post-reward.ts'
 import { prepareProfilePicReward } from './prepare-profile-pic-reward.ts'
 import { prepareKycReward } from './prepare-kyc-reward.ts'
 import { Logger } from '../utils/error/logger.ts'
 import { initToken } from '../utils/blockchain/contracts/token-init.ts'
-
-const BLOCKCHAIN_CONTRACT_ADDRESS = Deno.env.get('BLOCKCHAIN_CONTRACT_ADDRESS') || ''
-const BLOCKCHAIN_REWARD_KYC = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_KYC') || '0')
-const BLOCKCHAIN_REWARD_MAX = parseFloat(Deno.env.get('BLOCKCHAIN_REWARD_MAX') || '0')
-
-export interface IRewardRequest {
-	type: 'UPDATE'
-	table: 'post' | 'user' | 'kyc'
-	record: PostRecord | UserRecord | KycRecord
-	schema: 'public'
-	old_record: null | PostRecord | UserRecord | KycRecord
-}
-
-export interface IPrepareRewardResponse {
-	rewardType: TxType | undefined
-	post_id?: number
-	user_id: number
-	amount: number | null | undefined
-	to: string | undefined
-}
-
-const verifyTable = (table: string): boolean => {
-	return table === 'post' || table === 'user' || table === 'kyc'
-}
-
-const verifyAmount = (rewardType: TxType, amount: number): boolean => {
-	if (rewardType === 'reward_profile_pic') {
-		return amount <= BLOCKCHAIN_REWARD_MAX
-	} else if (rewardType === 'reward_post') {
-		return amount <= BLOCKCHAIN_REWARD_MAX
-	} else if (rewardType === 'reward_kyc') {
-		return amount <= BLOCKCHAIN_REWARD_KYC
-	} else {
-		return false
-	}
-}
+import { IRewardRequest } from './interfaces/reward-request.inteface.ts'
+import { IPrepareRewardResponse } from './interfaces/prepare-reward-response.interface.ts'
+import { verifyAmount } from './utils/verify-amount.ts'
+import { verifyTable } from './utils/verify-table.ts'
 
 Deno.serve(async (req) => {
 	const logger = new Logger()
 	logger.debug('Start `reward` EF')
 
 	try {
+		/** Chech service_role auth */
 		const isServiceRole = await verifyServiceRole(req)
 		if (!isServiceRole) return logger.fatalError(ErrorCodes.auth_not_authenticated, 'Unauthorized.')
 
+		/** Destructuring request body params */
 		const { type, table, record, old_record, schema } = await req.json() as IRewardRequest
 
 		/** Check type */
@@ -66,7 +35,7 @@ Deno.serve(async (req) => {
 
 		/** Check is valid table */
 		if (!table || !verifyTable(table)) {
-			logger.warn(ErrorCodes.parameter_invalid, 'Invalid table.')
+			logger.warn(ErrorCodes.parameter_invalid, `Invalid table '${table}'.`)
 			return ErrorResponse(ErrorCodes.parameter_invalid)
 		}
 
@@ -96,12 +65,15 @@ Deno.serve(async (req) => {
 		}
 
 		/** Verify is valid reward values */
-		const { user_id, rewardType, post_id, to, amount } = rewardValues
+		const { user_id, rewardType, post_id, prompt, token, rpc, abi, relayer, to, amount } = rewardValues
 		if (!user_id) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Missing user_id.')
 		}
 		if (!rewardType) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Missing reward type.')
+		}
+		if (!token) {
+			return logger.fatalError(ErrorCodes.unauthorized, 'Missing token.')
 		}
 		if (!verifyRewardType(rewardType)) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Invalid reward type.')
@@ -115,12 +87,15 @@ Deno.serve(async (req) => {
 		if (!amount) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Missing amount.')
 		}
-		if (!verifyAmount(rewardType, amount)) {
+		if (amount <= 0) {
+			return logger.fatalError(ErrorCodes.unauthorized, 'Invalid amount.')
+		}
+		if (!verifyAmount({ rewardType, amount, prompt })) {
 			return logger.fatalError(ErrorCodes.unauthorized, 'Amount exceeds max value.')
 		}
 
 		try {
-			logger.debug(`Reward (${rewardType}) of ${amount} tokens to ${to} on ${table} with id ${post_id || user_id}`)
+			logger.debug(`Reward (${rewardType}) of ${amount} form token ${token.contract_address} to ${to} on ${table} with id ${post_id || user_id}`)
 
 			/** Publish post */
 			if (table === 'post' && post_id) {
@@ -138,12 +113,12 @@ Deno.serve(async (req) => {
 			}
 
 			/** Token Transfert */
-			const token = await initToken({ address: BLOCKCHAIN_CONTRACT_ADDRESS, logger }) // TODO: Update with SHA-954 - Dynamic prompt
-			if (!token) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${BLOCKCHAIN_CONTRACT_ADDRESS}.`)
-			const { relayer } = token
+			const tokenContract = await initToken({ token, rpc, abi, relayer, logger })
+			if (!tokenContract) return logger.fatalError(ErrorCodes.blockchain_initiate_failed, `Error initializing token contract ${token.contract_address}.`)
+			const { relayer: relayerWallet } = tokenContract
 			const sent_at = new Date().toISOString()
 			const amountBigint = parseEther(amount.toString())
-			const tx = await token.transfer(relayer, to, amountBigint)
+			const tx = await tokenContract.transfer(relayerWallet, to, amountBigint)
 			if (!tx) {
 				return logger.fatalError(ErrorCodes.blockchain_tx_failed, `Error sending transaction to blockchain for ${table} ${post_id || user_id}.`)
 			}
@@ -151,9 +126,9 @@ Deno.serve(async (req) => {
 			logger.debug(`Transaction ${tx.hash} sent to ${to} for ${table} ${post_id || user_id}.`)
 
 			/** Save transaction to database */
-			const chain_id = parseInt((await token.chainId()).toString())
+			const chain_id = parseInt((await tokenContract.chainId()).toString())
 			const network_name = getBlockchainName(chain_id)
-			const token_symbol = await token.symbol()
+			const token_symbol = await tokenContract.symbol()
 			const insertResponse = await supabaseService
 				.from('transaction')
 				.insert({
@@ -164,9 +139,9 @@ Deno.serve(async (req) => {
 					chain_id,
 					hash: tx.hash.toLowerCase(),
 					status: 'pending',
-					contract_address: token.address,
+					contract_address: tokenContract.address,
 					token_symbol,
-					from: relayer.address,
+					from: relayerWallet.address,
 					to,
 					amount,
 					created_at: sent_at,
